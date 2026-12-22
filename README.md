@@ -4,7 +4,7 @@
 
 ## Установка на Android
 Скачайте подписанный APK из последнего релиза:
-- [Прямая загрузка cena_vybora.apk (v1.0.0)](https://github.com/CilaNim/cena-vybora/releases/download/v1.0.0/cena_vybora.apk)
+- [Прямая загрузка cena_vybora.apk (v1.0.0)](https://raw.githubusercontent.com/CilaNim/cena-vybora/apk-releases/v1.0.0/cena_vybora.apk)
 - [Страница релиза v1.0.0](https://github.com/CilaNim/cena-vybora/releases/tag/v1.0.0)
 
 Характеристики сборки: `com.cenavybora.game`, Android 5.0+ (`minSdk 21`, `targetSdk 34`), `arm64-v8a` + `armeabi-v7a`, полностью офлайн (без рекламы, доната и сетевых разрешений).
