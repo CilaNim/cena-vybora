@@ -11,16 +11,8 @@ const SCROLL_SPEEDS: Dictionary = {
 	"ground": 58.0,
 }
 
-var _textures: Dictionary = {
-	"sky": null,
-	"mid": null,
-	"ground": null,
-}
-var _offsets: Dictionary = {
-	"sky": 0.0,
-	"mid": 0.0,
-	"ground": 0.0,
-}
+var _textures: Dictionary = {"sky": null, "mid": null, "ground": null}
+var _offsets: Dictionary = {"sky": 0.0, "mid": 0.0, "ground": 0.0}
 var _scrolling: bool = false
 var _current_bg: String = ""
 var _cache: Dictionary = {}
@@ -29,7 +21,7 @@ var _cache: Dictionary = {}
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_background("bg_youth_dawn")
+	set_background("bg_nursery")
 
 
 func _process(delta: float) -> void:

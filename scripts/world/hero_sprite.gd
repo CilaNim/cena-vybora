@@ -1,19 +1,21 @@
 class_name HeroSprite
 extends Sprite2D
 
-## Aged protagonist sprite (18 / 30 / 45 / 60) with 2-frame idle and 2-frame walk animation.
+## Aged protagonist sprite across 6 life stages (baby, child, teen, adult, middle, elder).
 
 const IDLE_INTERVAL: float = 0.55
 const WALK_INTERVAL: float = 0.18
 
-const AGE_TEXTURES: Dictionary = {
-	18: preload("res://assets/sprites/hero_18.png"),
-	30: preload("res://assets/sprites/hero_30.png"),
-	45: preload("res://assets/sprites/hero_45.png"),
-	60: preload("res://assets/sprites/hero_60.png"),
+const STAGE_TEXTURES: Dictionary = {
+	"infancy": preload("res://assets/sprites/hero_baby.png"),
+	"childhood": preload("res://assets/sprites/hero_child.png"),
+	"teen": preload("res://assets/sprites/hero_teen.png"),
+	"adult": preload("res://assets/sprites/hero_adult.png"),
+	"middle": preload("res://assets/sprites/hero_middle.png"),
+	"elder": preload("res://assets/sprites/hero_elder.png"),
 }
 
-var _current_age_key: int = -1
+var _current_stage_key: String = ""
 var _is_walking: bool = false
 var _anim_timer: float = 0.0
 var _toggle_frame: int = 0
@@ -24,7 +26,7 @@ func _ready() -> void:
 	hframes = 4
 	vframes = 1
 	centered = true
-	set_age(18)
+	set_stage("infancy")
 	frame = 0
 
 
@@ -37,23 +39,32 @@ func _process(delta: float) -> void:
 	_toggle_frame = 1 - _toggle_frame
 	if _is_walking:
 		frame = 2 + _toggle_frame
-		AudioManager.play_sfx("sfx_step", -10.0)
+		AudioManager.play_sfx("sfx_step", -11.0)
 	else:
 		frame = _toggle_frame
 
 
-func set_age(age: int) -> void:
-	var age_key: int = 18
-	if age >= 55:
-		age_key = 60
-	elif age >= 43:
-		age_key = 45
-	elif age >= 25:
-		age_key = 30
-	if age_key == _current_age_key:
+func set_stage(stage_key: String) -> void:
+	var key: String = stage_key if STAGE_TEXTURES.has(stage_key) else "adult"
+	if key == _current_stage_key:
 		return
-	_current_age_key = age_key
-	texture = AGE_TEXTURES[age_key]
+	_current_stage_key = key
+	texture = STAGE_TEXTURES[key]
+
+
+func set_age(target_age: int) -> void:
+	if target_age <= 2:
+		set_stage("infancy")
+	elif target_age <= 11:
+		set_stage("childhood")
+	elif target_age <= 17:
+		set_stage("teen")
+	elif target_age <= 44:
+		set_stage("adult")
+	elif target_age <= 59:
+		set_stage("middle")
+	else:
+		set_stage("elder")
 
 
 func set_walking(walking: bool) -> void:

@@ -1,0 +1,7313 @@
+[
+  {
+    "id": "inf_01",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 12,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Ночная температура",
+    "text": "В комнате душно, на градуснике тридцать восемь с половиной. Отец уже держит ключи, мать спорит, ждать ли утра.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Поехать в дежурный стационар",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 8,
+          "wealth": -5,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Родители не стали тянуть и отвезли в больницу ночью."
+      },
+      {
+        "id": "c2",
+        "label": "Сбить жар дома и остаться",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 4,
+          "bonds": -2,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Ночь прошла тяжело дома под наблюдением матери."
+      }
+    ]
+  },
+  {
+    "id": "inf_02",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "wealth": {
+        "max": 35
+      }
+    },
+    "bg": "bg_nursery",
+    "title": "Пустой конверт до зарплаты",
+    "text": "На кухонном столе считают чеки на смесь и лекарства. В квартире прохладно, до получки ещё девять дней.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Привыкнуть к простым кашам",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 6,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "В семье рано научились экономить на каждом чеке."
+      },
+      {
+        "id": "c2",
+        "label": "Взять помощь у соседей",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Соседи принесли тёплое молоко и продукты в долг."
+      }
+    ]
+  },
+  {
+    "id": "inf_03",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Первый шаг у кроватки",
+    "text": "До края дивана два метра. Пол скользкий, но на ковре лежит жёлтый кубик, до которого хочется дотянуться самому.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Рискнуть и шагнуть без рук",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": 8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Впервые дошёл до игрушки сам, набив небольшую шишку."
+      },
+      {
+        "id": "c2",
+        "label": "Позвать мать и держаться за палец",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": 0,
+          "bonds": 7,
+          "integrity": 0,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Предпочёл не рисковать и дождался надёжной руки."
+      }
+    ]
+  },
+  {
+    "id": "inf_04",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Чужие руки",
+    "text": "К родителям заходит громкий дядя с чемоданом. Он протягивает руки и хочет взять тебя на колени прямо с порога.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уйти за спину матери",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": 0,
+          "bonds": 5,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Долго присматривался к незнакомцам и держался своих."
+      },
+      {
+        "id": "c2",
+        "label": "Потянуться и изучить гостя",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -1,
+          "wealth": 0,
+          "bonds": 3,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Без страха пошёл на руки к новому человеку."
+      }
+    ]
+  },
+  {
+    "id": "inf_05",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Сломанная погремушка",
+    "text": "Любимая игрушка ударилась о плинтус и треснула. На полу лежат две половинки и мелкие цветные шарики.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Тихо сесть и собирать куски",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": 2,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Пытался сам разобрать сломанную вещь на части."
+      },
+      {
+        "id": "c2",
+        "label": "Отдать взрослому и заплакать",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сразу показал поломку родителям и дождался замены."
+      }
+    ]
+  },
+  {
+    "id": "inf_06",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Привычка к режиму",
+    "text": "В доме гасят свет ровно в девять, даже если за окном ещё шумно. Отец проверяет шторы и убирает игрушки в ящик.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уснуть спокойно по графику",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 7,
+          "wealth": 0,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "С первых лет усвоил ровный сон и порядок."
+      },
+      {
+        "id": "c2",
+        "label": "Капризничать и не спать до полуночи",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "С боем отстаивал время вне кроватки."
+      }
+    ]
+  },
+  {
+    "id": "inf_07",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 11,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Спор за стенкой",
+    "text": "Ночью из кухни слышны резкие голоса про аренду и переезд. Через щель двери тянет жёлтым светом и холодом.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Притихнуть и слушать одеяло",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Рано научился считывать напряжение взрослых по тишине."
+      },
+      {
+        "id": "c2",
+        "label": "Позвать, пока оба не зайдут",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Крик остановил ссору и вернул родителей в детскую."
+      }
+    ]
+  },
+  {
+    "id": "inf_08",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Утренняя прививка",
+    "text": "В коридоре поликлиники пахнет спиртом, очередь движется медленно. На лавке тесно, мать устало поправляет шапку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выдержать укол почти молча",
+        "preview_up": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 6,
+          "wealth": 0,
+          "bonds": 2,
+          "integrity": 2,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Перенёс болезненную процедуру спокойно и быстро отошёл."
+      },
+      {
+        "id": "c2",
+        "label": "Вырваться и задержать приём",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Устроил шум на весь коридор, но защитил себя как мог."
+      }
+    ]
+  },
+  {
+    "id": "inf_09",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Ясли на полдня",
+    "text": "Матери нужно выходить на подработку. Предлагают место в переполненной группе или оставаться с бабушкой на другом конце города.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Пойти в ясли к сверстникам",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 6,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Рано попал в шумную группу и часто простужался."
+      },
+      {
+        "id": "c2",
+        "label": "Уезжать утром к бабушке",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": -4,
+          "bonds": 8,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вырос в тишине под присмотром старшего поколения."
+      }
+    ]
+  },
+  {
+    "id": "inf_10",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Чужая конфета в коляске",
+    "text": "На прогулке соседский малыш оставил яркую коробку на скамейке. Мать отвернулась, чтобы завязать пакет.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Взять чужое и спрятать в карман",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -2,
+          "integrity": -6,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Первая мелкая попытка забрать то, что плохо лежит."
+      },
+      {
+        "id": "c2",
+        "label": "Показать рукой на коробку",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": 5,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не тронул чужую вещь и дождался хозяина."
+      }
+    ]
+  },
+  {
+    "id": "inf_11",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Поездка к родным",
+    "text": "Вся семья собирается на электричку к родственникам. В сумке лекарства, тёплая одежда и две книги.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Улыбаться и тянуться к тёте",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 2,
+          "bonds": 7,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Стал любимцем большой семьи на выходных."
+      },
+      {
+        "id": "c2",
+        "label": "Замкнуться и смотреть в окно",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 1,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Предпочёл наблюдать за дорогой вместо общих объятий."
+      }
+    ]
+  },
+  {
+    "id": "inf_12",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 45
+      }
+    },
+    "bg": "bg_nursery",
+    "title": "Холодная батарея",
+    "text": "В ноябре отключили отопление. Пар идёт от чашки с чаем, а в доме два обогревателя на три комнаты.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Спать втроём под одним пледом",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 2,
+          "bonds": 7,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Переждали холод вместе, не тратя лишнего на свет."
+      },
+      {
+        "id": "c2",
+        "label": "Оставить обогреватель в детской",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": -5,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Счёт за электричество вырос, зато обошлось без бронхита."
+      }
+    ]
+  },
+  {
+    "id": "inf_13",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Коробочный конструктор",
+    "text": "Отец принёс с работы пустые картонные коробки вместо дорогой игрушки. За вечер из них вырос кривой домик.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Ползать и перестраивать стены",
+        "preview_up": [
+          "wealth",
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 1,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Научился придумывать игры из подручного картона."
+      },
+      {
+        "id": "c2",
+        "label": "Сломать всё и требовать новое",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": -3,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Капризами выбил обещание купить заводскую игрушку."
+      }
+    ]
+  },
+  {
+    "id": "inf_14",
+    "stages": [
+      "infancy"
+    ],
+    "min_age": 0,
+    "max_age": 2,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_nursery",
+    "title": "Первые слова",
+    "text": "Когда что-то не нравится, взрослые наконец понимают короткое «неа» и твёрдое «сам».",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Настаивать на «сам» за столом",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 1,
+          "wealth": 0,
+          "bonds": -2,
+          "integrity": 0,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Пролил суп дважды, но сам донес ложку до рта."
+      },
+      {
+        "id": "c2",
+        "label": "Принимать помощь быстрее",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": 0,
+          "bonds": 5,
+          "integrity": 0,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Быстро освоил спокойное согласие со старшими."
+      }
+    ]
+  },
+  {
+    "id": "chd_01",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 13,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Разбитое стекло во дворе",
+    "text": "Мяч улетел прямо в окно первого этажа. Ребята разбежались по подъездам, на асфальте осталась только твоя куртка.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Остаться и сказать правду хозяйке",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -6,
+          "bonds": 3,
+          "integrity": 10,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Признал разбитое окно; отец заплатил за стекло из зарплаты."
+      },
+      {
+        "id": "c2",
+        "label": "Убежать и свалить на старших",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 3,
+          "bonds": -5,
+          "integrity": -10,
+          "freedom": 4
+        },
+        "set_flags": [
+          "lied_to_boss"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_broken_window",
+        "consequence_note": "Соврал про чужой мяч и промолчал, когда разбирали двор."
+      }
+    ]
+  },
+  {
+    "id": "chd_02",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Сдача из магазина",
+    "text": "Хлеб и молоко стоили дешевле, чем думала мать. В кармане осталась лишняя купюра, на которую хватит на пачку карточек.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Вернуть всё до копейки",
+        "preview_up": [
+          "wealth",
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 2,
+          "bonds": 4,
+          "integrity": 8,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выложил сдачу на стол, не тронув лишнего."
+      },
+      {
+        "id": "c2",
+        "label": "Купить карточки и выкинуть чек",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -3,
+          "bonds": 0,
+          "integrity": -8,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выбросил чек у подъезда ради пачки наклеек."
+      }
+    ]
+  },
+  {
+    "id": "chd_03",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 13,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Порванная тетрадь соседа",
+    "text": "Одноклассник Артём случайно пролил клей на дневник перед проверкой. Учительница грозит вызвать родителей именно сегодня.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отдать свой запасной бланк и помочь",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": 10,
+          "integrity": 6,
+          "freedom": 0
+        },
+        "set_flags": [
+          "backed_friend"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выручил Артёма перед классом и разделил с ним замечание."
+      },
+      {
+        "id": "c2",
+        "label": "Сказать, что сам виноват",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -8,
+          "integrity": -5,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал вмешиваться, чтобы не портить себе оценку."
+      }
+    ]
+  },
+  {
+    "id": "chd_04",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "wealth": {
+        "max": 35
+      }
+    },
+    "bg": "bg_schoolyard",
+    "title": "Пустая полка дома",
+    "text": "Осенью снова не хватило на новые ботинки. Старые промокают на остановке, а в классе над ними уже смеются.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Молча заклеить подошву клеем",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал просить невозможного и ходил в клеенных ботинках."
+      },
+      {
+        "id": "c2",
+        "label": "Требовать новые, даже в долг",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": -5,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Скандал закончился кредитом матери на зимнюю обувь."
+      }
+    ]
+  },
+  {
+    "id": "chd_05",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Секция или двор",
+    "text": "Открылся бесплатный кружок труда и платный бассейн. На автобус до кружка уходит час, зато во дворе свои.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Записаться в кружок и ездить самому",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Научился добираться через район без провожатых."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться гонять мяч во дворе",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": -2,
+          "bonds": 8,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Проводил все вечера с местной компанией."
+      }
+    ]
+  },
+  {
+    "id": "chd_06",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Чужой велосипед",
+    "text": "Старший парень у качелей хвалится дорогим велосипедом и зовёт спрятать звонок другого мальчика «просто посмеяться».",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отказаться и уйти домой",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 8,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вышел из компании, когда шутка стала злой."
+      },
+      {
+        "id": "c2",
+        "label": "Помочь спрятать звонок",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": -9,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Согласился на травлю, чтобы не остаться крайним."
+      }
+    ]
+  },
+  {
+    "id": "chd_07",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Высокая горка",
+    "text": "Второй класс спорит, кто спрыгнет со второй перекладины качелей. Снизу жёсткая земля, но все смотрят.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Прыгнуть и не показывать страх",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -7,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Доказал смелость ценой растянутой лодыжки."
+      },
+      {
+        "id": "c2",
+        "label": "Слезть и принять насмешки",
+        "preview_up": [
+          "health",
+          "integrity"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": 3,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг ноги, хотя неделю звали трусом."
+      }
+    ]
+  },
+  {
+    "id": "chd_08",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 12,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Домашний долг",
+    "text": "Младшему ребёнку нужно сидеть дома до возвращения родителей. Твоя тренировка начинается через двадцать минут.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Остаться нянчиться до вечера",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 8,
+          "integrity": 3,
+          "freedom": -7
+        },
+        "set_flags": [
+          "stayed_for_family"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Привык откладывать свои дела, когда нужен дома."
+      },
+      {
+        "id": "c2",
+        "label": "Попросить соседку и уйти",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": 0,
+          "bonds": -5,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Ушёл на тренировку, хотя дома потом долго молчали."
+      }
+    ]
+  },
+  {
+    "id": "chd_09",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Олимпиада по математике",
+    "text": "Учительница оставляет после уроков: либо готовиться месяц без прогулок, либо спокойно закончить четверть на четвёрку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Готовиться по вечерам до победного",
+        "preview_up": [
+          "wealth",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 5,
+          "bonds": 0,
+          "integrity": 4,
+          "freedom": -5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выиграл районный диплом ценой пустых выходных."
+      },
+      {
+        "id": "c2",
+        "label": "Отказаться и гулять после школы",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": -3,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выбрал нормальный отдых вместо чужих грамот."
+      }
+    ]
+  },
+  {
+    "id": "chd_10",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Драка за гаражами",
+    "text": "За спиной слышишь, как двое старших прижали младшего школьника и выворачивают карманы.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Позвать вахтёра и встать рядом",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 0,
+          "bonds": 5,
+          "integrity": 9,
+          "freedom": 0
+        },
+        "set_flags": [
+          "saved_stranger"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вмешался в чужую драку и получил синяк под глазом."
+      },
+      {
+        "id": "c2",
+        "label": "Обойти дом другой улицей",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": -8,
+          "freedom": 2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Прошёл мимо чужой беды, чтобы не влипнуть самому."
+      }
+    ]
+  },
+  {
+    "id": "chd_11",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 55
+      }
+    },
+    "bg": "bg_schoolyard",
+    "title": "Слабое зрение",
+    "text": "На третьей парте буквы на доске плывут. Врач выписывает очки, но в классе за них сразу прилипают прозвища.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Носить очки открыто на уроках",
+        "preview_up": [
+          "health",
+          "integrity"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 7,
+          "wealth": 0,
+          "bonds": -2,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Стал видеть доску чётко и переждал первые шутки."
+      },
+      {
+        "id": "c2",
+        "label": "Прятать футляр в рюкзаке",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -7,
+          "wealth": 0,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Щурился полгода и заработал головные боли."
+      }
+    ]
+  },
+  {
+    "id": "chd_12",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Пропавшая монета",
+    "text": "Возле столовой нашёл старый кошелёк с деньгами на обед на всю неделю. Внутри — бирка с чужой фамилией.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отнести на вахту школы",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -2,
+          "bonds": 4,
+          "integrity": 10,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вернул потерянный кошелёк владельцу."
+      },
+      {
+        "id": "c2",
+        "label": "Забрать деньги, выкинуть чехол",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 9,
+          "bonds": -3,
+          "integrity": -12,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Потратил чужие обеденные деньги в школьном буфете."
+      }
+    ]
+  },
+  {
+    "id": "chd_13",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Нелюбимый кружок",
+    "text": "Отец оплатил занятия на баяне, потому что сам когда-то не доучился. Тебя от звука меха уже тошнит.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Ходить молча, чтобы не огорчать",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -9
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отходил два года в ненавистный класс ради отца."
+      },
+      {
+        "id": "c2",
+        "label": "Сказать прямо, что бросаешь",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 4,
+          "freedom": 8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выдержал тяжёлый разговор, но освободил свои вечера."
+      }
+    ]
+  },
+  {
+    "id": "chd_14",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 40
+      }
+    },
+    "bg": "bg_schoolyard",
+    "title": "Долгая ангина",
+    "text": "Неделю лежишь дома без прогулок. В квартире тихо, а на столе стопка пропущенных контрольных.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Догнать темы прямо с температурой",
+        "preview_up": [
+          "wealth",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 4,
+          "bonds": 0,
+          "integrity": 3,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не отстал от класса, но выздоравливал вдвое дольше."
+      },
+      {
+        "id": "c2",
+        "label": "Выспаться и потом просить пересдачу",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 8,
+          "wealth": 0,
+          "bonds": -2,
+          "integrity": 0,
+          "freedom": 2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг силы и спокойно закрыл долги позже."
+      }
+    ]
+  },
+  {
+    "id": "chd_15",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Щенок у подъезда",
+    "text": "Под дождём дрожит грязный щенок с перевязанной лапой. Дома и так тесно, но пройти трудно.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Принести домой и выпросить оставить",
+        "preview_up": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": -5,
+          "bonds": 7,
+          "integrity": 5,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Взял заботу о собаке на себя и вставал гулять в шесть утра."
+      },
+      {
+        "id": "c2",
+        "label": "Найти картонку и оставить под навесом",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 2,
+          "bonds": 0,
+          "integrity": -3,
+          "freedom": 2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Покормил у подъезда и пошёл к себе в тепло."
+      }
+    ]
+  },
+  {
+    "id": "chd_16",
+    "stages": [
+      "childhood"
+    ],
+    "min_age": 3,
+    "max_age": 11,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Первая карманная сделка",
+    "text": "Умеешь быстро чинить сломанные машинки. Сосед предлагает продавать их младшим втридорога, деля выручку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Брать честную цену за ремонт",
+        "preview_up": [
+          "wealth",
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 7,
+          "bonds": 3,
+          "integrity": 5,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Заработал первые честные деньги своим инструментом."
+      },
+      {
+        "id": "c2",
+        "label": "Накрутить цену и скрыть трещины",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 12,
+          "bonds": -5,
+          "integrity": -10,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Получил быструю выручку, но доверие во дворе исчезло."
+      }
+    ]
+  },
+  {
+    "id": "ten_01",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Чужой проект на конкурсе",
+    "text": "Артём собрал рабочий макет сайта, но слёг с гриппом. Завуч предлагает сдать работу только под твоей фамилией.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Подписать работу своим именем",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 12,
+          "bonds": -14,
+          "integrity": -16,
+          "freedom": 5
+        },
+        "set_flags": [
+          "betrayed_friend"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_artem_betrayal",
+        "consequence_note": "Забрал школьный грант, не упомянув Артёма."
+      },
+      {
+        "id": "c2",
+        "label": "Назвать автора и поделить премию",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -5,
+          "bonds": 12,
+          "integrity": 10,
+          "freedom": 0
+        },
+        "set_flags": [
+          "backed_friend"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Прикрыл Артёма на защите и поделил грант поровну."
+      }
+    ]
+  },
+  {
+    "id": "ten_02",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Первая ночная подработка",
+    "text": "Нужны деньги на ноутбук и одежду. Склад зовёт разгружать коробки по ночам в обход договора и без сна перед уроками.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выйти на ночные смены",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -10,
+          "wealth": 14,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "В шестнадцать сам купил технику, но спал по четыре часа."
+      },
+      {
+        "id": "c2",
+        "label": "Искать дневную раздачу листовок",
+        "preview_up": [
+          "health",
+          "wealth"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": 5,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Получал меньше, зато не падал на первых уроках."
+      }
+    ]
+  },
+  {
+    "id": "ten_03",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Экзамен без шпаргалок",
+    "text": "Половина класса купила ответы в чате. Учительница доверяет тебе проверять сбор тетрадей перед началом.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отказаться и сдать своим умом",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": 10,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сдал честно, хоть балл вышел ниже, чем у списавших."
+      },
+      {
+        "id": "c2",
+        "label": "Открыть ответы и раздать друзьям",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 3,
+          "bonds": 8,
+          "integrity": -12,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Поднял свой рейтинг в классе ценой подлога."
+      }
+    ]
+  },
+  {
+    "id": "ten_04",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Билет в чужой город",
+    "text": "До выпуска полгода. Есть шанс уехать в колледж за тысячу километров, но дома мать с трудом тянет счета.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Подать документы на отъезд",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 6,
+          "bonds": -12,
+          "integrity": 0,
+          "freedom": 14
+        },
+        "set_flags": [
+          "left_home_early"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выбрал отъезд сразу после школы, оставив дом позади."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться учиться рядом и помогать",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -4,
+          "bonds": 12,
+          "integrity": 5,
+          "freedom": -12
+        },
+        "set_flags": [
+          "stayed_for_family"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отказался от переезда ради спокойствия семьи."
+      },
+      {
+        "id": "c3",
+        "label": "Выбрать специальность родителей",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -4,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -14
+        },
+        "set_flags": [
+          "stayed_for_family",
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Пошёл туда, куда указали старшие, а не куда тянуло."
+      }
+    ]
+  },
+  {
+    "id": "ten_05",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Компания за стадионом",
+    "text": "Вечером старшие предлагают «расслабиться» бутылкой и сигаретами. Отказ звучит как выход из круга.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Развернуться и пойти в спортзал",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 8,
+          "wealth": 0,
+          "bonds": -7,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Потерял часть дворовой компании, но не втянулся."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться за компанию до ночи",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -9,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": -4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Поддался давлению, утром едва встал на пары."
+      }
+    ]
+  },
+  {
+    "id": "ten_06",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Разбор в кабинете",
+    "text": "После ссоры директор даёт выбор: извиниться перед хамом при всех или получить запись в личное дело.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Сжать зубы и извиниться",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 3,
+          "integrity": -6,
+          "freedom": -8
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Проглотил обиду ради чистой характеристики."
+      },
+      {
+        "id": "c2",
+        "label": "Не отступать и принять запись",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 9,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отстоял позицию, хотя потом весь год косились."
+      }
+    ]
+  },
+  {
+    "id": "ten_07",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Первое сильное чувство",
+    "text": "Ты всё свободное время проводишь рядом с человеком, которому скоро уезжать. Экзамены уже через месяц.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Быть рядом до последнего дня",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": -5,
+          "bonds": 12,
+          "integrity": 0,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Прожил яркую весну, но просел по подготовке."
+      },
+      {
+        "id": "c2",
+        "label": "Ограничить встречи ради учёбы",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 6,
+          "bonds": -10,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вытянул баллы, но расстались холодно."
+      }
+    ]
+  },
+  {
+    "id": "ten_08",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "wealth": {
+        "max": 35
+      }
+    },
+    "bg": "bg_schoolyard",
+    "title": "Пустой холодильник",
+    "text": "Родителям задержали выплаты на заводе. В кошельке мелочь на проезд и одна банка консервов.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отдать всё со своей подработки",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -10,
+          "bonds": 9,
+          "integrity": 6,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отнёс заработанное домой и закрыл неделю продуктов."
+      },
+      {
+        "id": "c2",
+        "label": "Спрятать часть на свой отъезд",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 8,
+          "bonds": -9,
+          "integrity": -5,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил заначку, не сказав семье правды."
+      }
+    ]
+  },
+  {
+    "id": "ten_09",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Компьютерный клуб до утра",
+    "text": "В чате зовут катать турнир всю ночь. Утром важная контрольная по физике.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уйти домой спать вовремя",
+        "preview_up": [
+          "health",
+          "integrity"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 7,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": 3,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Соблюл режим и спокойно написал тест."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться до пяти утра",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -9,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Хорошо провёл ночь, но день прошёл в тумане."
+      }
+    ]
+  },
+  {
+    "id": "ten_10",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Потерянный проездной",
+    "text": "Зимой на остановке ты видишь, как одноклассница не может найти карту, а кондуктор уже высаживает её на мороз.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оплатить билет из своих денег",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -4,
+          "bonds": 6,
+          "integrity": 7,
+          "freedom": 0
+        },
+        "set_flags": [
+          "saved_stranger"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выручил незнакомую по классу в морозный вечер."
+      },
+      {
+        "id": "c2",
+        "label": "Сделать вид, что смотришь в телефон",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 2,
+          "bonds": 0,
+          "integrity": -6,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг мелочь и всю дорогу избегал взгляда."
+      }
+    ]
+  },
+  {
+    "id": "ten_11",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 55
+      }
+    },
+    "bg": "bg_schoolyard",
+    "title": "Спортивный разряд",
+    "text": "Тренер обещает место в сборной, если долеченное колено выдержит усиленный сбор уже на этой неделе.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выйти на сбор через боль",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -12,
+          "wealth": 0,
+          "bonds": 5,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Порвал связку на отборе ради места в составе."
+      },
+      {
+        "id": "c2",
+        "label": "Сняться с отбора и восстановиться",
+        "preview_up": [
+          "health"
+        ],
+        "preview_down": [
+          "bonds",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 9,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": 0,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Упустил шанс в сборной, но сохранил здоровый сустав."
+      }
+    ]
+  },
+  {
+    "id": "ten_12",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Лёгкий заработок в чате",
+    "text": "Незнакомец предлагает пересылать чужие переводы через свою карту за десять процентов.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Заблокировать и отказаться",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -3,
+          "bonds": 0,
+          "integrity": 9,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не полез в мутную схему с чужими счетами."
+      },
+      {
+        "id": "c2",
+        "label": "Провести один перевод на пробу",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 14,
+          "bonds": 0,
+          "integrity": -14,
+          "freedom": -8
+        },
+        "set_flags": [
+          "took_shady_loan"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_shady_card",
+        "consequence_note": "Взял лёгкий процент и оставил след в чужом деле."
+      }
+    ]
+  },
+  {
+    "id": "ten_13",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Письмо о стажировке",
+    "text": "Знакомый мастер берёт учеником в автосервис на лето. Денег почти нет, зато дают реальный навык.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Согласиться и пахать всё лето",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Освоил инструмент и впервые почувствовал цену рукам."
+      },
+      {
+        "id": "c2",
+        "label": "Провести лето на улице с друзьями",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": -4,
+          "bonds": 8,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отдохнул перед выпускным классом."
+      }
+    ]
+  },
+  {
+    "id": "ten_14",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Ложь в дневнике",
+    "text": "Родители верят, что у тебя нет хвостов. На деле две двойки, и завтра всё вскроется само.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Положить дневник на стол вечером",
+        "preview_up": [
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 9,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выдержал тяжёлый ужин, но перестал прятаться."
+      },
+      {
+        "id": "c2",
+        "label": "Поправить оценку ручкой",
+        "preview_up": [],
+        "preview_down": [
+          "bonds",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -4,
+          "integrity": -11,
+          "freedom": -4
+        },
+        "set_flags": [
+          "lied_to_boss"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_forged_note",
+        "consequence_note": "Подделал запись и только отложил скандал."
+      }
+    ]
+  },
+  {
+    "id": "ten_15",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Телефон или спокойствие",
+    "text": "У всех в классе новые смартфоны. Можно выпросить рассрочку у матери, хоть у неё ещё старый кредит.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Ходить со старым кнопочным",
+        "preview_up": [
+          "wealth",
+          "integrity"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 5,
+          "bonds": -3,
+          "integrity": 6,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг семейный бюджет, перестав сравнивать вещи."
+      },
+      {
+        "id": "c2",
+        "label": "Выбить покупку в рассрочку",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": -7,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Получил модный экран ценой долга дома."
+      }
+    ]
+  },
+  {
+    "id": "ten_16",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Ночная беседа на лавке",
+    "text": "Друг признаётся, что хочет бросить школу и уехать куда глаза глядят. Просит одолжить твою заначку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отговорить и посидеть до утра",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 0,
+          "bonds": 9,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Удержал друга от горячего шага разговором."
+      },
+      {
+        "id": "c2",
+        "label": "Дать деньги, если сам решил",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал учить жить и поддержал деньгами."
+      }
+    ]
+  },
+  {
+    "id": "adu_01",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Ошибка в смете",
+    "text": "За час до отчёта находишь дыру на триста тысяч. Промолчать — сойдётся до весны; признать — срежут премию.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Перебросить строку в другой раздел",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -6,
+          "wealth": 10,
+          "bonds": 0,
+          "integrity": -14,
+          "freedom": -4
+        },
+        "set_flags": [
+          "lied_to_boss"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_audit_check",
+        "consequence_note": "Спрятал недостачу в квартальном отчёте."
+      },
+      {
+        "id": "c2",
+        "label": "Прийти к директору и признать",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 10,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вскрыл ошибку сам и остался без квартальной премии."
+      }
+    ]
+  },
+  {
+    "id": "adu_02",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Серый заём",
+    "text": "Мастерской не хватает оборота на аренду. Знакомый предлагает наличные под устное «вернёшь услугой позже».",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Взять серые деньги и удержать дело",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -5,
+          "wealth": 18,
+          "bonds": 0,
+          "integrity": -16,
+          "freedom": -12
+        },
+        "set_flags": [
+          "took_shady_loan"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_collector_visit",
+        "consequence_note": "Спас дело серым займом и сел на чужой крючок."
+      },
+      {
+        "id": "c2",
+        "label": "Продать станки и закрыться чисто",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -16,
+          "bonds": -5,
+          "integrity": 12,
+          "freedom": 6
+        },
+        "set_flags": [
+          "honest_bankruptcy"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл бизнес честно, отказавшись от серых условий."
+      }
+    ]
+  },
+  {
+    "id": "adu_03",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 18,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "backed_friend"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Звонок от Артёма",
+    "text": "Артём открыл небольшую студию и зовёт в партнёры. Сначала доход скромнее, зато всё делится поровну.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уйти к Артёму на долю",
+        "preview_up": [
+          "bonds",
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": 12,
+          "integrity": 4,
+          "freedom": 12
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Перешёл из найма в общее дело с проверенным другом."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться на тёплом окладе",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 10,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": -5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отказал старому другу ради ровных выплат."
+      }
+    ]
+  },
+  {
+    "id": "adu_04",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Квартал без выходных",
+    "text": "Напарник уволился, задачи перекинули на тебя. Врач смотрит на давление и прямо просит взять паузу.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Вытянуть норму на износ",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -20,
+          "wealth": 16,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": -8
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_panic_attack",
+        "consequence_note": "Сделал двойную норму ценой сорванного сна и сердца."
+      },
+      {
+        "id": "c2",
+        "label": "Очертить границы и сбавить темп",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 10,
+          "wealth": -9,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отказался от переработок, потеряв шанс на повышение."
+      },
+      {
+        "id": "c3",
+        "label": "Молча тянуть смены ради отдела",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -14,
+          "wealth": 4,
+          "bonds": 5,
+          "integrity": 0,
+          "freedom": -10
+        },
+        "set_flags": [
+          "burned_out",
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Снова взял чужую нагрузку, боясь кого-то подвести."
+      }
+    ]
+  },
+  {
+    "id": "adu_05",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 13,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Ипотека по совету семьи",
+    "text": "Близкие настаивают на квартире рядом с их домом. Ты давно хотел снять жильё подальше и дышать проще.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оформить ипотеку, как просили",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -3,
+          "wealth": -7,
+          "bonds": 10,
+          "integrity": 0,
+          "freedom": -15
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Подписал долгую ипотеку, чтобы не ссориться с семьёй."
+      },
+      {
+        "id": "c2",
+        "label": "Снять дом в пригороде по-своему",
+        "preview_up": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 6,
+          "wealth": 4,
+          "bonds": -10,
+          "integrity": 0,
+          "freedom": 14
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Переехал по своему плану вопреки обидам дома."
+      }
+    ]
+  },
+  {
+    "id": "adu_06",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "stayed_for_family"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Поручительство за брата",
+    "text": "Младший брат просит подписать кредит на машину для работы. За столом тихо ждут твоего согласия.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Подписать поручительство",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -4,
+          "wealth": -12,
+          "bonds": 10,
+          "integrity": 0,
+          "freedom": -9
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_brother_debt",
+        "consequence_note": "Взял чужой кредитный риск на своё имя."
+      },
+      {
+        "id": "c2",
+        "label": "Отказать прямо без оправданий",
+        "preview_up": [
+          "wealth",
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 7,
+          "bonds": -12,
+          "integrity": 2,
+          "freedom": 10
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Впервые сказал семье твёрдое «нет» в деньгах."
+      }
+    ]
+  },
+  {
+    "id": "adu_07",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Тихий ужин или двойная ставка",
+    "text": "Обещал весь вечер провести дома, но клиент готов заплатить вдвое больше за срочную встречу.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выключить телефон и остаться",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": -7,
+          "bonds": 12,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сбросил выгодный заказ и сдержал обещание дома."
+      },
+      {
+        "id": "c2",
+        "label": "Уехать на встречу за двойной чек",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 13,
+          "bonds": -11,
+          "integrity": -3,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выбрал деньги вместо вечера с близким человеком."
+      }
+    ]
+  },
+  {
+    "id": "adu_08",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 12,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Откат на тендере",
+    "text": "Представитель заказчика прямо намекает: пять процентов в конверте — и крупный контракт твой.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Согласиться и закрыть год в плюс",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 18,
+          "bonds": 0,
+          "integrity": -16,
+          "freedom": -6
+        },
+        "set_flags": [
+          "took_shady_loan"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_tender_leak",
+        "consequence_note": "Купил контракт конвертом и привязал репутацию к тайне."
+      },
+      {
+        "id": "c2",
+        "label": "Выйти из тендера без сделки",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 10,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отказался от отката и уступил крупный заказ."
+      }
+    ]
+  },
+  {
+    "id": "adu_09",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Переезд за работой",
+    "text": "Предлагают ведущую роль в другом городе с высоким окладом. Здесь остаются стареющие родители и друзья.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Собрать вещи и принять контракт",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 14,
+          "bonds": -12,
+          "integrity": 0,
+          "freedom": 12
+        },
+        "set_flags": [
+          "left_home_early"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Уехал за ростом карьеры, видя родных раз в год."
+      },
+      {
+        "id": "c2",
+        "label": "Отказаться и остаться рядом",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": -8,
+          "bonds": 10,
+          "integrity": 0,
+          "freedom": -8
+        },
+        "set_flags": [
+          "stayed_for_family"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил близость с домом ценой карьерного потолка."
+      }
+    ]
+  },
+  {
+    "id": "adu_10",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Ночной пассажир",
+    "text": "Последняя электричка. Незнакомый старик уронил выписки и не может разобрать адрес нужного корпуса больницы.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Вызвать такси и довести до входа",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": -7,
+          "bonds": 5,
+          "integrity": 8,
+          "freedom": 0
+        },
+        "set_flags": [
+          "saved_stranger"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": "echo_stranger_letter",
+        "consequence_note": "Потратил вечер и деньги, чтобы довезти незнакомца."
+      },
+      {
+        "id": "c2",
+        "label": "Подсказать остановку и уйти спать",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": -5,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Устал после смены и прошёл мимо чужой растерянности."
+      }
+    ]
+  },
+  {
+    "id": "adu_11",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Выросший разрыв",
+    "text": "Ты чувствуешь, что вы с партнёром живёте как соседи. Можно тянуть привычный быт или сказать всё прямо.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Начать честный тяжёлый разговор",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 8,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал врать в квартире и поднял накопившиеся вопросы."
+      },
+      {
+        "id": "c2",
+        "label": "Промолчать и сохранить фасад",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 0,
+          "bonds": 3,
+          "integrity": -5,
+          "freedom": -7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выбрал тихое сосуществование вместо риска разрыва."
+      }
+    ]
+  },
+  {
+    "id": "adu_12",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Оптимизация отдела",
+    "text": "Начальство требует уволить одного сотрудника перед отпуском. В списке — новичок с кредитом и ветеран с больным сердцем.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Предложить сократить свой бонус",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -12,
+          "bonds": 10,
+          "integrity": 12,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Защитил обоих ценой собственного годового бонуса."
+      },
+      {
+        "id": "c2",
+        "label": "Подписать приказ на новичка",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 8,
+          "bonds": -6,
+          "integrity": -10,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Подписал увольнение, чтобы не спорить с руководством."
+      }
+    ]
+  },
+  {
+    "id": "adu_13",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "wealth": {
+        "max": 35
+      }
+    },
+    "bg": "bg_city_day",
+    "title": "Пустой счёт в кризис",
+    "text": "Заказчик обанкротился, заморозив оплату за два месяца. Аренду нужно закрыть через три дня.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Взять второй ночной проект",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -12,
+          "wealth": 12,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -5
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл кассовый разрыв бессонными ночами."
+      },
+      {
+        "id": "c2",
+        "label": "Честно договориться о рассрочке",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -6,
+          "bonds": 4,
+          "integrity": 6,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Пришлось объясняться лично, но обошлось без займа."
+      }
+    ]
+  },
+  {
+    "id": "adu_14",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 45
+      }
+    },
+    "bg": "bg_home_evening",
+    "title": "Заброшенный отпуск",
+    "text": "Три года подряд ты обменивал дни отдыха на денежную компенсацию. Желудок и сон уже дают сбой.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уехать на две недели без связи",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 14,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Впервые за годы выключил почту и восстановился."
+      },
+      {
+        "id": "c2",
+        "label": "Снова взять компенсацию деньгами",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -10,
+          "wealth": 10,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -5
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Променял отдых на сумму, которая ушла на счета."
+      }
+    ]
+  },
+  {
+    "id": "adu_15",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Фриланс против оклада",
+    "text": "Стабильная работа надоела до тошноты. Накоплений хватит на четыре месяца самостоятельного запуска.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уволиться и работать на себя",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": -8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 14
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Ушёл в свободное плавание с короткой подушкой."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться ради страховки и графика",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 9,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил предсказуемый доход, заглушив усталость."
+      }
+    ]
+  },
+  {
+    "id": "adu_16",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "bonds": {
+        "max": 45
+      }
+    },
+    "bg": "bg_home_evening",
+    "title": "Редкий звонок матери",
+    "text": "Полгода только короткие сообщения. В воскресенье просят приехать починить кран и просто посидеть на кухне.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отменить дела и поехать",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -3,
+          "bonds": 10,
+          "integrity": 4,
+          "freedom": -4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Провёл воскресенье в родительском доме без спешки."
+      },
+      {
+        "id": "c2",
+        "label": "Заказать мастера и не ехать",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -5,
+          "bonds": -8,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Решил быт деньгами, но разговор остался коротким."
+      }
+    ]
+  },
+  {
+    "id": "adu_17",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Чёрная касса партнёра",
+    "text": "Обнаруживаешь, что коллега занижает выручку в общих таблицах. Он просит не лезть, «у него семья».",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выйти из дела и раскрыть цифры",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": -10,
+          "integrity": 12,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Прекратил общее дело, не желая покрывать растрату."
+      },
+      {
+        "id": "c2",
+        "label": "Закрыть глаза за долю побольше",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 12,
+          "bonds": 0,
+          "integrity": -14,
+          "freedom": -6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял свою часть и стал соучастником молчания."
+      }
+    ]
+  },
+  {
+    "id": "adu_18",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Анализ с оговоркой",
+    "text": "Плановый осмотр выявил проблему, которая лечится сейчас дорого, но через пять лет станет хронической.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оплатить курс и сменить режим",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 15,
+          "wealth": -13,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл лечение сразу, потратив почти весь резерв."
+      },
+      {
+        "id": "c2",
+        "label": "Отложить до следующего года",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -12,
+          "wealth": 6,
+          "bonds": 0,
+          "integrity": -2,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг деньги на текущие планы и оставил риск на потом."
+      }
+    ]
+  },
+  {
+    "id": "adu_19",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Старый друг в долгах",
+    "text": "Приятель просит крупную сумму без расписки, обещая вернуть через квартал. Шансы пятьдесят на пятьдесят.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Дать столько, сколько не жалко",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": 8,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Помог посильной суммой, честно обозначив границу."
+      },
+      {
+        "id": "c2",
+        "label": "Отказать холодно и закрыть тему",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 5,
+          "bonds": -10,
+          "integrity": 0,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил деньги, но дружба оборвалась в тот же вечер."
+      }
+    ]
+  },
+  {
+    "id": "adu_20",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Вечернее обучение",
+    "text": "Можно год тратить вечера и сбережения на переквалификацию, чтобы перестать зависеть от одного работодателя.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Вложиться в новую профессию",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 10,
+          "bonds": -4,
+          "integrity": 0,
+          "freedom": 9
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Освоил востребованное ремесло ценой года без выходных."
+      },
+      {
+        "id": "c2",
+        "label": "Оставить всё как есть",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": -3,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": -4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг спокойный график, но потолок зарплаты остался."
+      }
+    ]
+  },
+  {
+    "id": "adu_21",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Поломка старой машины",
+    "text": "Ремонт стоит треть подушки безопасности. Без колёс добираться до работы вдвое дольше.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Починить сразу из резерва",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Заплатил сразу и сохранил свободное время по утрам."
+      },
+      {
+        "id": "c2",
+        "label": "Продать и пересесть на автобус",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 9,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Пополнил подушку, но тратил три часа в день на дорогу."
+      }
+    ]
+  },
+  {
+    "id": "adu_22",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Свидетель на парковке",
+    "text": "Задел чужую машину на выезде в пустом дворе. Камер нет, царапина мелкая, но тебя уже ждут на встрече.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оставить записку с телефоном",
+        "preview_up": [
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -6,
+          "bonds": 0,
+          "integrity": 10,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сам оплатил покраску бампера, сохранив спокойный сон."
+      },
+      {
+        "id": "c2",
+        "label": "Уехать, пока никто не вышел",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 4,
+          "bonds": -2,
+          "integrity": -10,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сэкономил время и деньги, оглядываясь потом неделю."
+      }
+    ]
+  },
+  {
+    "id": "adu_23",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "freedom": {
+        "max": 45
+      }
+    },
+    "bg": "bg_home_evening",
+    "title": "Незваная обида",
+    "text": "Старый приятель при всех подшутил над твоей работой. Обидно, но скандал испортит весь семейный вечер.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Ответить сухо и поставить черту",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 6,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Остановил шутку прямо, после чего за столом стало тихо."
+      },
+      {
+        "id": "c2",
+        "label": "Улыбнуться и промолчать",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": 0,
+          "freedom": -6
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Снова промолчал ради чужого комфорта."
+      }
+    ]
+  },
+  {
+    "id": "adu_24",
+    "stages": [
+      "adult"
+    ],
+    "min_age": 18,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Усталость от города",
+    "text": "Снова пробка, мокрый асфальт и серый воздух. В почте письмо о скромной удалёнке из небольшого городка.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Уехать в тихое место на меньший доход",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 10,
+          "wealth": -9,
+          "bonds": -4,
+          "integrity": 0,
+          "freedom": 10
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Променял городской темп на тихий режим и чистый воздух."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться ради денег и связей",
+        "preview_up": [
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 9,
+          "bonds": 3,
+          "integrity": 0,
+          "freedom": -4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Остался в мегаполисе, приняв постоянную усталость."
+      }
+    ]
+  },
+  {
+    "id": "mid_01",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 20,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "took_shady_loan"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Счёт из прошлого",
+    "text": "У вокзала ждёт человек от старого кредитора. Просит провести чужие бумаги или отдать накопленный резерв.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отдать свои и закрыть связь",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -6,
+          "wealth": -20,
+          "bonds": 0,
+          "integrity": 18,
+          "freedom": 12
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "took_shady_loan"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл старый серый долг ценой накоплений."
+      },
+      {
+        "id": "c2",
+        "label": "Подписать бумаги и уйти сухим",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 10,
+          "bonds": -8,
+          "integrity": -18,
+          "freedom": -12
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Снова продлил старую зависимость ради денег."
+      }
+    ]
+  },
+  {
+    "id": "mid_02",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 20,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "betrayed_friend"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Встреча на перроне",
+    "text": "Под дождём стоит Артём. Прошло больше двадцати лет с той работы, которую ты сдал под своим именем.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Подойти, признать вину и вернуть долю",
+        "preview_up": [
+          "bonds",
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": -12,
+          "bonds": 14,
+          "integrity": 18,
+          "freedom": 4
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "betrayed_friend"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Извинился перед Артёмом спустя годы и вернул деньги."
+      },
+      {
+        "id": "c2",
+        "label": "Отвернуться и пройти мимо",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -3,
+          "wealth": 3,
+          "bonds": -12,
+          "integrity": -14,
+          "freedom": 0
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не нашёл смелости взглянуть старому другу в глаза."
+      }
+    ]
+  },
+  {
+    "id": "mid_03",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 20,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "burned_out"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Ночная скорая",
+    "text": "Сердце прихватило на переходе. Врач кладёт выписку: два месяца покоя или в следующий раз не успеют.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Остановить работу и лечиться",
+        "preview_up": [
+          "health",
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 18,
+          "wealth": -12,
+          "bonds": 5,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [
+          "burned_out"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Впервые поставил здоровье выше срочных дел."
+      },
+      {
+        "id": "c2",
+        "label": "Выписаться под расписку на третий день",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -22,
+          "wealth": 10,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Ушёл из больницы раньше срока и продолжил риск."
+      }
+    ]
+  },
+  {
+    "id": "mid_04",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Архив и старый суд",
+    "text": "Подняли папку, где когда-то промолчали свидетели. Твоя подпись снимет вину с невиновного, но поднимет грязь.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Дать честные показания",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -7,
+          "wealth": -10,
+          "bonds": 5,
+          "integrity": 18,
+          "freedom": -3
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выступил свидетелем и закрыл старую несправедливость."
+      },
+      {
+        "id": "c2",
+        "label": "Отказаться от дачи показаний",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 7,
+          "bonds": -8,
+          "integrity": -16,
+          "freedom": 5
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Промолчал в архиве, сохранив тихий остаток карьеры."
+      }
+    ]
+  },
+  {
+    "id": "mid_05",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Уход старших",
+    "text": "Отец больше не справляется один. Нужно забрать его к себе или оплатить сиделку в другом городе.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Перевезти к себе и ухаживать",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -6,
+          "wealth": 0,
+          "bonds": 12,
+          "integrity": 8,
+          "freedom": -12
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Забрал отца домой, перестроив весь привычный график."
+      },
+      {
+        "id": "c2",
+        "label": "Оплатить хорошую сиделку",
+        "preview_up": [
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -14,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": 5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Организовал уход за деньги и приезжал по выходным."
+      }
+    ]
+  },
+  {
+    "id": "mid_06",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Сокращение в пятьдесят",
+    "text": "Молодой руководитель убирает опытных, оставляя только дешёвые ставки. Можно судиться или уйти тихо.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Добиться положенной выплаты по закону",
+        "preview_up": [
+          "wealth",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -7,
+          "wealth": 12,
+          "bonds": -4,
+          "integrity": 6,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выстоял тяжёлый конфликт и получил законный расчёт."
+      },
+      {
+        "id": "c2",
+        "label": "Подписать соглашение и уйти без спора",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": -8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил нервы, уйдя в скромную практику."
+      }
+    ]
+  },
+  {
+    "id": "mid_07",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Запоздалая правда",
+    "text": "Находишь старое письмо, которое когда-то спрятал от родных. Отдать сейчас — будет больно всем.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отдать письмо и объясниться",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": 0,
+          "bonds": 4,
+          "integrity": 14,
+          "freedom": 0
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал нести чужую тайну до старости."
+      },
+      {
+        "id": "c2",
+        "label": "Порвать конверт у подъезда",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -2,
+          "integrity": -12,
+          "freedom": 3
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Снова предпочёл спокойствие правде."
+      }
+    ]
+  },
+  {
+    "id": "mid_08",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Крупный кредит на рывок",
+    "text": "Знакомый зовёт в последний «железный» проект перед пенсией. Риск — потерять половину накоплений.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отказаться и сохранить тишину",
+        "preview_up": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": -4,
+          "bonds": 0,
+          "integrity": 4,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал играть ва-банк на пороге пятидесяти."
+      },
+      {
+        "id": "c2",
+        "label": "Вложиться на половину накоплений",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -8,
+          "wealth": 15,
+          "bonds": -4,
+          "integrity": 0,
+          "freedom": -6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Рискнул подушкой и полгода не спал от новостей рынка."
+      }
+    ]
+  },
+  {
+    "id": "mid_09",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "health": {
+        "max": 45
+      }
+    },
+    "bg": "bg_crisis_night",
+    "title": "Провалы памяти и усталость",
+    "text": "Забыл важное совещание впервые за двадцать лет. Хроническая бессонница уже мешает жить.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Бросить подработки и наладить сон",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 14,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сократил список задач и вернул нормальный сон."
+      },
+      {
+        "id": "c2",
+        "label": "Пить кофе литрами и тянуть темп",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -14,
+          "wealth": 8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [
+          "burned_out"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Продолжил игнорировать сигналы организма."
+      }
+    ]
+  },
+  {
+    "id": "mid_10",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 15,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "bonds": {
+        "max": 45
+      }
+    },
+    "bg": "bg_crisis_night",
+    "title": "Холод со стороны детей",
+    "text": "Взрослый родственник прямо говорит, что тебя вечно не было рядом из-за работы и чужих просьб.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Не оправдываться и попросить прощения",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 12,
+          "integrity": 8,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Выслушал правду без споров и впервые сказал «прости»."
+      },
+      {
+        "id": "c2",
+        "label": "Упрекнуть, что всё делал ради них",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -12,
+          "integrity": -6,
+          "freedom": 4
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оборвал разговор и остался каждый при своём."
+      }
+    ]
+  },
+  {
+    "id": "mid_11",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Вторая профессия",
+    "text": "Старая отрасль сжимается. Есть вариант пойти мастером или консультантом на половину прежней суммы.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Перейти на спокойное дело руками",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 8,
+          "wealth": -9,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 8
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оставил гонку и нашёл понятное посильное ремесло."
+      },
+      {
+        "id": "c2",
+        "label": "Цепляться за старую должность",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -8,
+          "wealth": 9,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -5
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Удержал прежний статус ценой постоянных проверок."
+      }
+    ]
+  },
+  {
+    "id": "mid_12",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 16,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {
+      "bonds": {
+        "max": 38
+      }
+    },
+    "bg": "bg_crisis_night",
+    "title": "Пустая квартира ночью",
+    "text": "За окном дождь, на кухне горит одна лампа. Понимаешь, что почти нет людей, кому можно позвонить без повода.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Написать трём старым знакомым",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 10,
+          "integrity": 3,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сам сделал первый шаг из тишины и вернул пару контактов."
+      },
+      {
+        "id": "c2",
+        "label": "Убрать телефон и лечь спать",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял одиночество как привычную норму."
+      }
+    ]
+  },
+  {
+    "id": "mid_13",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Продажа лишней собственности",
+    "text": "Можно продать старый гараж или дачу: деньги снимут тревогу, но оборвут связь с прошлым.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Продать и закрыть остатки долгов",
+        "preview_up": [
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 12,
+          "bonds": -5,
+          "integrity": 0,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Избавился от лишних обязательств и старых стен."
+      },
+      {
+        "id": "c2",
+        "label": "Сохранить участок для встреч",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": -7,
+          "bonds": 8,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оставил место, куда летом ещё приезжают свои."
+      }
+    ]
+  },
+  {
+    "id": "mid_14",
+    "stages": [
+      "middle"
+    ],
+    "min_age": 45,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Предложение написать правду",
+    "text": "Журналист просит комментарий о схеме десятилетней давности в твоей бывшей компании.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Рассказать всё без имён и лжи",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": -3,
+          "integrity": 14,
+          "freedom": 4
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал прикрывать старые махинации бывшего начальства."
+      },
+      {
+        "id": "c2",
+        "label": "Отказаться от разговора",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 5,
+          "bonds": 0,
+          "integrity": -8,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Промолчал, не желая будить старые связи."
+      }
+    ]
+  },
+  {
+    "id": "eld_01",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 18,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [
+      "saved_stranger"
+    ],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Письмо без обратного адреса",
+    "text": "На вахту передают конверт от дочери того мужчины с электрички. Она работает в кардиоцентре и ждёт звонка.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Пройти полное обследование",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 16,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял давнее добро обратно и вовремя проверил сердце."
+      },
+      {
+        "id": "c2",
+        "label": "Поблагодарить и выпить чаю",
+        "preview_up": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": 0,
+          "bonds": 8,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не стал просить об одолжении, ограничился тёплым часом."
+      }
+    ]
+  },
+  {
+    "id": "eld_02",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 14,
+    "is_echo": false,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Накопленное к закату",
+    "text": "На счёте осталась последняя крупная сумма. Отдать молодым на учёбу или оставить себе на тихий дом.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Поделиться частью с молодыми",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -12,
+          "bonds": 14,
+          "integrity": 6,
+          "freedom": -4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Перевёл часть сбережений на старт следующему поколению."
+      },
+      {
+        "id": "c2",
+        "label": "Оставить себе на спокойные годы",
+        "preview_up": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": 10,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": 10
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Впервые не раздал всё, оставив опору себе."
+      }
+    ]
+  },
+  {
+    "id": "eld_03",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Тетрадь без купюр",
+    "text": "Разбирая шкаф, находишь старый блокнот с долгами, ошибками и несбывшимися маршрутами.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Прочитать спокойно и оставить себе",
+        "preview_up": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 2,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": 8,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял собственную биографию без попыток приукрасить."
+      },
+      {
+        "id": "c2",
+        "label": "Передать молодым с честным разговором",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 10,
+          "integrity": 8,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Рассказал о провалах без нравоучений."
+      }
+    ]
+  },
+  {
+    "id": "eld_04",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Утренний парк",
+    "text": "Спина ноет после холодной ночи, врач советует гулять каждый день, но выходить одному лень.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выходить на аллею каждое утро",
+        "preview_up": [
+          "health",
+          "bonds",
+          "freedom"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 10,
+          "wealth": 0,
+          "bonds": 2,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Восстановил ровный шаг и привык начинать день с воздуха."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться дома у телевизора",
+        "preview_up": [],
+        "preview_down": [
+          "health",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -7,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": -2
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Неделя прошла в кресле, тяжесть в ногах выросла."
+      }
+    ]
+  },
+  {
+    "id": "eld_05",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Последняя попытка помириться",
+    "text": "В контактах остался номер человека, с которым не разговаривал пятнадцать лет.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Позвонить первым без упрёков",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 12,
+          "integrity": 8,
+          "freedom": -3
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл многолетнее молчание коротким живым звонком."
+      },
+      {
+        "id": "c2",
+        "label": "Удалить номер и закрыть страницу",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -8,
+          "integrity": -3,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Решил не тревожить прошлое."
+      }
+    ]
+  },
+  {
+    "id": "eld_06",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Молодой сосед за помощью",
+    "text": "Парень этажом ниже запутался с первой работой и долгами. Просит просто посидеть и выслушать.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Послушать честно без нотаций",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": 0,
+          "bonds": 8,
+          "integrity": 6,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Помог соседу трезво разобрать цифры без морали."
+      },
+      {
+        "id": "c2",
+        "label": "Сослаться на усталость и закрыть дверь",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": 3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг силы на себя."
+      }
+    ]
+  },
+  {
+    "id": "eld_07",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Разговор о переезде",
+    "text": "Близкие предлагают переехать к ним в шумную квартиру, чтобы не жить одному.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Переехать ближе к семье",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 5,
+          "wealth": 0,
+          "bonds": 12,
+          "integrity": 0,
+          "freedom": -10
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отказался от тихого угла ради присмотра и шума за стеной."
+      },
+      {
+        "id": "c2",
+        "label": "Остаться в своей комнате",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": 0,
+          "freedom": 10
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сохранил свой порядок дня до самого конца."
+      }
+    ]
+  },
+  {
+    "id": "eld_08",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Тяжёлые лекарства",
+    "text": "Врач предлагает дорогой курс, который продлит силы, но съест остаток подушки безопасности.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оплатить курс полностью",
+        "preview_up": [
+          "health"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 14,
+          "wealth": -14,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Отдал накопленное за спокойные прогулки без одышки."
+      },
+      {
+        "id": "c2",
+        "label": "Ограничиться простыми таблетками",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -10,
+          "wealth": 8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Сберёг деньги на счёт для близких."
+      }
+    ]
+  },
+  {
+    "id": "eld_09",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Фотография на полке",
+    "text": "Снимок с первого рабочего места выцвел. Там люди, с кем когда-то делили один чайник.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Собрать всех, кто ещё на связи",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -2,
+          "wealth": -5,
+          "bonds": 12,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Устроил редкий вечер памяти без тостов и пафоса."
+      },
+      {
+        "id": "c2",
+        "label": "Убрать снимок в папку",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оставил прошлое на бумаге и пошёл за хлебом."
+      }
+    ]
+  },
+  {
+    "id": "eld_10",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Дорогой ремонт кухни",
+    "text": "Старый стол ещё держится, хоть краска давно слезла. Мастер насчитал приличную сумму.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Оставить всё как есть и поехать к реке",
+        "preview_up": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 7,
+          "wealth": 3,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 7
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Потратил день на воду и воздух вместо новых фасадов."
+      },
+      {
+        "id": "c2",
+        "label": "Обновить кухню для гостей",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": 6,
+          "integrity": 2,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Привёл дом в порядок к приходу родных."
+      }
+    ]
+  },
+  {
+    "id": "eld_11",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Незакрытая история",
+    "text": "Через знакомого передают, что человек из прошлой ссоры тяжело болеет. Ещё не поздно зайти.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Купить апельсинов и зайти в палату",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -3,
+          "wealth": -3,
+          "bonds": 10,
+          "integrity": 10,
+          "freedom": 0
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Поставил точку без лишних слов и упрёков."
+      },
+      {
+        "id": "c2",
+        "label": "Не ехать на другой конец города",
+        "preview_up": [
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -6,
+          "integrity": -8,
+          "freedom": 3
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Так и не зашёл, оставив старую историю висеть."
+      }
+    ]
+  },
+  {
+    "id": "eld_12",
+    "stages": [
+      "elder"
+    ],
+    "min_age": 60,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": false,
+    "one_shot": false,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Последняя скамейка в парке",
+    "text": "Длинные тени ложатся через аллею. В телефоне старые номера, спешить больше некуда.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Позвонить тем, кого давно не слышал",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 10,
+          "integrity": 4,
+          "freedom": -3
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Под вечер набрал старый номер и позвал на чай."
+      },
+      {
+        "id": "c2",
+        "label": "Убрать телефон и дойти до конца аллеи",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 4,
+          "wealth": 0,
+          "bonds": -3,
+          "integrity": 0,
+          "freedom": 10
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял тишину заката без лишних звонков."
+      }
+    ]
+  },
+  {
+    "id": "echo_broken_window",
+    "stages": [
+      "childhood",
+      "teen"
+    ],
+    "min_age": 3,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Эхо: разговор у подъезда",
+    "text": "Соседка нашла твою потерянную куртку под лавкой. Отец стоит рядом и ждёт объяснения за разбитое стекло.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Признаться полностью сейчас",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -5,
+          "bonds": 4,
+          "integrity": 10,
+          "freedom": 0
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "С опозданием признал вину за разбитое окно."
+      },
+      {
+        "id": "c2",
+        "label": "Упереться и всё отрицать",
+        "preview_up": [],
+        "preview_down": [
+          "bonds",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -8,
+          "integrity": -10,
+          "freedom": -2
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Стоял на лжи до конца и потерял доверие дома."
+      }
+    ]
+  },
+  {
+    "id": "echo_artem_betrayal",
+    "stages": [
+      "teen",
+      "adult",
+      "middle"
+    ],
+    "min_age": 12,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_city_day",
+    "title": "Эхо: письмо от Артёма",
+    "text": "Спустя недели приходит сообщение от Артёма: он увидел твоё имя в протоколе конкурса и спрашивает, почему промолчал.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Ответить честно и вернуть долю",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -8,
+          "bonds": 10,
+          "integrity": 12,
+          "freedom": 0
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "betrayed_friend"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Отдал Артёму его часть премии и признал поступок."
+      },
+      {
+        "id": "c2",
+        "label": "Удалить чат без ответа",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 2,
+          "bonds": -12,
+          "integrity": -12,
+          "freedom": 0
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не ответил Артёму, закрыв старую дружбу."
+      }
+    ]
+  },
+  {
+    "id": "echo_shady_card",
+    "stages": [
+      "teen",
+      "adult"
+    ],
+    "min_age": 12,
+    "max_age": 44,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: блокировка карты",
+    "text": "Банк заморозил счёт после старого чужого перевода. В отделении просят объяснить происхождение денег.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Отдать всё и закрыть счёт честно",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -12,
+          "bonds": 0,
+          "integrity": 12,
+          "freedom": 4
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "took_shady_loan"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл вопрос с банком и вернул чужие деньги."
+      },
+      {
+        "id": "c2",
+        "label": "Придумать легенду и уйти",
+        "preview_up": [],
+        "preview_down": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": -12,
+          "freedom": -8
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Добавил новую ложь поверх старой схемы."
+      }
+    ]
+  },
+  {
+    "id": "echo_forged_note",
+    "stages": [
+      "teen"
+    ],
+    "min_age": 12,
+    "max_age": 17,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_schoolyard",
+    "title": "Эхо: классное собрание",
+    "text": "Учительница заметила исправление в дневнике и положила страницу на стол перед родителями.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Признать подделку без споров",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 3,
+          "integrity": 10,
+          "freedom": -4
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Честно принял выговор за исправленную оценку."
+      },
+      {
+        "id": "c2",
+        "label": "Сказать, что пошутил кто-то в классе",
+        "preview_up": [],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": -8,
+          "integrity": -10,
+          "freedom": 0
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Обвинил одноклассника, лишь бы избежать наказания."
+      }
+    ]
+  },
+  {
+    "id": "echo_audit_check",
+    "stages": [
+      "adult",
+      "middle"
+    ],
+    "min_age": 18,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: внеплановая ревизия",
+    "text": "В офис приехали проверяющие раньше срока. Та самая переброшенная строка в смете уже открыта на экране.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Признать ошибку и возместить",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "health",
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -4,
+          "wealth": -14,
+          "bonds": 0,
+          "integrity": 14,
+          "freedom": 5
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "lied_to_boss"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл проверку своим признанием и удержанием."
+      },
+      {
+        "id": "c2",
+        "label": "Перевести стрелки на подчинённого",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": 0,
+          "wealth": 6,
+          "bonds": -12,
+          "integrity": -18,
+          "freedom": 0
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Спасая кресло, подставил коллегу под проверку."
+      }
+    ]
+  },
+  {
+    "id": "echo_collector_visit",
+    "stages": [
+      "adult",
+      "middle"
+    ],
+    "min_age": 18,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: напоминание о займе",
+    "text": "У подъезда стоит тот, кто одалживал наличные на мастерскую. Срок «услуги» подошёл быстрее обещанного.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Выплатить остаток с процентом",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -16,
+          "bonds": 0,
+          "integrity": 10,
+          "freedom": 10
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "took_shady_loan"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Отдал всё до копейки, чтобы снова не зависеть ни от кого."
+      },
+      {
+        "id": "c2",
+        "label": "Выполнить просьбу и молчать",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "integrity",
+          "freedom"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -5,
+          "wealth": 6,
+          "bonds": 0,
+          "integrity": -15,
+          "freedom": -12
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оплатил старый долг опасным одолжением."
+      }
+    ]
+  },
+  {
+    "id": "echo_panic_attack",
+    "stages": [
+      "adult",
+      "middle"
+    ],
+    "min_age": 18,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: сбой на остановке",
+    "text": "После тех бессонных смен внезапно потемнело в глазах прямо в автобусе. Пассажиры помогли сесть на лавку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Взять больничный и сменить режим",
+        "preview_up": [
+          "health",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 14,
+          "wealth": -8,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [
+          "burned_out"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Остановился после срыва и начал восстановление."
+      },
+      {
+        "id": "c2",
+        "label": "Поехать дальше на встречу",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -16,
+          "wealth": 6,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Проигнорировал обморок и вышел на работу тем же днём."
+      }
+    ]
+  },
+  {
+    "id": "echo_brother_debt",
+    "stages": [
+      "adult",
+      "middle"
+    ],
+    "min_age": 18,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Эхо: просрочка брата",
+    "text": "Пришло уведомление из банка: два месяца по поручительству никто не платил. Брат не берёт трубку.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Закрыть платёж и забрать ключи",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth",
+          "bonds"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -14,
+          "bonds": -6,
+          "integrity": 6,
+          "freedom": 4
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Оплатил просрочку, но жёстко закрыл вопрос с братом."
+      },
+      {
+        "id": "c2",
+        "label": "Молча платить, пока он не встанет",
+        "preview_up": [
+          "bonds"
+        ],
+        "preview_down": [
+          "health",
+          "wealth",
+          "freedom"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -5,
+          "wealth": -12,
+          "bonds": 8,
+          "integrity": 0,
+          "freedom": -10
+        },
+        "set_flags": [
+          "lived_for_others"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Вновь взял чужие платежи на себя без срока."
+      }
+    ]
+  },
+  {
+    "id": "echo_tender_leak",
+    "stages": [
+      "adult",
+      "middle"
+    ],
+    "min_age": 18,
+    "max_age": 59,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: утечка переписки",
+    "text": "Внутренняя проверка нашла упоминание старого конверта. Контракт могут расторгнуть в любой момент.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Вернуть разницу и уйти самому",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": -14,
+          "bonds": 0,
+          "integrity": 14,
+          "freedom": 6
+        },
+        "set_flags": [
+          "fixed_old_wrong"
+        ],
+        "remove_flags": [
+          "took_shady_loan"
+        ],
+        "follow_up_event_id": null,
+        "consequence_note": "Закрыл грязный контракт сам, потеряв крупный доход."
+      },
+      {
+        "id": "c2",
+        "label": "Нанять юриста и давить на свидетелей",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health",
+          "bonds",
+          "integrity"
+        ],
+        "is_heavy": true,
+        "delta": {
+          "health": -6,
+          "wealth": 4,
+          "bonds": -10,
+          "integrity": -16,
+          "freedom": 0
+        },
+        "set_flags": [
+          "refused_to_apologize"
+        ],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Потратил силы на прикрытие старой сделки."
+      }
+    ]
+  },
+  {
+    "id": "echo_stranger_letter",
+    "stages": [
+      "adult",
+      "middle",
+      "elder"
+    ],
+    "min_age": 18,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_home_evening",
+    "title": "Эхо: короткая открытка",
+    "text": "В почтовом ящике записка от того старика с электрички: он поправился и оставил контакт хорошего врача.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Сохранить номер и пройти осмотр",
+        "preview_up": [
+          "health",
+          "bonds"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 10,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Принял благодарность и проверил здоровье."
+      },
+      {
+        "id": "c2",
+        "label": "Поблагодарить сообщением",
+        "preview_up": [
+          "bonds",
+          "integrity"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 6,
+          "integrity": 4,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Ответил коротко, ничего не прося взамен."
+      }
+    ]
+  },
+  {
+    "id": "echo_late_apology",
+    "stages": [
+      "middle",
+      "elder"
+    ],
+    "min_age": 45,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_finale_sunset",
+    "title": "Эхо: встреча без спешки",
+    "text": "Человек, которому ты когда-то помог без выгоды, предлагает выпить кофе и помочь с текущим ремонтом.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Принять помощь и разделить вечер",
+        "preview_up": [
+          "health",
+          "wealth",
+          "bonds"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 3,
+          "wealth": 5,
+          "bonds": 10,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Не отказался от ответного тепла."
+      },
+      {
+        "id": "c2",
+        "label": "Поблагодарить и справиться самому",
+        "preview_up": [
+          "integrity",
+          "freedom"
+        ],
+        "preview_down": [],
+        "is_heavy": false,
+        "delta": {
+          "health": 0,
+          "wealth": 0,
+          "bonds": 0,
+          "integrity": 4,
+          "freedom": 6
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Устоял в привычке делать всё в одиночку."
+      }
+    ]
+  },
+  {
+    "id": "echo_health_bill",
+    "stages": [
+      "middle",
+      "elder"
+    ],
+    "min_age": 45,
+    "max_age": 70,
+    "weight": 10,
+    "is_echo": true,
+    "one_shot": true,
+    "require_flags": [],
+    "forbid_flags": [],
+    "stat_conditions": {},
+    "bg": "bg_crisis_night",
+    "title": "Эхо: повторный осмотр",
+    "text": "Врач напоминает, что старый курс прервали на середине. Дальше тянуть нельзя.",
+    "choices": [
+      {
+        "id": "c1",
+        "label": "Пройти курс до конца",
+        "preview_up": [
+          "health"
+        ],
+        "preview_down": [
+          "wealth"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": 14,
+          "wealth": -10,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Долечил старую проблему полностью."
+      },
+      {
+        "id": "c2",
+        "label": "Взять только обезболивающее",
+        "preview_up": [
+          "wealth"
+        ],
+        "preview_down": [
+          "health"
+        ],
+        "is_heavy": false,
+        "delta": {
+          "health": -12,
+          "wealth": 5,
+          "bonds": 0,
+          "integrity": 0,
+          "freedom": 0
+        },
+        "set_flags": [],
+        "remove_flags": [],
+        "follow_up_event_id": null,
+        "consequence_note": "Снова выбрал временную меру."
+      }
+    ]
+  }
+]

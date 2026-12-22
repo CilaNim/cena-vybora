@@ -1,13 +1,15 @@
 extends Node
 
-## Preloaded SFX manager using a small AudioStreamPlayer pool for crisp zero-allocation playback.
+## Preloaded SFX manager with 7 WAV streams for 'The Cost' v1.1.0.
 
-const POOL_SIZE: int = 4
+const POOL_SIZE: int = 5
 
 const SFX_STREAMS: Dictionary = {
 	"sfx_click": preload("res://assets/audio/sfx_click.wav"),
 	"sfx_step": preload("res://assets/audio/sfx_step.wav"),
-	"sfx_chapter": preload("res://assets/audio/sfx_chapter.wav"),
+	"sfx_stat_info": preload("res://assets/audio/sfx_stat_info.wav"),
+	"sfx_week_tick": preload("res://assets/audio/sfx_week_tick.wav"),
+	"sfx_stage_up": preload("res://assets/audio/sfx_stage_up.wav"),
 	"sfx_ending_good": preload("res://assets/audio/sfx_ending_good.wav"),
 	"sfx_ending_bad": preload("res://assets/audio/sfx_ending_bad.wav"),
 }

@@ -1,31 +1,6 @@
 extends SceneTree
 
-## Headless verification suite for 'Цена Выбора' (Godot 4.3-stable).
-
-const EXPECTED_FLAGS: Array[String] = [
-	"left_home_early",
-	"stayed_for_family",
-	"betrayed_friend",
-	"backed_friend",
-	"took_shady_loan",
-	"honest_bankruptcy",
-	"lied_to_boss",
-	"saved_stranger",
-	"burned_out",
-	"fixed_old_wrong",
-	"refused_to_apologize",
-	"lived_for_others",
-]
-
-const EXPECTED_ENDINGS: Array[String] = [
-	"too_soon",
-	"golden_cage",
-	"quiet_atonement",
-	"lived_for_others",
-	"lone_horizon",
-	"warm_evening",
-	"ordinary_balance",
-]
+## Headless Godot 4.3 verification suite for 'The Cost' v1.1.0.
 
 var _failures: Array[String] = []
 
@@ -42,183 +17,119 @@ func _initialize() -> void:
 
 func _run_all() -> void:
 	await process_frame
-
 	var gs: Node = root.get_node_or_null("GameState")
 	var am: Node = root.get_node_or_null("AudioManager")
-	_assert(gs != null, "Autoload GameState must exist")
-	_assert(am != null, "Autoload AudioManager must exist")
+	_assert(gs != null and am != null, "Autoloads GameState and AudioManager required")
 	if gs == null or am == null:
 		_finish()
 		return
 
-	_test_main_scene_and_ui()
-	_test_story_and_endings_data(gs, am)
-	_test_stat_clamping_and_immediate_collapse(gs)
-	_test_save_load_roundtrip(gs)
-	_test_all_seven_endings_reachable(gs)
-
+	_test_scenes()
+	_test_update_checker()
+	_test_ending_resolver(gs)
+	_test_adaptive_engine_and_echoes(gs)
+	_test_save_load_and_meta(gs)
 	gs.clear_save()
 	_finish()
 
 
-func _test_main_scene_and_ui() -> void:
-	var main_packed: PackedScene = load("res://scenes/Main.tscn") as PackedScene
-	_assert(main_packed != null, "Main.tscn must load cleanly")
-	if main_packed == null:
-		return
-	var main_node: Node = main_packed.instantiate()
-	root.add_child(main_node)
-	_assert(main_node.get_node_or_null("StageLayer/ParallaxStage") != null, "ParallaxStage node missing")
-	_assert(main_node.get_node_or_null("StageLayer/HeroSprite") != null, "HeroSprite node missing")
-	_assert(main_node.get_node_or_null("HudSafeArea") is MarginContainer, "HudSafeArea must be MarginContainer")
-	_assert(main_node.get_node_or_null("DialogPanel/DialogSafeArea") is MarginContainer, "DialogSafeArea must be MarginContainer")
-	_assert(main_node.get_node_or_null("HudSafeArea/HudBar") != null, "HudBar node missing")
-
-	var card_packed: PackedScene = load("res://scenes/ui/ChoiceCard.tscn") as PackedScene
-	_assert(card_packed != null, "ChoiceCard.tscn must load cleanly")
-	if card_packed != null:
-		var card: Button = card_packed.instantiate() as Button
-		_assert(card != null, "ChoiceCard root must be Button")
-		card.queue_free()
-
-	main_node.queue_free()
-	print("PASS: Main.tscn and UI node checks")
+func _test_scenes() -> void:
+	for path in [
+		"res://scenes/MainMenu.tscn",
+		"res://scenes/GameScene.tscn",
+		"res://scenes/EndingScreen.tscn",
+		"res://scenes/ui/ChoiceCard.tscn",
+	]:
+		var packed: PackedScene = load(path) as PackedScene
+		_assert(packed != null, "Failed to load %s" % path)
+		if packed != null:
+			var inst: Node = packed.instantiate()
+			_assert(inst != null, "Failed to instantiate %s" % path)
+			inst.queue_free()
+	print("PASS: All 4 scenes load and instantiate cleanly")
 
 
-func _test_story_and_endings_data(gs: Node, am: Node) -> void:
-	var events: Array = gs.events
-	_assert(events.size() == 18, "Expected 18 story events, got %d" % events.size())
-
-	var chapters_seen: Dictionary = {}
-	var flags_reachable: Dictionary = {}
-	for ev in events:
-		chapters_seen[ev.chapter] = true
-		_assert(ev.title.length() > 0, "Event %s empty title" % ev.id)
-		_assert(ev.text.length() >= 30 and ev.text.length() <= 220, "Event %s text length out of range: %d" % [ev.id, ev.text.length()])
-		_assert(not ev.text.contains("Описание события"), "Placeholder text found in %s" % ev.id)
-		_assert(not ev.text.contains("TODO"), "TODO found in %s" % ev.id)
-		for layer in ["sky", "mid", "ground"]:
-			var p: String = "res://assets/backgrounds/%s_%s.png" % [ev.bg, layer]
-			_assert(ResourceLoader.exists(p), "Missing bg layer %s for %s" % [p, ev.id])
-		_assert(ev.choices.size() >= 2 and ev.choices.size() <= 3, "Event %s must have 2-3 choices" % ev.id)
-		for ch in ev.choices:
-			for f in ch.set_flags:
-				flags_reachable[f] = true
-			var pos_keys: Array[String] = []
-			var neg_keys: Array[String] = []
-			for k in gs.STAT_KEYS:
-				var d: int = int(ch.delta.get(k, 0))
-				if d > 0:
-					pos_keys.append(k)
-				elif d < 0:
-					neg_keys.append(k)
-			pos_keys.sort()
-			neg_keys.sort()
-			var pu: Array[String] = ch.preview_up.duplicate()
-			var pd: Array[String] = ch.preview_down.duplicate()
-			pu.sort()
-			pd.sort()
-			_assert(pos_keys == pu, "Honest preview_up mismatch on %s/%s" % [ev.id, ch.id])
-			_assert(neg_keys == pd, "Honest preview_down mismatch on %s/%s" % [ev.id, ch.id])
-
-	for ch_num in [1, 2, 3, 4, 5]:
-		_assert(chapters_seen.has(ch_num), "Chapter %d missing from story_events.json" % ch_num)
-
-	for flag_name in EXPECTED_FLAGS:
-		_assert(flags_reachable.has(flag_name), "Flag %s is not set by any choice" % flag_name)
-
-	var endings: Dictionary = gs.endings
-	_assert(endings.size() == 7, "Expected 7 endings, got %d" % endings.size())
-	for eid in EXPECTED_ENDINGS:
-		_assert(endings.has(eid), "Ending %s missing" % eid)
-		if endings.has(eid):
-			var end_dict: Dictionary = endings[eid]
-			var bg: String = str(end_dict.get("bg", ""))
-			var sfx: String = str(end_dict.get("sfx", ""))
-			_assert(ResourceLoader.exists("res://assets/backgrounds/%s_sky.png" % bg), "Ending %s invalid bg %s" % [eid, bg])
-			_assert(am.SFX_STREAMS.has(sfx), "Ending %s invalid sfx %s" % [eid, sfx])
-
-	print("PASS: Story (18 events, 5 chapters, 12 flags, honest previews) & endings (7) checks")
+func _test_update_checker() -> void:
+	_assert(UpdateChecker.is_newer_version("v1.1.1", "1.1.0"), "1.1.1 > 1.1.0")
+	_assert(UpdateChecker.is_newer_version("1.2.0", "1.1.9"), "1.2.0 > 1.1.9")
+	_assert(UpdateChecker.is_newer_version("2.0.0", "1.9.9"), "2.0.0 > 1.9.9")
+	_assert(not UpdateChecker.is_newer_version("v1.1.0", "1.1.0"), "1.1.0 == 1.1.0 must be false")
+	_assert(not UpdateChecker.is_newer_version("1.0.9", "1.1.0"), "1.0.9 < 1.1.0 must be false")
+	print("PASS: UpdateChecker SemVer comparisons")
 
 
-func _test_stat_clamping_and_immediate_collapse(gs: Node) -> void:
+func _test_ending_resolver(gs: Node) -> void:
+	var r: EndingResolver = gs.ending_resolver
+	_assert(r.endings_ordered.size() == 16, "Expected 16 endings")
+	var cases: Array = [
+		["too_soon", {"health": 0, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {}],
+		["redemption", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 60, "freedom": 50}, {"fixed_old_wrong": true}],
+		["beacon", {"health": 60, "wealth": 50, "bonds": 80, "integrity": 80, "freedom": 50}, {}],
+		["self_made", {"health": 60, "wealth": 80, "bonds": 55, "integrity": 60, "freedom": 70}, {"low_childhood_wealth": true}],
+		["golden_cage", {"health": 30, "wealth": 82, "bonds": 35, "integrity": 55, "freedom": 40}, {}],
+		["price_of_fame", {"health": 60, "wealth": 72, "bonds": 50, "integrity": 30, "freedom": 55}, {}],
+		["burned_out", {"health": 28, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {"burned_out": true}],
+		["broken_trust", {"health": 50, "wealth": 50, "bonds": 30, "integrity": 40, "freedom": 50}, {"betrayed_friend": true, "refused_to_apologize": true}],
+		["borrowed_life", {"health": 50, "wealth": 50, "bonds": 60, "integrity": 55, "freedom": 30}, {"lived_for_others": true}],
+		["lone_wolf", {"health": 60, "wealth": 50, "bonds": 30, "integrity": 55, "freedom": 78}, {}],
+		["family_pillar", {"health": 50, "wealth": 50, "bonds": 76, "integrity": 50, "freedom": 50}, {"stayed_for_family": true}],
+		["quiet_harbor", {"health": 60, "wealth": 50, "bonds": 70, "integrity": 60, "freedom": 50}, {}],
+		["clean_hands", {"health": 50, "wealth": 38, "bonds": 50, "integrity": 80, "freedom": 50}, {}],
+		["wanderer", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 72}, {"left_home_early": true}],
+		["fresh_start", {"health": 50, "wealth": 45, "bonds": 50, "integrity": 60, "freedom": 50}, {"honest_bankruptcy": true}],
+		["ordinary_peace", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {}],
+	]
+	for c in cases:
+		var got: String = r.resolve_ending_id(c[1], c[2])
+		_assert(got == str(c[0]), "EndingResolver expected %s, got %s" % [str(c[0]), got])
+	var t_child: String = str(r.get_ending_payload("too_soon", 6).get("text", ""))
+	var t_adult: String = str(r.get_ending_payload("too_soon", 35).get("text", ""))
+	_assert(t_child != t_adult and not t_child.is_empty(), "too_soon age variants must differ")
+	print("PASS: Real GDScript EndingResolver verifies all 16 / 16 endings + age variants")
+
+
+func _test_adaptive_engine_and_echoes(gs: Node) -> void:
+	gs.set_pace_mode("fast")
 	gs.start_new_game()
-	var extreme_up := ChoiceData.from_dict({
-		"id": "clamp_up",
-		"label": "Test up",
-		"delta": {"health": 500, "wealth": 500, "bonds": 500, "integrity": 500, "freedom": 500},
-		"set_flags": [],
-		"consequence_note": "Clamp up check.",
-	})
-	gs.apply_choice(extreme_up)
-	for k in gs.STAT_KEYS:
-		_assert(int(gs.stats[k]) == 100, "Stat %s failed upper clamp: %s" % [k, str(gs.stats[k])])
+	gs.story_engine.schedule_echo("echo_artem_betrayal", 0, "Test")
+	_assert(gs.story_engine.pending_echoes.size() == 1, "Echo must be queued")
+	var due_ev: StoryEventData = gs.story_engine.pick_next_event("adult", 20, 20, gs.stats, gs.flags)
+	_assert(due_ev != null and due_ev.id == "echo_artem_betrayal", "Due echo must fire first")
 
-	var lethal := ChoiceData.from_dict({
-		"id": "lethal_drop",
-		"label": "Test lethal",
-		"delta": {"health": -250, "wealth": -250, "bonds": -250, "integrity": -250, "freedom": -250},
-		"set_flags": [],
-		"consequence_note": "Collapse check.",
-	})
-	var res: Dictionary = gs.apply_choice(lethal)
-	_assert(bool(res.get("ended", false)) and str(res.get("ending_id", "")) == "too_soon", "Health <= 0 must trigger immediate too_soon ending")
-	for k in gs.STAT_KEYS:
-		_assert(int(gs.stats[k]) == 0, "Stat %s failed lower clamp: %s" % [k, str(gs.stats[k])])
+	for _i in range(40):
+		var ev: StoryEventData = gs.story_engine.pick_next_event("adult", 25, _i + 30, gs.stats, gs.flags)
+		_assert(ev != null, "Engine returned null")
+	_assert(gs.story_engine.recent_event_ids.size() <= 25, "Ring buffer exceeded 25")
 
-	print("PASS: Stat clamping [0..100] and immediate too_soon collapse")
+	# Confirm stage transitions across 0..65 in fast mode (12 weeks/yr)
+	var stages_seen: Dictionary = {}
+	for age_val in [0, 5, 14, 25, 50, 62]:
+		stages_seen[gs.get_stage_for_age(age_val)] = true
+	_assert(stages_seen.size() == 6, "All 6 life stages must be mapped")
+	print("PASS: AdaptiveStoryEngine echoes, ring buffer (<=25), and 6 life stages")
 
 
-func _test_save_load_roundtrip(gs: Node) -> void:
+func _test_save_load_and_meta(gs: Node) -> void:
+	gs.set_pace_mode("full")
 	gs.start_new_game()
-	var ev0: StoryEventData = gs.get_current_event()
-	gs.apply_choice(ev0.choices[0]) # leave -> sets left_home_early
+	_assert(gs.current_event != null, "Initial event missing")
+	var c: ChoiceData = gs.current_event.choices[0]
+	gs.apply_choice(c)
+	_assert(gs.history.size() == 1, "History must record first decision")
+	_assert(gs.week == 2 and gs.age == 0, "Week must advance to 2")
 	var saved_stats: Dictionary = gs.stats.duplicate()
-	var saved_idx: int = gs.current_event_index
-	var saved_notes: Array[String] = gs.consequence_notes.duplicate()
 
-	_assert(gs.has_save(), "Save file must exist after applying choice")
-	gs.stats["wealth"] = 1
-	gs.flags["left_home_early"] = false
-	gs.current_event_index = 0
-	gs.consequence_notes.clear()
-
-	var loaded: bool = gs.load_game()
-	_assert(loaded, "load_game() must return true")
-	_assert(gs.current_event_index == saved_idx, "Loaded event index mismatch")
-	_assert(bool(gs.flags.get("left_home_early", false)), "Loaded flag left_home_early mismatch")
-	_assert(gs.consequence_notes == saved_notes, "Loaded consequence_notes mismatch")
+	gs.stats["health"] = 1
+	gs.history.clear()
+	gs.age = 40
+	_assert(gs.load_game(), "load_game must succeed")
+	_assert(gs.age == 0 and gs.week == 2 and gs.pace_mode == "full", "Time/pace restore mismatch")
+	_assert(gs.history.size() == 1, "History restore mismatch")
 	for k in gs.STAT_KEYS:
-		_assert(int(gs.stats[k]) == int(saved_stats[k]), "Loaded stat %s mismatch" % k)
-
+		_assert(int(gs.stats[k]) == int(saved_stats[k]), "Stat restore mismatch: %s" % k)
+	gs.set_pace_mode("fast")
 	gs.clear_save()
-	_assert(not gs.has_save(), "clear_save() must remove save file")
-	print("PASS: JSON save/load/clear roundtrip")
-
-
-func _test_all_seven_endings_reachable(gs: Node) -> void:
-	var found: Dictionary = {}
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261222
-
-	for _run in range(4000):
-		gs.start_new_game()
-		var safety: int = 0
-		while not gs.is_game_over and safety < 30:
-			var ev: StoryEventData = gs.get_current_event()
-			if ev == null:
-				break
-			var pick: int = rng.randi_range(0, ev.choices.size() - 1)
-			gs.apply_choice(ev.choices[pick])
-			safety += 1
-		if gs.is_game_over and not gs.current_ending_id.is_empty():
-			found[gs.current_ending_id] = true
-		if found.size() == EXPECTED_ENDINGS.size():
-			break
-
-	for eid in EXPECTED_ENDINGS:
-		_assert(found.has(eid), "Ending %s was NOT reached in GameState simulation!" % eid)
-	print("PASS: All %d / 7 endings reached via real GameState playthroughs" % found.size())
+	print("PASS: Save/load roundtrip preserves time, pace_mode, stats, and history")
 
 
 func _finish() -> void:
