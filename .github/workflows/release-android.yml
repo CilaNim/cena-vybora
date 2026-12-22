@@ -81,10 +81,30 @@ jobs:
         if: steps.detect.outputs.kind == 'godot'
         working-directory: android
         run: |
-          mkdir -p build/release
+          mkdir -p build/release ~/.config/godot
+          KEYSTORE="/tmp/thecost-release.keystore"
+          rm -f "$KEYSTORE"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -alias thecost \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass thecost123 -keypass thecost123 \
+            -dname "CN=The Cost, OU=Game, O=TheCost, L=Bishkek, ST=Chuy, C=KG"
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          EOF
+          printf '\nkeystore/release="%s"\nkeystore/release_user="thecost"\nkeystore/release_password="thecost123"\n' "$KEYSTORE" >> export_presets.cfg
           godot --headless --editor --quit || true
           godot --headless --import --quit
-          godot --headless --export-release "Android" "build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
+          APK_PATH="build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
+          godot --headless --export-release "Android" "$APK_PATH"
+          test -f "$APK_PATH"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "$APK_PATH"
+          git checkout -- export_presets.cfg
+          rm -f "$KEYSTORE"
 
       - name: Create Android zip bundle
         run: |

@@ -16,9 +16,12 @@ final class GameEngine: ObservableObject {
     @Published var activePrompt: ChoicePrompt? = nil
     @Published var showFinale = false
     @Published var visualBgRGB: RGBColor
-    @Published var wombPulseTime: Double = 0.0, companionAlpha: Double = 0.0
-    @Published var childrenAlpha: Double = 0.0, prisonAlpha: Double = 0.0
-    @Published var elderTiltDeg: Double = 0.0, walkPhase: Double = 0.0
+    @Published var wombPulseTime: Double = 0.0
+    @Published var companionAlpha: Double = 0.0
+    @Published var childrenAlpha: Double = 0.0
+    @Published var prisonAlpha: Double = 0.0
+    @Published var elderTiltDeg: Double = 0.0
+    @Published var walkPhase: Double = 0.0
 
     private var lastTickDate = Date(), lastSaveDate = Date.distantPast
     private let haptic = UIImpactFeedbackGenerator(style: .medium)

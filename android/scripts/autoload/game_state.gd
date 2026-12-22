@@ -9,7 +9,7 @@ signal stage_changed(stage: String, stage_name: String, age: int)
 signal event_changed(event: StoryEventData)
 signal ending_triggered(ending: Dictionary)
 
-const APP_VERSION: String = "1.1.0"
+const APP_VERSION: String = "1.2.0"
 const SAVE_PATH: String = "user://save.json"
 const META_PATH: String = "user://meta.json"
 const SAVE_VERSION: int = 2

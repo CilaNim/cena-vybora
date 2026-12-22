@@ -32,7 +32,7 @@ struct ContentView: View {
 
     private var palette: (dark: Bool, fg: Color, bg: Color, border: Color) {
         let d = engine.state.inPrison
-        return (d, d ? .white : Color(hex: AppPalette.outlineHex), d ? Color.white.opacity(0.10) : Color.white.opacity(0.84), d ? Color.white.opacity(0.22) : Color(hex: 0xD0D5DD))
+        return (d, d ? Color.white : Color(hex: AppPalette.outlineHex), d ? Color.white.opacity(0.10) : Color.white.opacity(0.84), d ? Color.white.opacity(0.22) : Color(hex: 0xD0D5DD))
     }
 
     private var topHUD: some View {
@@ -83,9 +83,9 @@ struct ContentView: View {
                         let hit = engine.state.month >= dot.month
                         Button { engine.seek(to: dot.month) } label: {
                             Text(dot.title).font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(hit ? .white : p.fg)
+                                .foregroundStyle(hit ? Color.white : p.fg)
                                 .padding(.horizontal, 7).padding(.vertical, 4).frame(minHeight: 28)
-                                .background(hit ? accent : .clear, in: Capsule())
+                                .background(hit ? accent : Color.clear, in: Capsule())
                                 .overlay(Capsule().stroke(p.border, lineWidth: 1))
                         }.buttonStyle(.plain)
                     }
@@ -267,7 +267,7 @@ private struct ChoiceBottomSheet: View {
 
     private func chip(_ title: String, _ sel: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.caption.weight(sel ? .semibold : .regular)).foregroundStyle(sel ? .white : .primary)
+            Text(title).font(.caption.weight(sel ? .semibold : .regular)).foregroundStyle(sel ? Color.white : Color.primary)
                 .frame(maxWidth: .infinity, minHeight: 38).padding(.horizontal, 6)
                 .background(sel ? Color(hex: 0x243447) : Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: 0xD0D5DD), lineWidth: 1))

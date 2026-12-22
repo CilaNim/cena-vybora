@@ -20,7 +20,7 @@ func _ready() -> void:
 	_http.request_completed.connect(_on_request_completed)
 
 
-func check_for_updates(current_version: String = "1.1.0") -> void:
+func check_for_updates(current_version: String = "1.2.0") -> void:
 	if _is_checking or _http == null:
 		return
 	_is_checking = true
@@ -85,6 +85,10 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 
 static func _normalize_version(raw: String) -> String:
 	var s: String = raw.strip_edges()
+	if s.begins_with("android-"):
+		s = s.substr(8)
+	elif s.begins_with("ios-"):
+		s = s.substr(4)
 	if s.begins_with("v") or s.begins_with("V"):
 		s = s.substr(1)
 	var dash_pos: int = s.find("-")
