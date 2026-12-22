@@ -74,6 +74,7 @@ jobs:
         uses: chickensoft-games/setup-godot@v1
         with:
           version: 4.3.0
+          use-dotnet: false
           include-templates: true
 
       - name: Export Godot Android APK
@@ -81,6 +82,7 @@ jobs:
         working-directory: android
         run: |
           mkdir -p build/release
+          godot --headless --editor --quit || true
           godot --headless --import --quit
           godot --headless --export-release "Android" "build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
 
