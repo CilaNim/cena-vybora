@@ -1,0 +1,111 @@
+name: Release iOS (The Cost)
+
+on:
+  push:
+    tags:
+      - 'ios-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    name: Build & Publish iOS Release
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve iOS version from tag
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^ios-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Invalid iOS release tag: $TAG (expected ios-vX.Y.Z)"
+            exit 1
+          fi
+          VERSION="${BASH_REMATCH[1]}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify iOS sources and naming
+        run: |
+          for f in TheCostApp.swift Models.swift GameEngine.swift SceneRenderer.swift ContentView.swift; do
+            test -f "ios/$f"
+          done
+          if grep -rnE 'Симулятор жизни|LifeSim|LifeSimApp|WKWebView' ios/; then
+            echo "Forbidden name or API found in ios/"
+            exit 1
+          fi
+
+      - name: Generate Xcode project if absent
+        working-directory: ios
+        run: |
+          if [ ! -d "TheCost.xcodeproj" ]; then
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+            cat > project.yml <<EOF
+          name: TheCost
+          options:
+            bundleIdPrefix: com.thecost
+            deploymentTarget:
+              iOS: "17.0"
+          targets:
+            TheCost:
+              type: application
+              platform: iOS
+              sources:
+                - path: .
+                  excludes:
+                    - project.yml
+                    - build
+              settings:
+                base:
+                  PRODUCT_NAME: TheCost
+                  PRODUCT_BUNDLE_IDENTIFIER: com.thecost.ios
+                  INFOPLIST_KEY_CFBundleDisplayName: "The Cost"
+                  INFOPLIST_KEY_UIInterfaceOrientation_iPhone: UIInterfaceOrientationPortrait
+                  INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  GENERATE_INFOPLIST_FILE: YES
+                  MARKETING_VERSION: "${{ steps.meta.outputs.version }}"
+                  CURRENT_PROJECT_VERSION: "${{ github.run_number }}"
+                  SWIFT_VERSION: "5.9"
+          EOF
+            xcodegen generate
+          fi
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project TheCost.xcodeproj \
+            -scheme TheCost \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package iOS-only release artifacts
+        working-directory: ios
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/TheCost.app"
+          OUT_DIR="build/release"
+          rm -rf "$OUT_DIR" && mkdir -p "$OUT_DIR/Payload"
+          cp -R "$APP_PATH" "$OUT_DIR/Payload/TheCost.app"
+          (cd "$OUT_DIR" && zip -r "TheCost-iOS-v${{ steps.meta.outputs.version }}.ipa" Payload)
+          (cd "$OUT_DIR" && zip -r "TheCost-iOS-v${{ steps.meta.outputs.version }}.zip" Payload/TheCost.app)
+
+      - name: Publish GitHub Release (iOS only)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "The Cost — iOS v${{ steps.meta.outputs.version }}"
+          body: |
+            Native iOS (SwiftUI + Canvas) release of **The Cost v${{ steps.meta.outputs.version }}**.
+            Platform: **iOS 17+** (iOS-only artifacts).
+          files: |
+            ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.ipa
+            ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.zip

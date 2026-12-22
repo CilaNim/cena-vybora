@@ -1,0 +1,101 @@
+name: Release Android (The Cost)
+
+on:
+  push:
+    tags:
+      - 'android-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build & Publish Android Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Android version from tag
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^android-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Invalid Android release tag: $TAG (expected android-vX.Y.Z)"
+            exit 1
+          fi
+          VERSION="${BASH_REMATCH[1]}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Android project directory
+        id: detect
+        run: |
+          if [ ! -d "android" ]; then
+            echo "Missing /android directory for Android-only release."
+            exit 1
+          fi
+          if grep -rnE 'Симулятор жизни|LifeSim|LifeSimApp' android/; then
+            echo "Forbidden legacy name found in android/"
+            exit 1
+          fi
+          if [ -f "android/gradlew" ]; then
+            echo "kind=gradle" >> "$GITHUB_OUTPUT"
+          elif [ -f "android/project.godot" ]; then
+            echo "kind=godot" >> "$GITHUB_OUTPUT"
+          else
+            echo "Unsupported Android project layout in /android (expected gradlew or project.godot)."
+            exit 1
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Gradle Android APK/AAB
+        if: steps.detect.outputs.kind == 'gradle'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+          mkdir -p build/release
+          find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) -exec cp {} build/release/ \;
+          if [ -f build/release/app-release.apk ]; then
+            mv build/release/app-release.apk "build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
+          fi
+          if [ -f build/release/app-release.aab ]; then
+            mv build/release/app-release.aab "build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.aab"
+          fi
+
+      - name: Set up Godot 4.3 for Android export
+        if: steps.detect.outputs.kind == 'godot'
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          include-templates: true
+
+      - name: Export Godot Android APK
+        if: steps.detect.outputs.kind == 'godot'
+        working-directory: android
+        run: |
+          mkdir -p build/release
+          godot --headless --import --quit
+          godot --headless --export-release "Android" "build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
+
+      - name: Create Android zip bundle
+        run: |
+          OUT="android/build/release"
+          ls -la "$OUT"
+          (cd "$OUT" && zip -r "TheCost-Android-v${{ steps.meta.outputs.version }}.zip" . -x '*.zip')
+
+      - name: Publish GitHub Release (Android only)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "The Cost — Android v${{ steps.meta.outputs.version }}"
+          body: |
+            Android release of **The Cost v${{ steps.meta.outputs.version }}**.
+            Platform: **Android** (Android-only artifacts).
+          files: android/build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.*
