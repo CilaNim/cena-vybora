@@ -1,0 +1,233 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
+[ext_resource type="Script" path="res://scripts/world/hero_sprite.gd" id="3_hero"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_margin.gd" id="4_safe"]
+[ext_resource type="Script" path="res://scripts/ui/hud_bar.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/ui/ending_panel.gd" id="6_ending"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog_bg"]
+bg_color = Color(0.14902, 0.168627, 0.266667, 1)
+border_width_top = 2
+border_color = Color(0.996078, 0.682353, 0.203922, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.0941176, 0.0784314, 0.145098, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.996078, 0.682353, 0.203922, 1)
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="StageLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 200.0
+grow_horizontal = 2
+clip_contents = true
+mouse_filter = 2
+
+[node name="ParallaxStage" type="Control" parent="StageLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_parallax")
+
+[node name="HeroSprite" type="Sprite2D" parent="StageLayer"]
+texture_filter = 1
+position = Vector2(148, 152)
+hframes = 4
+script = ExtResource("3_hero")
+
+[node name="HudSafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("4_safe")
+base_left = 6
+base_top = 4
+base_right = 6
+base_bottom = 0
+
+[node name="HudBar" type="PanelContainer" parent="HudSafeArea"]
+layout_mode = 2
+script = ExtResource("5_hud")
+
+[node name="ChapterBanner" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.0
+offset_top = 56.0
+offset_right = 130.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="BannerLabel" type="Label" parent="ChapterBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "Глава 1 · Юность"
+horizontal_alignment = 1
+
+[node name="DialogPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_bg")
+
+[node name="DialogSafeArea" type="MarginContainer" parent="DialogPanel"]
+layout_mode = 2
+script = ExtResource("4_safe")
+base_left = 10
+base_top = 4
+base_right = 10
+base_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="DialogPanel/DialogSafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="HeaderRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
+layout_mode = 2
+
+[node name="EventTitleLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "Развилка после школы"
+
+[node name="EventMetaLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
+theme_override_font_sizes/font_size = 16
+text = "Юность · 18 лет"
+
+[node name="EventTextLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894118, 0.909804, 0.941176, 1)
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 3
+
+[node name="ChoicesRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="TitleOverlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleDim" type="ColorRect" parent="TitleOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 0.96)
+
+[node name="TitleSafeArea" type="MarginContainer" parent="TitleOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+base_left = 14
+base_top = 12
+base_right = 14
+base_bottom = 12
+
+[node name="CenterBox" type="CenterContainer" parent="TitleOverlay/TitleSafeArea"]
+layout_mode = 2
+
+[node name="Card" type="PanelContainer" parent="TitleOverlay/TitleSafeArea/CenterBox"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="TitleOverlay/TitleSafeArea/CenterBox/Card"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GameTitle" type="Label" parent="TitleOverlay/TitleSafeArea/CenterBox/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "ЦЕНА ВЫБОРА"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="TitleOverlay/TitleSafeArea/CenterBox/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
+theme_override_font_sizes/font_size = 16
+text = "Пять глав. Восемнадцать решений. Без переигровок на полпути."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="TitleOverlay/TitleSafeArea/CenterBox/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="TitleOverlay/TitleSafeArea/CenterBox/Card/VBox/Buttons"]
+visible = false
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "Продолжить"
+
+[node name="NewGameButton" type="Button" parent="TitleOverlay/TitleSafeArea/CenterBox/Card/VBox/Buttons"]
+custom_minimum_size = Vector2(160, 38)
+layout_mode = 2
+text = "Новая игра"
+
+[node name="EndingPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_ending")
