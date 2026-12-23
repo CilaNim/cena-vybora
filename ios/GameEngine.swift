@@ -1,4 +1,4 @@
-// The Cost — Game Engine, Event DB, Week Generator, Nutrition System & Persistence (v1.3.0)
+// The Cost — Game Engine, Event DB, Week Generator, Nutrition System & Persistence (v1.4.0)
 
 import Foundation
 import SwiftUI
@@ -6,18 +6,21 @@ import UIKit
 
 @MainActor
 final class GameEngine: ObservableObject {
-    private static let saveKey = "the_cost_ios_state_v1_3_0"
+    private static let saveKey = "the_cost_ios_state_v1_4_0"
     private static let metaKey = "the_cost_ios_meta_v1_3_0"
 
     @Published var state: GameState = GameState()
     @Published var currentChoices: [WeekChoice] = []
     @Published var unlockedEndings: Set<String> = []
     @Published var activeTooltip: TooltipContext? = nil
+    @Published var activeEcho: EchoAlert? = nil
     @Published var showHistory: Bool = false
     @Published var showGallery: Bool = false
     @Published var showEnding: Bool = false
-    @Published var echoBannerText: String? = nil
     @Published var stageBannerText: String? = nil
+    @Published var lastDeltaText: String? = nil
+    @Published var selectedChoiceID: String? = nil
+    @Published var isTransitioning: Bool = false
     @Published var availableUpdate: UpdateInfo? = nil
 
     private(set) var choicesByStage: [LifeStage: [WeekChoice]] = [:]
@@ -459,7 +462,8 @@ final class GameEngine: ObservableObject {
         )
 
         impactMedium.impactOccurred()
-        showEchoBanner("\(echo.title) — \(echo.logNote)")
+        let deltaStr = formatDeltaLine(delta: applied, weightDeltaKg: 0, qualityDelta: 0)
+        activeEcho = EchoAlert(title: echo.title, body: echo.logNote, deltasLine: deltaStr)
 
         if state.statValue(.health) <= 0 {
             finishLife(causeCode: "health_zero", causeText: "Осложнение после старого решения: \(echo.title)")

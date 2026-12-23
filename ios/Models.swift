@@ -414,7 +414,63 @@ struct WeekChoice: Codable, Identifiable, Equatable {
     }
 
     var isFood: Bool { category == "food" }
-    var isHeavy: Bool { echo != nil || fatalChance > 0.0 || category == "risk" || !addFlags.isEmpty }
+    var hasEcho: Bool { echo != nil }
+    var isHeavy: Bool { hasEcho || fatalChance > 0.0 || category == "risk" || !addFlags.isEmpty }
+
+    var categoryLabel: String {
+        switch category {
+        case "food": return "Еда"
+        case "health": return "Здоровье"
+        case "study": return "Учёба"
+        case "work": return "Работа"
+        case "family": return "Семья"
+        case "social": return "Общение"
+        case "bonds": return "Связи"
+        case "money": return "Деньги"
+        case "morality": return "Мораль"
+        case "mind": return "Рассудок"
+        case "risk": return "Риск"
+        default: return "Быт"
+        }
+    }
+
+    var categorySymbol: String {
+        switch category {
+        case "food": return "fork.knife"
+        case "health": return "heart.fill"
+        case "study": return "book.fill"
+        case "work": return "briefcase.fill"
+        case "family", "social", "bonds": return "person.2.fill"
+        case "money": return "dollarsign.circle.fill"
+        case "morality": return "scale.3d"
+        case "mind": return "brain.head.profile"
+        case "risk": return "exclamationmark.triangle.fill"
+        default: return "clock.fill"
+        }
+    }
+
+    var contrastGroup: String {
+        if category == "risk" || category == "money" { return "gain_risk" }
+        if category == "food" || category == "health" { return "body_care" }
+        if category == "morality" || category == "family" || category == "bonds" || category == "social" { return "people_ethics" }
+        if category == "work" || category == "study" { return "growth_career" }
+        return "daily_mind"
+    }
+
+    var foodTags: [String] {
+        guard let nut = nutrition else { return [] }
+        var tags: [String] = []
+        if abs(nut.heightBonusCm) >= 0.02 {
+            tags.append(nut.heightBonusCm > 0 ? "Рост +" : "Рост −")
+        }
+        if abs(nut.weightDeltaKg) >= 0.05 {
+            tags.append(nut.weightDeltaKg > 0 ? "Вес +" : "Вес −")
+        }
+        if abs(nut.successBonus) >= 0.005 {
+            tags.append(nut.successBonus > 0 ? "Успех +" : "Успех −")
+        }
+        return tags
+    }
 
     var affectedStatKeys: [StatKey] {
         StatKey.allCases.filter { (effects[$0.rawValue] ?? 0) != 0 }
