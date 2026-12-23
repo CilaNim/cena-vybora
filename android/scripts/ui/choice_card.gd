@@ -31,6 +31,7 @@ const CATEGORY_ICONS: Dictionary = {
 
 var _choice: WeekChoiceData = null
 var _slot_index: int = 0
+var _is_fast_mode: bool = false
 var _normal_style: StyleBoxFlat = null
 
 @onready var _cat_icon: TextureRect = $Margin/VBox/TopRow/CategoryIcon
@@ -52,9 +53,10 @@ func _ready() -> void:
 		_render_choice()
 
 
-func setup(choice: WeekChoiceData, slot_index: int = 0) -> void:
+func setup(choice: WeekChoiceData, slot_index: int = 0, is_fast_mode: bool = false) -> void:
 	_choice = choice
 	_slot_index = slot_index
+	_is_fast_mode = is_fast_mode
 	if is_node_ready():
 		_render_choice()
 
@@ -101,6 +103,9 @@ func _render_choice() -> void:
 
 	for ch in _tags_row.get_children():
 		ch.queue_free()
+
+	if _is_fast_mode:
+		_add_tag("Ветвь на год", Color("#2ce8f5"))
 
 	for sk in _choice.get_affected_stats():
 		if STAT_ICONS.has(sk):

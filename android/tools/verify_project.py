@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static & synthetic verification suite for 'The Cost' v1.3.0."""
+"""Static & synthetic verification suite for 'The Cost' v1.4.0."""
 
 import glob
 import json
@@ -32,10 +32,12 @@ EXPECTED_ENDINGS = [
 REQUIRED_ENDING_TITLES = [
     "Честный трудяга", "Одинокий волк", "Гений на грани", "Изгнанник", "Семьянин",
 ]
+AVATAR_STAGES = ("infant", "child", "teen", "adult", "elder")
+AVATAR_BUILDS = ("thin", "normal", "heavy")
 
 
 def resolve_ending(stats: dict, flags: dict, age: int = 70, nq: float = 55.0, sm: float = 1.0, cause: str = "old_age") -> str:
-    """Mirror of systems/EndingResolver.gd priority matrix (v1.3.0)."""
+    """Mirror of systems/EndingResolver.gd priority matrix (v1.4.0)."""
     h, mind, mor, money, bonds = stats["health"], stats["mind"], stats["morality"], stats["money"], stats["bonds"]
     has_shady = flags.get("took_shady_loan") or flags.get("shady_past")
     has_biz = flags.get("owns_business") or flags.get("has_career_start")
@@ -73,13 +75,23 @@ def resolve_ending(stats: dict, flags: dict, age: int = 70, nq: float = 55.0, sm
 
 
 def check_assets() -> None:
-    pngs = sorted(glob.glob(f"{ROOT}/assets/sprites/*.png") + glob.glob(f"{ROOT}/assets/backgrounds/*.png"))
-    assert len(pngs) == 37, f"Expected 37 PNGs, got {len(pngs)}"
+    pngs = sorted(
+        glob.glob(f"{ROOT}/assets/sprites/*.png")
+        + glob.glob(f"{ROOT}/assets/backgrounds/*.png")
+        + glob.glob(f"{ROOT}/assets/pixel_art/avatars/*.png")
+    )
+    assert len(pngs) == 52, f"Expected 52 PNGs (37 core + 15 avatars), got {len(pngs)}"
+    expected_avatars = {f"avatar_{s}_{b}.png" for s in AVATAR_STAGES for b in AVATAR_BUILDS}
+    found_avatars = {os.path.basename(p) for p in glob.glob(f"{ROOT}/assets/pixel_art/avatars/*.png")}
+    assert found_avatars == expected_avatars, f"Avatar mismatch: {found_avatars ^ expected_avatars}"
+
     for p in pngs:
         bn = os.path.basename(p)
         im = Image.open(p).convert("RGBA")
         if bn.startswith("hero_"):
             assert im.size == (256, 64), (bn, im.size)
+        elif bn.startswith("avatar_"):
+            assert im.size == (64, 64), (bn, im.size)
         elif bn == "icon_app.png":
             assert im.size == (64, 64), (bn, im.size)
         elif bn == "icon_app_192.png":
@@ -105,7 +117,7 @@ def check_assets() -> None:
         with wave.open(os.path.join(ROOT, "assets", "audio", name), "r") as wf:
             assert wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getnframes() > 0
     assert os.path.exists(os.path.join(ROOT, "assets", "fonts", "pixel_cyrillic.otf"))
-    print("PASS: 37 palette-locked PNGs, 7 WAV SFX, and pixel_cyrillic.otf verified")
+    print("PASS: 52 palette-locked PNGs (incl. 15 64x64 avatars), 7 WAV SFX, and pixel_cyrillic.otf verified")
 
 
 def check_choices() -> None:
@@ -183,7 +195,7 @@ def check_endings() -> None:
     for exp_id, st, fl, age, nq, sm, cause in cases:
         got = resolve_ending(st, fl, age, nq, sm, cause)
         assert got == exp_id, f"Expected {exp_id}, got {got}"
-    print("PASS: All 16 / 16 v1.3.0 endings synthetically verified")
+    print("PASS: All 16 / 16 v1.4.0 endings synthetically verified")
 
 
 def check_gdscript_and_metadata() -> None:
@@ -207,14 +219,18 @@ def check_gdscript_and_metadata() -> None:
     proj = open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()
     assert 'config/version="1.4.0"' in proj and 'config/name="The Cost"' in proj
     exp = open(os.path.join(ROOT, "export_presets.cfg"), encoding="utf-8").read()
-    assert 'version/code=5' in exp and 'version/name="1.4.0"' in exp and 'package/name="The Cost"' in exp
+    assert 'version/code=6' in exp and 'version/name="1.4.0"' in exp and 'package/name="The Cost"' in exp
     gs = open(os.path.join(ROOT, "scripts", "autoload", "game_state.gd"), encoding="utf-8").read()
-    assert 'APP_VERSION: String = "1.4.0"' in gs
+    assert 'APP_VERSION: String = "1.4.0"' in gs and "SAVE_VERSION: int = 5" in gs
     mm = open(os.path.join(ROOT, "scenes", "MainMenu.tscn"), encoding="utf-8").read()
     assert 'text = "v1.4.0"' in mm and 'text = "THE COST"' in mm
+    assert os.path.exists(os.path.join(ROOT, "scenes", "GalleryScreen.tscn"))
+    mp_src = open(os.path.join(ROOT, "systems", "MetaProgress.gd"), encoding="utf-8").read()
+    ach_ids = re.findall(r'\{"id":\s*"([^"]+)"', mp_src)
+    assert len(ach_ids) == 14, f"Expected 14 achievements in MetaProgress.gd, got {len(ach_ids)}"
     uc = open(os.path.join(ROOT, "systems", "UpdateChecker.gd"), encoding="utf-8").read()
     assert "https://api.github.com/repos/CilaNim/cena-vybora/releases/latest" in uc
-    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.4.0, title 'The Cost', and UpdateChecker URL verified")
+    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.4.0 (code=6), 14 achievements, GalleryScreen, and UpdateChecker URL verified")
 
 
 def main() -> None:

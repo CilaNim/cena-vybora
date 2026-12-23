@@ -62,7 +62,7 @@ script = ExtResource("1_game")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 52.0
+offset_top = 56.0
 offset_bottom = 142.0
 grow_horizontal = 2
 clip_contents = true
@@ -81,7 +81,7 @@ vertical_offset = -92.0
 
 [node name="HeroSprite" type="Sprite2D" parent="StageLayer"]
 texture_filter = 1
-position = Vector2(102, 54)
+position = Vector2(96, 52)
 scale = Vector2(0.95, 0.95)
 hframes = 4
 script = ExtResource("3_hero")
@@ -94,9 +94,9 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -420.0
+offset_left = -430.0
 offset_top = -14.0
-offset_right = -14.0
+offset_right = -12.0
 offset_bottom = 14.0
 grow_horizontal = 0
 grow_vertical = 2
@@ -110,7 +110,7 @@ horizontal_alignment = 2
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 52.0
+offset_bottom = 56.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("4_safe")
@@ -129,9 +129,9 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -130.0
+offset_left = -190.0
 offset_top = 66.0
-offset_right = 130.0
+offset_right = 190.0
 offset_bottom = 94.0
 grow_horizontal = 2
 mouse_filter = 2
@@ -180,7 +180,7 @@ text = "Дилемма недели: выбери один из двух шаг�
 layout_mode = 2
 theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
 theme_override_font_sizes/font_size = 16
-text = "0 лет • Неделя 1"
+text = "Обычный · 0 лет, Н.1"
 
 [node name="ChoicesRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
 layout_mode = 2
@@ -205,7 +205,7 @@ horizontal_alignment = 1
 
 [node name="BottomRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LastLogLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
 layout_mode = 2
@@ -215,14 +215,26 @@ theme_override_font_sizes/font_size = 16
 text = "Лог: Начало жизни."
 text_overrun_behavior = 3
 
+[node name="SkipButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
+custom_minimum_size = Vector2(126, 22)
+layout_mode = 2
+focus_mode = 0
+text = "Перемотать ▶▶"
+
+[node name="ModeButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
+custom_minimum_size = Vector2(106, 22)
+layout_mode = 2
+focus_mode = 0
+text = "Режим: Нед."
+
 [node name="BottomLogButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
-custom_minimum_size = Vector2(72, 22)
+custom_minimum_size = Vector2(54, 22)
 layout_mode = 2
 focus_mode = 0
 text = "Лог"
 
 [node name="BottomMenuButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
-custom_minimum_size = Vector2(72, 22)
+custom_minimum_size = Vector2(60, 22)
 layout_mode = 2
 focus_mode = 0
 text = "Меню"

@@ -1,0 +1,103 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/gallery_screen.gd" id="1_gal"]
+[ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_margin.gd" id="3_safe"]
+
+[node name="GalleryScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gal")
+
+[node name="ParallaxStage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_parallax")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 0.88)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_safe")
+base_left = 12
+base_top = 8
+base_right = 12
+base_bottom = 8
+
+[node name="Card" type="PanelContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Card"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeArea/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="SafeArea/Card/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "Галерея и достижения"
+
+[node name="MetaLabel" type="Label" parent="SafeArea/Card/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.172549, 0.909804, 0.960784, 1)
+theme_override_font_sizes/font_size = 16
+text = "Пок. макс: 1"
+
+[node name="BackButton" type="Button" parent="SafeArea/Card/VBox/HeaderRow"]
+custom_minimum_size = Vector2(86, 26)
+layout_mode = 2
+text = "Назад"
+
+[node name="TabsRow" type="HBoxContainer" parent="SafeArea/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EndingsTabButton" type="Button" parent="SafeArea/Card/VBox/TabsRow"]
+custom_minimum_size = Vector2(180, 26)
+layout_mode = 2
+text = "Концовки (0/16)"
+
+[node name="AchievementsTabButton" type="Button" parent="SafeArea/Card/VBox/TabsRow"]
+custom_minimum_size = Vector2(190, 26)
+layout_mode = 2
+text = "Достижения (0/14)"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ItemsGrid" type="GridContainer" parent="SafeArea/Card/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2

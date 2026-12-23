@@ -1,12 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
 [ext_resource type="Script" path="res://scripts/world/hero_sprite.gd" id="3_hero"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area_margin.gd" id="4_safe"]
-[ext_resource type="Script" path="res://scripts/ui/endings_gallery_popup.gd" id="5_gallery"]
-[ext_resource type="Script" path="res://scripts/ui/update_dialog.gd" id="6_upd_dlg"]
-[ext_resource type="Script" path="res://systems/UpdateChecker.gd" id="7_upd_chk"]
+[ext_resource type="Script" path="res://scripts/ui/update_dialog.gd" id="5_upd_dlg"]
+[ext_resource type="Script" path="res://systems/UpdateChecker.gd" id="6_upd_chk"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -38,7 +37,7 @@ script = ExtResource("2_parallax")
 
 [node name="HeroSprite" type="Sprite2D" parent="StageLayer"]
 texture_filter = 1
-position = Vector2(148, 152)
+position = Vector2(148, 146)
 hframes = 4
 script = ExtResource("3_hero")
 
@@ -70,7 +69,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 200.0
+offset_top = 180.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0941176, 0.0784314, 0.145098, 0.98)
@@ -84,20 +83,20 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_safe")
 base_left = 12
-base_top = 8
+base_top = 6
 base_right = 12
-base_bottom = 8
+base_bottom = 6
 
 [node name="CenterBox" type="CenterContainer" parent="MenuPanel/MenuSafeArea"]
 layout_mode = 2
 
 [node name="Card" type="PanelContainer" parent="MenuPanel/MenuSafeArea/CenterBox"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="MenuPanel/MenuSafeArea/CenterBox/Card"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 
 [node name="GameTitle" type="Label" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox"]
 layout_mode = 2
@@ -110,7 +109,14 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
 theme_override_font_sizes/font_size = 16
-text = "2 случайных выбора в неделю, питание, рост и вес решения."
+text = "10 в памяти → 2 на экране · питание, эхо и поколения."
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.172549, 0.909804, 0.960784, 1)
+theme_override_font_sizes/font_size = 16
+text = "Концовки: 0/16 · Достижения: 0/14 · Пок. макс: 1"
 horizontal_alignment = 1
 
 [node name="PaceRow" type="HBoxContainer" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox"]
@@ -118,15 +124,15 @@ layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PaceFastButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow"]
-custom_minimum_size = Vector2(210, 28)
+[node name="PaceNormalButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow"]
+custom_minimum_size = Vector2(228, 26)
 layout_mode = 2
-text = "Быстрый (12 нед./год)"
+text = "Обычный (По неделям)"
 
-[node name="PaceFullButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow"]
-custom_minimum_size = Vector2(210, 28)
+[node name="PaceFastButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow"]
+custom_minimum_size = Vector2(228, 26)
 layout_mode = 2
-text = "Полный (52 нед./год)"
+text = "Быстрый (По годам)"
 
 [node name="ActionRow" type="HBoxContainer" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox"]
 layout_mode = 2
@@ -135,29 +141,19 @@ alignment = 1
 
 [node name="ContinueButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow"]
 visible = false
-custom_minimum_size = Vector2(140, 34)
+custom_minimum_size = Vector2(124, 32)
 layout_mode = 2
 text = "Продолжить"
 
 [node name="NewGameButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow"]
-custom_minimum_size = Vector2(140, 34)
+custom_minimum_size = Vector2(128, 32)
 layout_mode = 2
 text = "Новая жизнь"
 
 [node name="GalleryButton" type="Button" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow"]
-custom_minimum_size = Vector2(160, 34)
+custom_minimum_size = Vector2(204, 32)
 layout_mode = 2
-text = "Концовки (0/16)"
-
-[node name="EndingsGalleryPopup" type="Control" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("5_gallery")
+text = "Галерея и достижения"
 
 [node name="UpdateDialog" type="Control" parent="."]
 visible = false
@@ -167,7 +163,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("6_upd_dlg")
+script = ExtResource("5_upd_dlg")
 
 [node name="UpdateChecker" type="Node" parent="."]
-script = ExtResource("7_upd_chk")
+script = ExtResource("6_upd_chk")

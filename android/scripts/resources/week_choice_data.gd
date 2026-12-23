@@ -29,6 +29,7 @@ const CATEGORY_LABELS: Dictionary = {
 @export var effects: Dictionary = {}
 @export var nutrition: Dictionary = {}
 @export var weight: float = 1.0
+@export var important: bool = false
 @export var required_stats: Dictionary = {}
 @export var required_flags: Array[String] = []
 @export var forbid_flags: Array[String] = []
@@ -60,6 +61,7 @@ static func from_dict(raw: Dictionary) -> WeekChoiceData:
 		item.nutrition = (raw_nut as Dictionary).duplicate(true)
 
 	item.weight = maxf(0.1, float(raw.get("weight", 1.0)))
+	item.important = bool(raw.get("important", false))
 
 	var raw_req_stats: Variant = raw.get("required_stats", {})
 	if raw_req_stats is Dictionary:
@@ -96,6 +98,10 @@ func is_food() -> bool:
 
 func has_echo() -> bool:
 	return not echo.is_empty()
+
+
+func is_important() -> bool:
+	return important or weight <= 0.75 or has_echo() or fatal_chance > 0.0 or not add_flags.is_empty()
 
 
 func is_heavy() -> bool:

@@ -31,9 +31,13 @@ func _init() -> void:
 
 
 func reset(seed_genetic_offset: float = 0.0) -> void:
+	reset_with_potential(DEFAULT_GENETIC_POTENTIAL_CM + seed_genetic_offset)
+
+
+func reset_with_potential(potential_cm: float) -> void:
 	height_cm = START_HEIGHT_CM
 	weight_kg = START_WEIGHT_KG
-	genetic_potential_cm = clampf(DEFAULT_GENETIC_POTENTIAL_CM + seed_genetic_offset, 168.0, 184.0)
+	genetic_potential_cm = clampf(potential_cm, 162.0, 192.0)
 	growth_end_age = 20
 	malnutrition_penalty_cm = 0.0
 	nutrition_height_bonus_cm = 0.0
@@ -122,6 +126,82 @@ func apply_week(age: int, total_weeks: int, weeks_per_year: int, choice_nutritio
 			summary["echo"] = _build_malnutrition_echo(age)
 	else:
 		low_nutrition_streak = maxi(0, low_nutrition_streak - 1)
+
+	_recompute_metrics()
+
+	summary["quality_delta"] = nutrition_quality - prev_quality
+	summary["weight_delta_kg"] = weight_kg - prev_weight
+	summary["height_delta_cm"] = height_cm - prev_height
+	summary["success_bonus"] = s_bonus
+	return summary
+
+
+func apply_year(age: int, total_weeks: int, choice_nutrition: Dictionary) -> Dictionary:
+	var summary: Dictionary = {
+		"quality_delta": 0.0,
+		"weight_delta_kg": 0.0,
+		"height_delta_cm": 0.0,
+		"success_bonus": 0.0,
+		"echo": null,
+	}
+
+	var prev_height: float = height_cm
+	var prev_weight: float = weight_kg
+	var prev_quality: float = nutrition_quality
+
+	var q_delta: float = float(choice_nutrition.get("quality_delta", 0.0)) * 1.4
+	var w_delta: float = float(choice_nutrition.get("weight_delta_kg", 0.0)) * 4.5
+	var h_bonus: float = float(choice_nutrition.get("height_bonus_cm", 0.0)) * 3.0
+	var s_bonus: float = float(choice_nutrition.get("success_bonus", 0.0)) * 2.0
+
+	var next_score: float = clampf(
+		nutrition_quality + q_delta if not choice_nutrition.is_empty() else lerpf(nutrition_quality, 58.0, 0.25),
+		0.0,
+		100.0
+	)
+	for _i in range(2):
+		nutrition_history.append(next_score)
+	while nutrition_history.size() > ROLLING_WINDOW:
+		nutrition_history.pop_front()
+
+	var sum_q: float = 0.0
+	for v in nutrition_history:
+		sum_q += v
+	nutrition_quality = clampf(sum_q / float(maxi(1, nutrition_history.size())), 0.0, 100.0)
+
+	if age <= growth_end_age:
+		if h_bonus > 0.0:
+			nutrition_height_bonus_cm = clampf(nutrition_height_bonus_cm + h_bonus, 0.0, 6.0)
+		elif h_bonus < 0.0:
+			malnutrition_penalty_cm = clampf(malnutrition_penalty_cm + absf(h_bonus) * 1.2, 0.0, MAX_MALNUTRITION_PENALTY_CM)
+		if age <= 18 and nutrition_quality < 42.0:
+			malnutrition_penalty_cm = clampf(malnutrition_penalty_cm + 0.9, 0.0, MAX_MALNUTRITION_PENALTY_CM)
+
+	var target_height: float = _compute_target_height(age)
+	if age >= 65:
+		elder_shrink_cm = clampf(elder_shrink_cm + 0.16, 0.0, MAX_ELDER_SHRINK_CM)
+		height_cm = maxf(target_height - elder_shrink_cm, 140.0)
+	else:
+		height_cm = maxf(height_cm, lerpf(height_cm, target_height, 0.85))
+		if age >= growth_end_age:
+			height_cm = clampf(height_cm, target_height - 0.5, target_height + 0.5)
+
+	var target_weight: float = _compute_baseline_weight(age, height_cm)
+	var drift: float = (target_weight - weight_kg) * 0.45
+	weight_kg = clampf(weight_kg + drift + w_delta, 3.0, 160.0)
+
+	if absf(s_bonus) > 0.0:
+		success_bonus_accum = clampf(success_bonus_accum + s_bonus * 0.35, -0.18, 0.18)
+	else:
+		success_bonus_accum = lerpf(success_bonus_accum, 0.0, 0.12)
+
+	if nutrition_quality < 35.0:
+		low_nutrition_streak += 2
+		if low_nutrition_streak >= 4 and (total_weeks - last_echo_week) >= 52:
+			last_echo_week = total_weeks
+			summary["echo"] = _build_malnutrition_echo(age)
+	else:
+		low_nutrition_streak = maxi(0, low_nutrition_streak - 2)
 
 	_recompute_metrics()
 

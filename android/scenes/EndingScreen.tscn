@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ending_screen.gd" id="1_end"]
 [ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area_margin.gd" id="3_safe"]
-[ext_resource type="Script" path="res://scripts/ui/endings_gallery_popup.gd" id="4_gallery"]
+[ext_resource type="Script" path="res://scripts/ui/life_graph.gd" id="4_graph"]
 
 [node name="EndingScreen" type="Control"]
 layout_mode = 3
@@ -31,7 +31,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0941176, 0.0784314, 0.145098, 0.78)
+color = Color(0.0941176, 0.0784314, 0.145098, 0.80)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -41,10 +41,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_safe")
-base_left = 14
-base_top = 10
-base_right = 14
-base_bottom = 10
+base_left = 12
+base_top = 8
+base_right = 12
+base_bottom = 8
 
 [node name="Card" type="PanelContainer" parent="SafeArea"]
 layout_mode = 2
@@ -57,6 +57,7 @@ theme_override_constants/separation = 4
 
 [node name="HeaderRow" type="HBoxContainer" parent="SafeArea/Card/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="SafeArea/Card/VBox/HeaderRow"]
 layout_mode = 2
@@ -69,7 +70,7 @@ text = "Обычная жизнь"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.172549, 0.909804, 0.960784, 1)
 theme_override_font_sizes/font_size = 16
-text = "Открыто 1 / 16"
+text = "Концовки 1/16 · Пок. 1"
 
 [node name="SubtitleLabel" type="Label" parent="SafeArea/Card/VBox"]
 layout_mode = 2
@@ -102,48 +103,87 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="KeyHeader" type="Label" parent="SafeArea/Card/VBox"]
+[node name="MiddleRow" type="HBoxContainer" parent="SafeArea/Card/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="GraphColumn" type="VBoxContainer" parent="SafeArea/Card/VBox/MiddleRow"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="GraphHeader" type="HBoxContainer" parent="SafeArea/Card/VBox/MiddleRow/GraphColumn"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="GraphTitle" type="Label" parent="SafeArea/Card/VBox/MiddleRow/GraphColumn/GraphHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.894118, 0.65098, 0.447059, 1)
+theme_override_font_sizes/font_size = 16
+text = "График жизни:"
+
+[node name="GraphStatsButton" type="Button" parent="SafeArea/Card/VBox/MiddleRow/GraphColumn/GraphHeader"]
+custom_minimum_size = Vector2(68, 22)
+layout_mode = 2
+text = "• Статы"
+
+[node name="GraphBodyButton" type="Button" parent="SafeArea/Card/VBox/MiddleRow/GraphColumn/GraphHeader"]
+custom_minimum_size = Vector2(64, 22)
+layout_mode = 2
+text = "Тело"
+
+[node name="LifeGraph" type="Control" parent="SafeArea/Card/VBox/MiddleRow/GraphColumn"]
+custom_minimum_size = Vector2(260, 96)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("4_graph")
+
+[node name="LogColumn" type="VBoxContainer" parent="SafeArea/Card/VBox/MiddleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="KeyHeader" type="Label" parent="SafeArea/Card/VBox/MiddleRow/LogColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.894118, 0.65098, 0.447059, 1)
 theme_override_font_sizes/font_size = 16
-text = "Ключевые моменты и эхо прошлых решений:"
+text = "Ключевые моменты и эхо:"
 
-[node name="Scroll" type="ScrollContainer" parent="SafeArea/Card/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Card/VBox/MiddleRow/LogColumn"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="KeyNotesBox" type="VBoxContainer" parent="SafeArea/Card/VBox/Scroll"]
+[node name="KeyNotesBox" type="VBoxContainer" parent="SafeArea/Card/VBox/MiddleRow/LogColumn/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
 [node name="ButtonRow" type="HBoxContainer" parent="SafeArea/Card/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 2
 
 [node name="MenuButton" type="Button" parent="SafeArea/Card/VBox/ButtonRow"]
-custom_minimum_size = Vector2(96, 30)
+custom_minimum_size = Vector2(82, 28)
 layout_mode = 2
 text = "В меню"
 
 [node name="GalleryButton" type="Button" parent="SafeArea/Card/VBox/ButtonRow"]
-custom_minimum_size = Vector2(160, 30)
+custom_minimum_size = Vector2(104, 28)
 layout_mode = 2
-text = "Галерея концовок"
+text = "Галерея"
 
 [node name="NewLifeButton" type="Button" parent="SafeArea/Card/VBox/ButtonRow"]
-custom_minimum_size = Vector2(130, 30)
+custom_minimum_size = Vector2(122, 28)
 layout_mode = 2
 text = "Новая жизнь"
 
-[node name="EndingsGalleryPopup" type="Control" parent="."]
+[node name="ChildGenButton" type="Button" parent="SafeArea/Card/VBox/ButtonRow"]
 visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("4_gallery")
+custom_minimum_size = Vector2(198, 28)
+layout_mode = 2
+text = "За ребёнка (Пок. 2)"

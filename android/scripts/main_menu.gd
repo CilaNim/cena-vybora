@@ -1,16 +1,16 @@
 extends Control
 
-## Main menu for 'The Cost' v1.3.0 with pace selector, endings gallery, version badge, and UpdateChecker.
+## Main menu for 'The Cost' v1.4.0: Normal/Fast mode toggle, meta progress summary, GalleryScreen link, and UpdateChecker.
 
 @onready var parallax_stage: ParallaxStage = $StageLayer/ParallaxStage
 @onready var hero_sprite: HeroSprite = $StageLayer/HeroSprite
 @onready var version_label: Label = $TopSafeArea/TopRow/VersionLabel
+@onready var progress_label: Label = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ProgressLabel
 @onready var continue_button: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow/ContinueButton
 @onready var new_game_button: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow/NewGameButton
 @onready var gallery_button: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/ActionRow/GalleryButton
+@onready var pace_normal_btn: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow/PaceNormalButton
 @onready var pace_fast_btn: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow/PaceFastButton
-@onready var pace_full_btn: Button = $MenuPanel/MenuSafeArea/CenterBox/Card/VBox/PaceRow/PaceFullButton
-@onready var gallery_popup: EndingsGalleryPopup = $EndingsGalleryPopup
 @onready var update_dialog: UpdateDialog = $UpdateDialog
 @onready var update_checker: UpdateChecker = $UpdateChecker
 
@@ -24,17 +24,25 @@ func _ready() -> void:
 	hero_sprite.set_walking(true)
 
 	continue_button.visible = GameState.has_save()
-	gallery_button.text = "Концовки (%d/%d)" % [GameState.get_unlocked_count(), GameState.get_total_endings_count()]
+	var mp: MetaProgress = GameState.meta_progress
+	progress_label.text = "Концовки: %d/%d · Достижения: %d/%d · Пок. макс: %d" % [
+		mp.get_unlocked_endings_count(),
+		GameState.get_total_endings_count(),
+		mp.get_unlocked_achievements_count(),
+		mp.get_total_achievements_count(),
+		mp.max_generation,
+	]
 
 	continue_button.pressed.connect(_on_continue_pressed)
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	gallery_button.pressed.connect(func() -> void:
 		AudioManager.play_sfx("sfx_click")
-		gallery_popup.open_popup()
+		GameState.gallery_return_scene = "res://scenes/MainMenu.tscn"
+		get_tree().change_scene_to_file("res://scenes/GalleryScreen.tscn")
 	)
-	pace_fast_btn.pressed.connect(func() -> void: _set_pace("fast"))
-	pace_full_btn.pressed.connect(func() -> void: _set_pace("full"))
-	_update_pace_buttons()
+	pace_normal_btn.pressed.connect(func() -> void: _set_fast_mode(false))
+	pace_fast_btn.pressed.connect(func() -> void: _set_fast_mode(true))
+	_update_mode_buttons()
 
 	update_checker.update_available.connect(_on_update_available)
 	update_checker.check_for_updates(GameState.APP_VERSION)
@@ -50,16 +58,16 @@ func _setup_font_fallbacks() -> void:
 		(base_theme.default_font as FontFile).fallbacks = [sys_fallback]
 
 
-func _set_pace(mode: String) -> void:
+func _set_fast_mode(fast: bool) -> void:
 	AudioManager.play_sfx("sfx_click")
-	GameState.set_pace_mode(mode)
-	_update_pace_buttons()
+	GameState.set_fast_mode(fast)
+	_update_mode_buttons()
 
 
-func _update_pace_buttons() -> void:
-	var is_fast: bool = GameState.pace_mode != "full"
-	pace_fast_btn.text = ("• Быстрый (12 нед./год)" if is_fast else "Быстрый (12 нед./год)")
-	pace_full_btn.text = ("• Полный (52 нед./год)" if not is_fast else "Полный (52 нед./год)")
+func _update_mode_buttons() -> void:
+	var fast: bool = GameState.is_fast_mode
+	pace_normal_btn.text = ("• Обычный (По неделям)" if not fast else "Обычный (По неделям)")
+	pace_fast_btn.text = ("• Быстрый (По годам)" if fast else "Быстрый (По годам)")
 
 
 func _on_new_game_pressed() -> void:

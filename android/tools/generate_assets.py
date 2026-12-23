@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all palette-locked pixel art PNGs, Cyrillic font import, and WAV SFX for 'The Cost' v1.3.0."""
+"""Generate all palette-locked pixel art PNGs (including 15 aging BMI avatars), Cyrillic font import, and WAV SFX for 'The Cost' v1.4.0."""
 
 import math
 import os
@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES_DIR = os.path.join(ROOT, "assets", "sprites")
 BG_DIR = os.path.join(ROOT, "assets", "backgrounds")
+AVATARS_DIR = os.path.join(ROOT, "assets", "pixel_art", "avatars")
 AUDIO_DIR = os.path.join(ROOT, "assets", "audio")
 FONTS_DIR = os.path.join(ROOT, "assets", "fonts")
 ARTIFACT_SCRATCH = (
@@ -61,7 +62,7 @@ W, H = 640, 200
 
 
 def ensure_dirs() -> None:
-    for d in (SPRITES_DIR, BG_DIR, AUDIO_DIR, FONTS_DIR, ARTIFACT_SCRATCH):
+    for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR, AUDIO_DIR, FONTS_DIR, ARTIFACT_SCRATCH):
         os.makedirs(d, exist_ok=True)
 
 
@@ -1213,8 +1214,194 @@ def generate_audio() -> None:
 # 6. CONTACT SHEET PREVIEW
 # =============================================================================
 
+def _ellipse_fill(img: Image.Image, cx: float, cy: float, rx: float, ry: float, color: tuple[int, int, int, int]) -> None:
+    px = img.load()
+    w, h = img.size
+    for y in range(max(0, int(cy - ry - 1)), min(h, int(cy + ry + 2))):
+        for x in range(max(0, int(cx - rx - 1)), min(w, int(cx + rx + 2))):
+            dx = (x - cx) / max(0.5, rx)
+            dy = (y - cy) / max(0.5, ry)
+            if dx * dx + dy * dy <= 1.0:
+                px[x, y] = color
+
+
+def _outline_avatar(img: Image.Image, outline_color: tuple[int, int, int, int]) -> None:
+    px = img.load()
+    w, h = img.size
+    to_outline = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] != 0:
+                continue
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < w and 0 <= ny < h and px[nx, ny][3] == 255:
+                    to_outline.append((x, y))
+                    break
+    for x, y in to_outline:
+        px[x, y] = outline_color
+
+
+def generate_avatars() -> None:
+    """Generate 15 crisp 64x64 palette-locked pixel-art portraits (5 stages x 3 BMI builds)."""
+    stages = ["infant", "child", "teen", "adult", "elder"]
+    builds = {
+        "thin": {"rx_off": -2.5, "sh_off": -4, "neck_off": -1, "cheek_shadow": True},
+        "normal": {"rx_off": 0.0, "sh_off": 0, "neck_off": 0, "cheek_shadow": False},
+        "heavy": {"rx_off": 3.5, "sh_off": 5, "neck_off": 2, "cheek_shadow": False},
+    }
+    stage_cfg = {
+        "infant": {
+            "bg": C["dark_brown"], "bg2": C["brick"], "shirt": C["white"], "trim": C["amber"],
+            "hair": C["ochre"], "hair_hi": C["skin"], "head_rx": 13.0, "head_ry": 12.5, "head_cy": 33.0,
+            "sh_w": 16, "sh_top": 47, "neck_h": 2,
+        },
+        "child": {
+            "bg": C["blue_grey"], "bg2": C["slate"], "shirt": C["green"], "trim": C["dark_green"],
+            "hair": C["dark_brown"], "hair_hi": C["ochre"], "head_rx": 12.0, "head_ry": 12.5, "head_cy": 31.0,
+            "sh_w": 18, "sh_top": 46, "neck_h": 3,
+        },
+        "teen": {
+            "bg": C["blue_grey"], "bg2": C["cold_grey"], "shirt": C["cyan"], "trim": C["blue_grey"],
+            "hair": C["dark_brown"], "hair_hi": C["brick"], "head_rx": 11.5, "head_ry": 13.0, "head_cy": 29.0,
+            "sh_w": 20, "sh_top": 45, "neck_h": 4,
+        },
+        "adult": {
+            "bg": C["slate"], "bg2": C["night"], "shirt": C["ochre"], "trim": C["brick"],
+            "hair": C["dark_brown"], "hair_hi": C["cold_grey"], "head_rx": 11.5, "head_ry": 13.5, "head_cy": 28.0,
+            "sh_w": 23, "sh_top": 45, "neck_h": 5,
+        },
+        "elder": {
+            "bg": C["brick"], "bg2": C["dark_brown"], "shirt": C["brick"], "trim": C["white"],
+            "hair": C["white"], "hair_hi": C["steel"], "head_rx": 11.5, "head_ry": 13.5, "head_cy": 30.0,
+            "sh_w": 21, "sh_top": 46, "neck_h": 4,
+        },
+    }
+
+    for st in stages:
+        sc = stage_cfg[st]
+        for bname, bc in builds.items():
+            img = Image.new("RGBA", (64, 64), sc["bg"])
+            # Subtle pixel backdrop stripe
+            rect(img, 0, 44, 63, 63, sc["bg2"])
+            rect(img, 2, 2, 61, 3, sc["bg2"])
+            # Portrait layer so outline hugs only silhouette
+            fg = Image.new("RGBA", (64, 64), TRANSPARENT)
+            cx = 32
+            rx = sc["head_rx"] + bc["rx_off"]
+            ry = sc["head_ry"]
+            cy = sc["head_cy"]
+            sh_w = sc["sh_w"] + bc["sh_off"]
+            sh_top = sc["sh_top"]
+            neck_half = max(3, 5 + bc["neck_off"])
+
+            # Shoulders & torso
+            _ellipse_fill(fg, cx, sh_top + 11, sh_w, 16, sc["shirt"])
+            rect(fg, cx - sh_w + 1, sh_top + 12, cx + sh_w - 1, 63, sc["shirt"])
+            # Collar / swaddle trim
+            if st == "infant":
+                _ellipse_fill(fg, cx, sh_top + 4, sh_w - 1, 7, C["white"])
+                rect(fg, cx - sh_w + 3, sh_top + 6, cx + sh_w - 3, sh_top + 8, sc["trim"])
+            else:
+                rect(fg, cx - neck_half - 2, sh_top, cx + neck_half + 2, sh_top + 5, sc["trim"])
+                rect(fg, cx - 2, sh_top + 6, cx + 2, 63, sc["trim"])
+
+            # Neck
+            rect(fg, cx - neck_half, int(cy + ry - 2), cx + neck_half, sh_top + 2, C["ochre"])
+            rect(fg, cx - neck_half + 1, int(cy + ry - 2), cx + neck_half - 2, sh_top, C["skin"])
+
+            # Ears
+            ear_x = int(rx)
+            _ellipse_fill(fg, cx - ear_x, cy + 1, 2.5, 3.5, C["ochre"])
+            _ellipse_fill(fg, cx + ear_x, cy + 1, 2.5, 3.5, C["ochre"])
+
+            # Head shape
+            _ellipse_fill(fg, cx, cy, rx, ry, C["skin"])
+            # Chin/jaw shade on right & bottom for pixel depth
+            _ellipse_fill(fg, cx + 1, cy + ry - 3, rx * 0.72, 3.5, C["ochre"])
+            if bname == "heavy":
+                # Fuller double-chin / rounder cheeks
+                _ellipse_fill(fg, cx, cy + ry - 1, rx * 0.65, 3.8, C["ochre"])
+                _ellipse_fill(fg, cx - rx + 3.5, cy + 4, 3.0, 2.5, C["brick"])
+                _ellipse_fill(fg, cx + rx - 3.5, cy + 4, 3.0, 2.5, C["brick"])
+            elif bc["cheek_shadow"]:
+                # Hollowed cheeks for underweight look
+                rect(fg, int(cx - rx + 2), int(cy + 3), int(cx - rx + 3), int(cy + 7), C["ochre"])
+                rect(fg, int(cx + rx - 3), int(cy + 3), int(cx + rx - 2), int(cy + 7), C["ochre"])
+
+            # Hair by stage
+            if st == "infant":
+                _ellipse_fill(fg, cx, cy - ry + 2, 4.5, 2.5, sc["hair"])
+                rect(fg, cx - 1, int(cy - ry - 2), cx + 2, int(cy - ry), sc["hair"])
+            elif st == "child":
+                _ellipse_fill(fg, cx, cy - ry + 3, rx + 0.5, 6.2, sc["hair"])
+                rect(fg, int(cx - rx + 1), int(cy - 8), int(cx + rx - 1), int(cy - 4), sc["hair"])
+                rect(fg, cx - 6, int(cy - ry + 1), cx + 2, int(cy - ry + 2), sc["hair_hi"])
+            elif st == "teen":
+                _ellipse_fill(fg, cx, cy - ry + 3, rx + 1.0, 7.0, sc["hair"])
+                # Diagonal bangs
+                for i in range(6):
+                    rect(fg, int(cx - rx + 2 + i * 2), int(cy - 6 + (i % 3)), int(cx - rx + 4 + i * 2), int(cy - 3 + (i % 2)), sc["hair"])
+                rect(fg, cx - 5, int(cy - ry + 2), cx + 4, int(cy - ry + 3), sc["hair_hi"])
+            elif st == "adult":
+                _ellipse_fill(fg, cx, cy - ry + 2.5, rx + 0.5, 5.8, sc["hair"])
+                rect(fg, int(cx - rx), int(cy - 6), int(cx - rx + 2), int(cy + 1), sc["hair"])
+                rect(fg, int(cx + rx - 2), int(cy - 6), int(cx + rx), int(cy + 1), sc["hair"])
+                # Slight temple greying hint
+                rect(fg, int(cx - rx), int(cy - 3), int(cx - rx + 1), int(cy - 1), C["steel"])
+                rect(fg, int(cx + rx - 1), int(cy - 3), int(cx + rx), int(cy - 1), C["steel"])
+            else:
+                # Elder grey hair + wrinkles
+                _ellipse_fill(fg, cx, cy - ry + 3, rx + 0.5, 5.2, sc["hair"])
+                rect(fg, int(cx - rx), int(cy - 5), int(cx - rx + 2), int(cy + 3), sc["hair_hi"])
+                rect(fg, int(cx + rx - 2), int(cy - 5), int(cx + rx), int(cy + 3), sc["hair_hi"])
+                rect(fg, cx - 6, int(cy - 5), cx + 6, int(cy - 5), C["ochre"])
+                rect(fg, cx - 4, int(cy - 7), cx + 4, int(cy - 7), C["ochre"])
+
+            # Eyes
+            eye_y = int(cy + 0)
+            eye_dx = 4 if st != "infant" else 5
+            rect(fg, cx - eye_dx - 1, eye_y, cx - eye_dx + 1, eye_y + 2, C["night"])
+            rect(fg, cx + eye_dx - 1, eye_y, cx + eye_dx + 1, eye_y + 2, C["night"])
+            if st == "infant":
+                fg.putpixel((cx - eye_dx - 1, eye_y), C["white"])
+                fg.putpixel((cx + eye_dx - 1, eye_y), C["white"])
+
+            # Eyebrows
+            brow_col = sc["hair"] if st == "elder" else C["dark_brown"]
+            if st != "infant":
+                rect(fg, cx - eye_dx - 2, eye_y - 3, cx - eye_dx + 2, eye_y - 3, brow_col)
+                rect(fg, cx + eye_dx - 2, eye_y - 3, cx + eye_dx + 2, eye_y - 3, brow_col)
+
+            # Glasses for elder
+            if st == "elder":
+                for gx in (cx - eye_dx - 2, cx + eye_dx - 2):
+                    rect(fg, gx, eye_y - 1, gx + 4, eye_y - 1, C["night"])
+                    rect(fg, gx, eye_y + 3, gx + 4, eye_y + 3, C["night"])
+                    rect(fg, gx, eye_y, gx, eye_y + 2, C["night"])
+                    rect(fg, gx + 4, eye_y, gx + 4, eye_y + 2, C["night"])
+                rect(fg, cx - 1, eye_y + 1, cx + 1, eye_y + 1, C["night"])
+
+            # Nose
+            rect(fg, cx, eye_y + 3, cx + 1, eye_y + 5, C["ochre"])
+
+            # Mouth
+            my = int(cy + 8)
+            if st == "infant":
+                rect(fg, cx - 2, my, cx + 2, my, C["brick"])
+            elif st == "child":
+                rect(fg, cx - 3, my, cx + 3, my, C["brick"])
+                fg.putpixel((cx - 3, my - 1), C["brick"])
+                fg.putpixel((cx + 3, my - 1), C["brick"])
+            else:
+                rect(fg, cx - 3, my, cx + 3, my, C["brick"])
+
+            _outline_avatar(fg, C["night"])
+            img.alpha_composite(fg)
+            save_png(img, os.path.join(AVATARS_DIR, f"avatar_{st}_{bname}.png"))
+
+
 def generate_preview() -> None:
-    canvas = Image.new("RGBA", (1024, 860), C["night"])
+    canvas = Image.new("RGBA", (1024, 920), C["night"])
     draw = ImageDraw.Draw(canvas)
 
     heroes = ["hero_baby", "hero_child", "hero_teen", "hero_adult", "hero_middle", "hero_elder"]
@@ -1228,19 +1415,20 @@ def generate_preview() -> None:
 
     icons = [
         "icon_health", "icon_wealth", "icon_bonds", "icon_integrity",
-        "icon_freedom", "icon_history", "icon_update", "icon_arrow_up", "icon_arrow_down",
+        "icon_freedom", "icon_mind", "icon_food", "icon_history",
+        "icon_update", "icon_arrow_up", "icon_arrow_down",
     ]
     for i, name in enumerate(icons):
-        ic = Image.open(os.path.join(SPRITES_DIR, f"{name}.png")).convert("RGBA").resize((40, 40), Image.NEAREST)
-        x = 596 + (i % 5) * 82
-        y = 22 + (i // 5) * 76
-        draw.rectangle([x - 2, y - 2, x + 42, y + 42], fill=C["slate"], outline=C["steel"])
+        ic = Image.open(os.path.join(SPRITES_DIR, f"{name}.png")).convert("RGBA").resize((36, 36), Image.NEAREST)
+        x = 596 + (i % 6) * 68
+        y = 22 + (i // 6) * 68
+        draw.rectangle([x - 2, y - 2, x + 38, y + 38], fill=C["slate"], outline=C["steel"])
         canvas.alpha_composite(ic, (x, y))
-        draw.text((x - 2, y + 44), name.replace("icon_", ""), fill=C["white"])
+        draw.text((x - 2, y + 40), name.replace("icon_", "")[:8], fill=C["white"])
 
     app_ic = Image.open(os.path.join(SPRITES_DIR, "icon_app.png")).convert("RGBA")
     canvas.alpha_composite(app_ic, (600, 184))
-    draw.text((674, 206), "The Cost v1.1.0", fill=C["amber"])
+    draw.text((674, 206), "The Cost v1.4.0", fill=C["amber"])
 
     bgs = [
         ("bg_nursery", "hero_baby"),
@@ -1263,7 +1451,7 @@ def generate_preview() -> None:
         canvas.alpha_composite(thumb, (x, y))
         draw.text((x + 4, y + 154), f"{bg} ({hero_name})", fill=C["white"])
 
-    out = os.path.join(ARTIFACT_SCRATCH, "assets_preview_v110.png")
+    out = os.path.join(ARTIFACT_SCRATCH, "assets_preview_v140.png")
     canvas.save(out, "PNG")
     print(f"Preview saved: {out}")
 
@@ -1272,6 +1460,7 @@ def main() -> None:
     ensure_dirs()
     generate_heroes()
     generate_icons()
+    generate_avatars()
     generate_bg_nursery()
     generate_bg_schoolyard()
     generate_bg_city_day()
@@ -1282,7 +1471,7 @@ def main() -> None:
     generate_audio()
     generate_preview()
 
-    png_count = sum(1 for d in (SPRITES_DIR, BG_DIR) for fn in os.listdir(d) if fn.endswith(".png"))
+    png_count = sum(1 for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR) for fn in os.listdir(d) if fn.endswith(".png"))
     wav_count = sum(1 for fn in os.listdir(AUDIO_DIR) if fn.endswith(".wav"))
     print(f"Generated {png_count} palette-locked PNGs, {wav_count} WAV SFX, and verified pixel_cyrillic.otf.")
 

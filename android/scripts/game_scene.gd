@@ -1,6 +1,6 @@
 extends Control
 
-## Primary weekly 2-choice dilemma gameplay screen for 'The Cost' v1.4.0.
+## Primary 2-card weekly / yearly dilemma screen for 'The Cost' v1.4.0.
 
 const CHOICE_CARD_SCENE: PackedScene = preload("res://scenes/ui/ChoiceCard.tscn")
 const FADE_OUT_SEC: float = 0.18
@@ -25,8 +25,9 @@ const STAGE_BACKGROUNDS: Dictionary = {
 @onready var event_title_label: Label = $DialogPanel/DialogSafeArea/VBox/HeaderRow/EventTitleLabel
 @onready var event_meta_label: Label = $DialogPanel/DialogSafeArea/VBox/HeaderRow/EventMetaLabel
 @onready var choices_row: HBoxContainer = $DialogPanel/DialogSafeArea/VBox/ChoicesRow
-@onready var or_divider: CenterContainer = $DialogPanel/DialogSafeArea/VBox/ChoicesRow/OrDivider
 @onready var last_log_label: Label = $DialogPanel/DialogSafeArea/VBox/BottomRow/LastLogLabel
+@onready var skip_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/SkipButton
+@onready var mode_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/ModeButton
 @onready var bottom_log_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/BottomLogButton
 @onready var bottom_menu_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/BottomMenuButton
 
@@ -55,11 +56,16 @@ func _ready() -> void:
 	GameState.week_choices_changed.connect(_on_week_choices_changed)
 	GameState.choice_resolved.connect(_on_choice_resolved)
 	GameState.echo_triggered.connect(_on_echo_triggered)
+	GameState.mode_changed.connect(_on_mode_changed)
+	GameState.skip_stopped.connect(_on_skip_stopped)
+	GameState.achievement_unlocked.connect(_on_achievement_unlocked)
 	GameState.ending_triggered.connect(_on_ending_triggered)
 
 	hud_bar.stat_pressed.connect(func(sk: String) -> void: stat_tooltip_popup.show_stat(sk))
 	hud_bar.nutrition_pressed.connect(func() -> void: stat_tooltip_popup.show_nutrition())
 	hud_bar.history_pressed.connect(_open_history)
+	skip_button.pressed.connect(_on_skip_pressed)
+	mode_button.pressed.connect(_on_mode_toggle_pressed)
 	bottom_log_button.pressed.connect(_open_history)
 	bottom_menu_button.pressed.connect(func() -> void:
 		AudioManager.play_sfx("sfx_click", -5.0)
@@ -74,14 +80,16 @@ func _ready() -> void:
 
 	hud_bar.update_stats(GameState.stats)
 	hud_bar.update_nutrition(GameState.get_nutrition_snapshot())
-	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage)
+	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage, GameState.is_fast_mode, GameState.generation)
+	hud_bar.update_avatar(GameState.age, GameState.nutrition_system.bmi, GameState.generation)
+	_apply_mode_ui()
 	_apply_stage_visuals(GameState.current_stage, GameState.age)
 	_update_last_log_line()
 
 	if GameState.is_game_over:
 		get_tree().change_scene_to_file("res://scenes/EndingScreen.tscn")
 		return
-	if GameState.current_choices.size() != WeekGenerator.CHOICES_PER_WEEK:
+	if GameState.current_choices.size() != WeekGenerator.VISIBLE_PAIR_SIZE:
 		GameState.start_new_game()
 	else:
 		_on_week_choices_changed(GameState.current_choices)
@@ -117,12 +125,34 @@ func _dismiss_echo_overlay() -> void:
 	echo_overlay.visible = false
 
 
+func _on_skip_pressed() -> void:
+	if _is_transitioning or echo_overlay.visible or GameState.is_fast_mode:
+		return
+	AudioManager.play_sfx("sfx_click", -5.0)
+	GameState.skip_until_event(52)
+
+
+func _on_mode_toggle_pressed() -> void:
+	AudioManager.play_sfx("sfx_click", -5.0)
+	GameState.set_fast_mode(not GameState.is_fast_mode)
+
+
+func _apply_mode_ui() -> void:
+	var fast: bool = GameState.is_fast_mode
+	mode_button.text = "Режим: Год" if fast else "Режим: Нед."
+	skip_button.disabled = fast
+	skip_button.visible = not fast
+	event_title_label.text = "Выбери ветвь на год" if fast else "Дилемма недели: выбери 1 из 2"
+	event_meta_label.text = ("Быстрый режим · Год %d" % GameState.age) if fast else ("Обычный · %d л., Н.%d" % [GameState.age, GameState.week])
+
+
 func _apply_stage_visuals(stage_key: String, target_age: int) -> void:
 	var bg_name: String = str(STAGE_BACKGROUNDS.get(stage_key, "bg_city_day"))
 	if stage_key == "adult" and target_age >= 45:
 		bg_name = "bg_crisis_night"
 	parallax_stage.set_background(bg_name)
 	hero_sprite.set_stage(stage_key, target_age)
+	hud_bar.update_avatar(target_age, GameState.nutrition_system.bmi, GameState.generation)
 
 
 func _on_stats_changed(new_stats: Dictionary) -> void:
@@ -131,25 +161,45 @@ func _on_stats_changed(new_stats: Dictionary) -> void:
 
 func _on_nutrition_changed(snapshot: Dictionary) -> void:
 	hud_bar.update_nutrition(snapshot)
+	hud_bar.update_avatar(GameState.age, float(snapshot.get("bmi", 21.0)), GameState.generation)
 
 
 func _on_time_changed(target_age: int, target_week: int, stage_key: String) -> void:
-	hud_bar.update_time(target_age, target_week, stage_key)
-	event_meta_label.text = "%d лет • Неделя %d" % [target_age, target_week]
+	hud_bar.update_time(target_age, target_week, stage_key, GameState.is_fast_mode, GameState.generation)
+	hud_bar.update_avatar(target_age, GameState.nutrition_system.bmi, GameState.generation)
+	event_meta_label.text = ("Быстрый режим · Год %d" % target_age) if GameState.is_fast_mode else ("Обычный · %d л., Н.%d" % [target_age, target_week])
+
+
+func _on_mode_changed(_is_fast: bool) -> void:
+	_apply_mode_ui()
+	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage, GameState.is_fast_mode, GameState.generation)
+	_show_banner("Быстрый режим (1 год = 1 выбор)" if _is_fast else "Обычный режим (по неделям)")
+
+
+func _on_skip_stopped(weeks_skipped: int, reason: String) -> void:
+	if weeks_skipped > 0:
+		_show_banner("Пропущено %d нед. · Стоп: %s" % [weeks_skipped, reason])
+	else:
+		_show_banner("Остановка: %s" % reason)
+
+
+func _on_achievement_unlocked(achievement: Dictionary) -> void:
+	var title: String = str(achievement.get("title", ""))
+	if not title.is_empty():
+		_show_banner("Достижение: %s" % title)
 
 
 func _on_stage_changed(stage_key: String, stage_name: String, target_age: int) -> void:
 	_apply_stage_visuals(stage_key, target_age)
 	AudioManager.play_sfx("sfx_stage_up", -5.0)
-	_show_stage_banner("%s · %d лет" % [stage_name, target_age])
+	_show_banner("%s · %d лет" % [stage_name, target_age])
 
 
 func _on_week_choices_changed(choices: Array[WeekChoiceData]) -> void:
 	_active_choices = choices.duplicate()
 	_apply_stage_visuals(GameState.current_stage, GameState.age)
-	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage)
-	event_title_label.text = "Дилемма недели: выбери один из двух шагов"
-	event_meta_label.text = "%d лет • Неделя %d" % [GameState.age, GameState.week]
+	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage, GameState.is_fast_mode, GameState.generation)
+	_apply_mode_ui()
 	_update_last_log_line()
 
 	if _left_card != null:
@@ -161,7 +211,7 @@ func _on_week_choices_changed(choices: Array[WeekChoiceData]) -> void:
 
 	if _active_choices.size() >= 1:
 		_left_card = CHOICE_CARD_SCENE.instantiate() as ChoiceCard
-		_left_card.setup(_active_choices[0], 0)
+		_left_card.setup(_active_choices[0], 0, GameState.is_fast_mode)
 		_left_card.choice_selected.connect(_on_choice_selected)
 		_left_card.modulate.a = 0.0
 		choices_row.add_child(_left_card)
@@ -169,7 +219,7 @@ func _on_week_choices_changed(choices: Array[WeekChoiceData]) -> void:
 
 	if _active_choices.size() >= 2:
 		_right_card = CHOICE_CARD_SCENE.instantiate() as ChoiceCard
-		_right_card.setup(_active_choices[1], 1)
+		_right_card.setup(_active_choices[1], 1, GameState.is_fast_mode)
 		_right_card.choice_selected.connect(_on_choice_selected)
 		_right_card.modulate.a = 0.0
 		choices_row.add_child(_right_card)
@@ -255,9 +305,9 @@ func _format_delta_parts(delta: Dictionary, nut_delta: Dictionary) -> Array[Stri
 func _update_last_log_line() -> void:
 	var last_entry: Dictionary = GameState.get_last_history_entry()
 	if last_entry.is_empty():
-		last_log_label.text = "Лог: Начало пути — сделай первый выбор."
+		last_log_label.text = "Лог: Начало пути."
 		return
-	last_log_label.text = "Последнее [%d л., Н.%d]: %s" % [
+	last_log_label.text = "[%dл·Н%d] %s" % [
 		int(last_entry.get("age", 0)),
 		int(last_entry.get("week", 1)),
 		str(last_entry.get("title", "")),
@@ -268,7 +318,7 @@ func _on_ending_triggered(_ending: Dictionary) -> void:
 	get_tree().change_scene_to_file("res://scenes/EndingScreen.tscn")
 
 
-func _show_stage_banner(banner_text: String) -> void:
+func _show_banner(banner_text: String) -> void:
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	stage_banner_label.text = banner_text
@@ -276,6 +326,6 @@ func _show_stage_banner(banner_text: String) -> void:
 	stage_banner.visible = true
 	_banner_tween = create_tween()
 	_banner_tween.tween_property(stage_banner, "modulate:a", 1.0, 0.2)
-	_banner_tween.tween_interval(1.2)
-	_banner_tween.tween_property(stage_banner, "modulate:a", 0.0, 0.4)
+	_banner_tween.tween_interval(1.6)
+	_banner_tween.tween_property(stage_banner, "modulate:a", 0.0, 0.45)
 	_banner_tween.tween_callback(func() -> void: stage_banner.visible = false)
