@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Static & synthetic verification suite for 'The Cost' v1.1.0."""
+"""Static & synthetic verification suite for 'The Cost' v1.3.0."""
 
 import glob
 import json
 import os
 import re
-import sys
 import wave
 from PIL import Image
 
@@ -16,54 +15,66 @@ PALETTE = {
     (0xb8, 0x6f, 0x50), (0xe4, 0xa6, 0x72), (0xfe, 0xae, 0x34), (0xfe, 0xe7, 0x61),
     (0x63, 0xc7, 0x4d), (0x3e, 0x89, 0x48), (0xe4, 0x3b, 0x44), (0x2c, 0xe8, 0xf5),
 }
-STAGES = ["infancy", "childhood", "teen", "adult", "middle", "elder"]
+CHOICE_SPECS = [
+    ("stage_0_infant.json", "infant", 30),
+    ("stage_1_child.json", "child", 40),
+    ("stage_2_teen.json", "teen", 60),
+    ("stage_3_young.json", "young", 60),
+    ("stage_4_adult.json", "adult", 80),
+    ("stage_5_elder.json", "elder", 50),
+]
 EXPECTED_ENDINGS = [
-    "too_soon", "redemption", "beacon", "self_made", "golden_cage",
-    "price_of_fame", "burned_out", "quiet_harbor", "clean_hands", "lone_wolf",
-    "borrowed_life", "family_pillar", "broken_trust", "wanderer", "fresh_start",
-    "ordinary_peace",
+    "early_death", "fatal_incident", "redemption", "healthy_longevity",
+    "family_person", "genius_on_edge", "self_made", "golden_cage",
+    "price_of_ambition", "outcast", "lone_wolf", "burned_out",
+    "shadow_mind", "honest_worker", "clean_hands", "ordinary_life",
+]
+REQUIRED_ENDING_TITLES = [
+    "Честный трудяга", "Одинокий волк", "Гений на грани", "Изгнанник", "Семьянин",
 ]
 
 
-def resolve_ending(stats: dict, flags: dict) -> str:
-    """Mirror of systems/EndingResolver.gd priority matrix."""
-    h, w, b, i, f = stats["health"], stats["wealth"], stats["bonds"], stats["integrity"], stats["freedom"]
-    if h <= 0:
-        return "too_soon"
-    if flags.get("fixed_old_wrong") and i >= 55:
+def resolve_ending(stats: dict, flags: dict, age: int = 70, nq: float = 55.0, sm: float = 1.0, cause: str = "old_age") -> str:
+    """Mirror of systems/EndingResolver.gd priority matrix (v1.3.0)."""
+    h, mind, mor, money, bonds = stats["health"], stats["mind"], stats["morality"], stats["money"], stats["bonds"]
+    has_shady = flags.get("took_shady_loan") or flags.get("shady_past")
+    has_biz = flags.get("owns_business") or flags.get("has_career_start")
+    if h <= 0 or cause == "health_zero":
+        return "early_death"
+    if cause == "fatal":
+        return "fatal_incident"
+    if flags.get("fixed_old_wrong") and mor >= 55:
         return "redemption"
-    if b >= 78 and i >= 78 and not flags.get("refused_to_apologize"):
-        return "beacon"
-    if flags.get("low_childhood_wealth") and w >= 78 and f >= 65 and not flags.get("took_shady_loan"):
+    if age >= 72 and h >= 60 and nq >= 65.0:
+        return "healthy_longevity"
+    if bonds >= 72 and (flags.get("married") or flags.get("has_child")):
+        return "family_person"
+    if sm >= 1.15 and mind <= 40:
+        return "genius_on_edge"
+    if money >= 78 and mor >= 50 and not has_shady and has_biz:
         return "self_made"
-    if w >= 78 and (b <= 40 or h <= 35):
+    if money >= 78 and (bonds <= 40 or mind <= 38):
         return "golden_cage"
-    if w >= 68 and i <= 38:
-        return "price_of_fame"
-    if h <= 32 and flags.get("burned_out"):
-        return "burned_out"
-    if flags.get("betrayed_friend") and flags.get("refused_to_apologize") and b <= 35:
-        return "broken_trust"
-    if f <= 35 and flags.get("lived_for_others"):
-        return "borrowed_life"
-    if f >= 72 and b <= 38:
+    if money >= 68 and mor <= 38:
+        return "price_of_ambition"
+    if bonds <= 30 and mor <= 38:
+        return "outcast"
+    if bonds <= 36 and money >= 40:
         return "lone_wolf"
-    if flags.get("stayed_for_family") and b >= 72 and w >= 45:
-        return "family_pillar"
-    if b >= 65 and h >= 55 and i >= 55:
-        return "quiet_harbor"
-    if i >= 75 and w <= 42:
+    if flags.get("burned_out") and h <= 40:
+        return "burned_out"
+    if mind <= 32:
+        return "shadow_mind"
+    if mor >= 68 and 30 <= money <= 75 and not has_shady:
+        return "honest_worker"
+    if mor >= 74 and money <= 44:
         return "clean_hands"
-    if flags.get("left_home_early") and f >= 68 and w <= 55:
-        return "wanderer"
-    if flags.get("honest_bankruptcy") and h >= 45:
-        return "fresh_start"
-    return "ordinary_peace"
+    return "ordinary_life"
 
 
 def check_assets() -> None:
     pngs = sorted(glob.glob(f"{ROOT}/assets/sprites/*.png") + glob.glob(f"{ROOT}/assets/backgrounds/*.png"))
-    assert len(pngs) == 35, f"Expected 35 PNGs, got {len(pngs)}"
+    assert len(pngs) == 37, f"Expected 37 PNGs, got {len(pngs)}"
     for p in pngs:
         bn = os.path.basename(p)
         im = Image.open(p).convert("RGBA")
@@ -94,62 +105,85 @@ def check_assets() -> None:
         with wave.open(os.path.join(ROOT, "assets", "audio", name), "r") as wf:
             assert wf.getnchannels() == 1 and wf.getsampwidth() == 2 and wf.getnframes() > 0
     assert os.path.exists(os.path.join(ROOT, "assets", "fonts", "pixel_cyrillic.otf"))
-    print("PASS: 35 palette-locked PNGs, 7 WAV SFX, and pixel_cyrillic.otf verified")
+    print("PASS: 37 palette-locked PNGs, 7 WAV SFX, and pixel_cyrillic.otf verified")
 
 
-def check_events() -> None:
-    events = json.load(open(os.path.join(ROOT, "data", "weekly_events.json"), encoding="utf-8"))
-    reg = [e for e in events if not e.get("is_echo", False)]
-    echo = [e for e in events if e.get("is_echo", False)]
-    assert len(reg) >= 80, f"Need >= 80 regular events, got {len(reg)}"
-    by_id = {e["id"]: e for e in events}
-    assert len(by_id) == len(events), "Duplicate event IDs"
-    stage_counts = {s: 0 for s in STAGES}
-    for e in reg:
-        assert "Здесь будет событие" not in e["text"] and "TODO" not in e["text"]
-        for s in e["stages"]:
-            stage_counts[s] += 1
-        for layer in ("sky", "mid", "ground"):
-            assert os.path.exists(os.path.join(ROOT, "assets", "backgrounds", f"{e['bg']}_{layer}.png"))
-        assert 2 <= len(e["choices"]) <= 3
-        for c in e["choices"]:
-            d = c["delta"]
-            assert sorted(k for k, v in d.items() if v > 0) == sorted(c["preview_up"]), (e["id"], c["id"])
-            assert sorted(k for k, v in d.items() if v < 0) == sorted(c["preview_down"]), (e["id"], c["id"])
-            fu = c.get("follow_up_event_id")
-            if fu:
-                assert fu in by_id and by_id[fu].get("is_echo", False), (e["id"], fu)
-    for s, cnt in stage_counts.items():
-        assert cnt >= 10, f"Stage {s} too few events: {cnt}"
-    print(f"PASS: weekly_events.json valid ({len(events)} total: {len(reg)} regular + {len(echo)} echo, counts={stage_counts})")
+def check_choices() -> None:
+    gs_src = open(os.path.join(ROOT, "scripts", "autoload", "game_state.gd"), encoding="utf-8").read()
+    m = re.search(r"const ALL_FLAGS: Array\[String\] = \[(.*?)\]", gs_src, re.S)
+    assert m, "ALL_FLAGS missing in game_state.gd"
+    known_flags = set(re.findall(r'"([^"]+)"', m.group(1)))
+
+    seen_ids = set()
+    total = 0
+    total_food = 0
+    total_echo = 0
+    for fname, stage_key, min_count in CHOICE_SPECS:
+        path = os.path.join(ROOT, "data", "choices", fname)
+        assert os.path.exists(path), f"Missing {path}"
+        items = json.load(open(path, encoding="utf-8"))
+        assert len(items) >= min_count, f"{fname}: got {len(items)}, need >= {min_count}"
+        food_cnt = 0
+        echo_cnt = 0
+        for item in items:
+            cid = item["id"]
+            assert cid not in seen_ids, f"Duplicate choice ID: {cid}"
+            seen_ids.add(cid)
+            assert item["stage"] == stage_key, (cid, item["stage"], stage_key)
+            for req_key in ("title", "pro_text", "con_text", "effects", "weight", "min_age", "max_age"):
+                assert req_key in item, (cid, req_key)
+            txt_blob = f"{item['title']} {item['pro_text']} {item['con_text']}"
+            assert "TODO" not in txt_blob and "Выбор 1" not in txt_blob and "Здесь будет" not in txt_blob
+            assert item["min_age"] <= item["max_age"], cid
+            for fk in ("required_flags", "forbid_flags", "add_flags", "remove_flags"):
+                for fl in item.get(fk, []):
+                    assert fl in known_flags, f"Unknown flag '{fl}' in {cid}.{fk}"
+            if item["category"] == "food":
+                food_cnt += 1
+                assert isinstance(item.get("nutrition"), dict), f"Food choice missing nutrition: {cid}"
+            ec = item.get("echo")
+            if isinstance(ec, dict):
+                echo_cnt += 1
+                assert 4 <= ec["delay_min_weeks"] <= ec["delay_max_weeks"] <= 50, cid
+                for fl in ec.get("add_flags", []):
+                    assert fl in known_flags, f"Unknown echo flag '{fl}' in {cid}"
+        assert 8 <= food_cnt <= 12, f"{fname}: food_cnt={food_cnt}, expected 8..12"
+        total += len(items)
+        total_food += food_cnt
+        total_echo += echo_cnt
+        print(f"  OK {fname}: {len(items)} choices ({food_cnt} food, {echo_cnt} echoes)")
+    print(f"PASS: 6 modular choice JSONs valid ({total} total, {total_food} food, {total_echo} echoes)")
 
 
 def check_endings() -> None:
     endings = json.load(open(os.path.join(ROOT, "data", "endings.json"), encoding="utf-8"))
     ids = [e["id"] for e in endings]
+    titles = [e["title"] for e in endings]
     assert ids == EXPECTED_ENDINGS, f"Ending IDs mismatch: {ids}"
+    for req_title in REQUIRED_ENDING_TITLES:
+        assert req_title in titles, f"Missing required ending title: {req_title}"
     cases = [
-        ("too_soon", {"health": 0, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {}),
-        ("redemption", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 60, "freedom": 50}, {"fixed_old_wrong": True}),
-        ("beacon", {"health": 60, "wealth": 50, "bonds": 80, "integrity": 80, "freedom": 50}, {}),
-        ("self_made", {"health": 60, "wealth": 80, "bonds": 55, "integrity": 60, "freedom": 70}, {"low_childhood_wealth": True}),
-        ("golden_cage", {"health": 30, "wealth": 82, "bonds": 35, "integrity": 55, "freedom": 40}, {}),
-        ("price_of_fame", {"health": 60, "wealth": 72, "bonds": 50, "integrity": 30, "freedom": 55}, {}),
-        ("burned_out", {"health": 28, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {"burned_out": True}),
-        ("broken_trust", {"health": 50, "wealth": 50, "bonds": 30, "integrity": 40, "freedom": 50}, {"betrayed_friend": True, "refused_to_apologize": True}),
-        ("borrowed_life", {"health": 50, "wealth": 50, "bonds": 60, "integrity": 55, "freedom": 30}, {"lived_for_others": True}),
-        ("lone_wolf", {"health": 60, "wealth": 50, "bonds": 30, "integrity": 55, "freedom": 78}, {}),
-        ("family_pillar", {"health": 50, "wealth": 50, "bonds": 76, "integrity": 50, "freedom": 50}, {"stayed_for_family": True}),
-        ("quiet_harbor", {"health": 60, "wealth": 50, "bonds": 70, "integrity": 60, "freedom": 50}, {}),
-        ("clean_hands", {"health": 50, "wealth": 38, "bonds": 50, "integrity": 80, "freedom": 50}, {}),
-        ("wanderer", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 72}, {"left_home_early": True}),
-        ("fresh_start", {"health": 50, "wealth": 45, "bonds": 50, "integrity": 60, "freedom": 50}, {"honest_bankruptcy": True}),
-        ("ordinary_peace", {"health": 50, "wealth": 50, "bonds": 50, "integrity": 50, "freedom": 50}, {}),
+        ("early_death", {"health": 0, "mind": 50, "morality": 50, "money": 50, "bonds": 50}, {}, 30, 55.0, 1.0, "health_zero"),
+        ("fatal_incident", {"health": 50, "mind": 50, "morality": 50, "money": 50, "bonds": 50}, {}, 25, 55.0, 1.0, "fatal"),
+        ("redemption", {"health": 50, "mind": 50, "morality": 60, "money": 50, "bonds": 50}, {"fixed_old_wrong": True}, 60, 55.0, 1.0, "old_age"),
+        ("healthy_longevity", {"health": 68, "mind": 60, "morality": 60, "money": 50, "bonds": 55}, {}, 76, 74.0, 1.1, "old_age"),
+        ("family_person", {"health": 55, "mind": 60, "morality": 60, "money": 55, "bonds": 76}, {"married": True}, 68, 55.0, 1.0, "old_age"),
+        ("genius_on_edge", {"health": 55, "mind": 35, "morality": 55, "money": 60, "bonds": 50}, {}, 62, 75.0, 1.18, "old_age"),
+        ("self_made", {"health": 55, "mind": 60, "morality": 60, "money": 82, "bonds": 55}, {"owns_business": True}, 66, 55.0, 1.0, "old_age"),
+        ("golden_cage", {"health": 55, "mind": 50, "morality": 60, "money": 82, "bonds": 34}, {}, 66, 55.0, 1.0, "old_age"),
+        ("price_of_ambition", {"health": 55, "mind": 50, "morality": 30, "money": 72, "bonds": 50}, {}, 66, 55.0, 1.0, "old_age"),
+        ("outcast", {"health": 55, "mind": 50, "morality": 30, "money": 30, "bonds": 25}, {}, 66, 55.0, 1.0, "old_age"),
+        ("lone_wolf", {"health": 55, "mind": 50, "morality": 55, "money": 48, "bonds": 30}, {}, 66, 55.0, 1.0, "old_age"),
+        ("burned_out", {"health": 35, "mind": 50, "morality": 55, "money": 48, "bonds": 55}, {"burned_out": True}, 66, 55.0, 1.0, "old_age"),
+        ("shadow_mind", {"health": 55, "mind": 28, "morality": 55, "money": 48, "bonds": 55}, {}, 66, 55.0, 1.0, "old_age"),
+        ("honest_worker", {"health": 55, "mind": 55, "morality": 72, "money": 50, "bonds": 55}, {}, 66, 55.0, 1.0, "old_age"),
+        ("clean_hands", {"health": 55, "mind": 55, "morality": 78, "money": 25, "bonds": 55}, {}, 66, 55.0, 1.0, "old_age"),
+        ("ordinary_life", {"health": 55, "mind": 55, "morality": 55, "money": 50, "bonds": 55}, {}, 66, 55.0, 1.0, "old_age"),
     ]
-    for expected_id, st, fl in cases:
-        got = resolve_ending(st, fl)
-        assert got == expected_id, f"Expected {expected_id}, got {got}"
-    print("PASS: All 16 / 16 endings synthetically verified")
+    for exp_id, st, fl, age, nq, sm, cause in cases:
+        got = resolve_ending(st, fl, age, nq, sm, cause)
+        assert got == exp_id, f"Expected {exp_id}, got {got}"
+    print("PASS: All 16 / 16 v1.3.0 endings synthetically verified")
 
 
 def check_gdscript_and_metadata() -> None:
@@ -171,19 +205,21 @@ def check_gdscript_and_metadata() -> None:
             assert not m, f"{label} in {gf}: {m.group(0)}"
 
     proj = open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()
-    assert 'config/version="1.1.0"' in proj and 'config/name="The Cost"' in proj
+    assert 'config/version="1.3.0"' in proj and 'config/name="The Cost"' in proj
+    exp = open(os.path.join(ROOT, "export_presets.cfg"), encoding="utf-8").read()
+    assert 'version/code=4' in exp and 'version/name="1.3.0"' in exp and 'package/name="The Cost"' in exp
     gs = open(os.path.join(ROOT, "scripts", "autoload", "game_state.gd"), encoding="utf-8").read()
-    assert 'APP_VERSION: String = "1.1.0"' in gs
+    assert 'APP_VERSION: String = "1.3.0"' in gs
     mm = open(os.path.join(ROOT, "scenes", "MainMenu.tscn"), encoding="utf-8").read()
-    assert 'text = "v1.1.0"' in mm and 'text = "THE COST"' in mm
+    assert 'text = "v1.3.0"' in mm and 'text = "THE COST"' in mm
     uc = open(os.path.join(ROOT, "systems", "UpdateChecker.gd"), encoding="utf-8").read()
     assert "https://api.github.com/repos/CilaNim/cena-vybora/releases/latest" in uc
-    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.1.0, title 'The Cost', and UpdateChecker URL verified")
+    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.3.0, title 'The Cost', and UpdateChecker URL verified")
 
 
 def main() -> None:
     check_assets()
-    check_events()
+    check_choices()
     check_endings()
     check_gdscript_and_metadata()
     print("ALL PROJECT VERIFICATION CHECKS PASSED.")

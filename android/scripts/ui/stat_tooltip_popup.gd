@@ -1,14 +1,15 @@
 class_name StatTooltipPopup
 extends Control
 
-## Modal tooltip opened by tapping any HUD stat bar; explains stage context and current threshold impact.
+## Modal tooltip opened by tapping any HUD stat bar or the nutrition/body metrics strip.
 
 const STAT_ICONS: Dictionary = {
 	"health": preload("res://assets/sprites/icon_health.png"),
-	"wealth": preload("res://assets/sprites/icon_wealth.png"),
+	"mind": preload("res://assets/sprites/icon_mind.png"),
+	"morality": preload("res://assets/sprites/icon_integrity.png"),
+	"money": preload("res://assets/sprites/icon_wealth.png"),
 	"bonds": preload("res://assets/sprites/icon_bonds.png"),
-	"integrity": preload("res://assets/sprites/icon_integrity.png"),
-	"freedom": preload("res://assets/sprites/icon_freedom.png"),
+	"nutrition": preload("res://assets/sprites/icon_food.png"),
 }
 
 var _icon_rect: TextureRect = null
@@ -38,7 +39,7 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(440, 0)
+	card.custom_minimum_size = Vector2(460, 0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("#262b44")
 	style.border_width_left = 2
@@ -96,7 +97,7 @@ func _build_ui() -> void:
 
 	var close_btn := Button.new()
 	close_btn.text = "Закрыть"
-	close_btn.custom_minimum_size = Vector2(110, 30)
+	close_btn.custom_minimum_size = Vector2(110, 28)
 	close_btn.pressed.connect(close_popup)
 	btn_row.add_child(close_btn)
 
@@ -109,6 +110,19 @@ func show_stat(stat_key: String) -> void:
 	_val_label.text = "%d / 100" % val
 	_val_label.add_theme_color_override("font_color", Color("#e43b44") if val < 30 else (Color("#63c74d") if val > 70 else Color("#e4e8f0")))
 	_stage_label.text = "Этап: %s" % str(info.get("stage_name", ""))
+	_desc_label.text = str(info.get("desc", ""))
+	_effect_label.text = str(info.get("effect", ""))
+	visible = true
+
+
+func show_nutrition() -> void:
+	var info: Dictionary = GameState.get_nutrition_tooltip()
+	_icon_rect.texture = STAT_ICONS.get("nutrition", null)
+	_title_label.text = str(info.get("title", "Тело и питание"))
+	_val_label.text = str(info.get("value", ""))
+	var nq: float = GameState.nutrition_system.nutrition_quality
+	_val_label.add_theme_color_override("font_color", Color("#e43b44") if nq < 35.0 else (Color("#63c74d") if nq > 70.0 else Color("#e4e8f0")))
+	_stage_label.text = str(info.get("stage_name", ""))
 	_desc_label.text = str(info.get("desc", ""))
 	_effect_label.text = str(info.get("effect", ""))
 	visible = true

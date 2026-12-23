@@ -1,37 +1,42 @@
 class_name HudBar
 extends PanelContainer
 
-## Interactive top HUD: 5 clickable stat buttons, compact age/week counter, History button, and mute toggle.
+## Compact 2-row interactive HUD: 5 clickable stat bars + clickable nutrition/body strip.
 
 signal stat_pressed(stat_key: String)
+signal nutrition_pressed
 signal history_pressed
 signal mute_toggled(is_muted: bool)
 
 const ICON_HISTORY: Texture2D = preload("res://assets/sprites/icon_history.png")
+const ICON_FOOD: Texture2D = preload("res://assets/sprites/icon_food.png")
 
 const STAT_META: Array[Dictionary] = [
 	{"key": "health", "icon": preload("res://assets/sprites/icon_health.png"), "color": Color("#63c74d")},
-	{"key": "wealth", "icon": preload("res://assets/sprites/icon_wealth.png"), "color": Color("#feae34")},
+	{"key": "mind", "icon": preload("res://assets/sprites/icon_mind.png"), "color": Color("#2ce8f5")},
+	{"key": "morality", "icon": preload("res://assets/sprites/icon_integrity.png"), "color": Color("#e4e8f0")},
+	{"key": "money", "icon": preload("res://assets/sprites/icon_wealth.png"), "color": Color("#feae34")},
 	{"key": "bonds", "icon": preload("res://assets/sprites/icon_bonds.png"), "color": Color("#e4a672")},
-	{"key": "integrity", "icon": preload("res://assets/sprites/icon_integrity.png"), "color": Color("#e4e8f0")},
-	{"key": "freedom", "icon": preload("res://assets/sprites/icon_freedom.png"), "color": Color("#2ce8f5")},
 ]
 
 var _bars: Dictionary = {}
 var _values: Dictionary = {}
 var _time_label: Label = null
 var _mute_button: Button = null
+var _nutrition_label: Label = null
+var _stage_label: Label = null
 
 
 func _ready() -> void:
 	_build_layout()
 	update_stats(GameState.stats)
-	update_time(GameState.age, GameState.week)
+	update_nutrition(GameState.get_nutrition_snapshot())
+	update_time(GameState.age, GameState.week, GameState.current_stage)
 
 
 func _build_layout() -> void:
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.0941176, 0.0784314, 0.145098, 0.90)
+	panel_style.bg_color = Color(0.0941176, 0.0784314, 0.145098, 0.94)
 	panel_style.border_width_left = 1
 	panel_style.border_width_top = 1
 	panel_style.border_width_right = 1
@@ -43,25 +48,30 @@ func _build_layout() -> void:
 	panel_style.content_margin_bottom = 2
 	add_theme_stylebox_override("panel", panel_style)
 
+	var root_vbox := VBoxContainer.new()
+	root_vbox.add_theme_constant_override("separation", 2)
+	add_child(root_vbox)
+
+	# Row 1: 5 clickable stat sliders + time + History + Mute
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 4)
-	add_child(hbox)
+	hbox.add_theme_constant_override("separation", 3)
+	root_vbox.add_child(hbox)
 
 	for meta in STAT_META:
 		var stat_key: String = str(meta["key"])
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(78, 24)
+		btn.custom_minimum_size = Vector2(76, 22)
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var b_norm := StyleBoxFlat.new()
-		b_norm.bg_color = Color(0.14902, 0.168627, 0.266667, 0.85)
+		b_norm.bg_color = Color(0.14902, 0.168627, 0.266667, 0.90)
 		b_norm.border_width_left = 1
 		b_norm.border_width_top = 1
 		b_norm.border_width_right = 1
 		b_norm.border_width_bottom = 1
 		b_norm.border_color = Color("#3a4466")
-		b_norm.content_margin_left = 3
-		b_norm.content_margin_right = 3
+		b_norm.content_margin_left = 2
+		b_norm.content_margin_right = 2
 		b_norm.content_margin_top = 1
 		b_norm.content_margin_bottom = 1
 		btn.add_theme_stylebox_override("normal", b_norm)
@@ -95,7 +105,7 @@ func _build_layout() -> void:
 		bar.step = 1.0
 		bar.value = 50.0
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(30, 8)
+		bar.custom_minimum_size = Vector2(28, 8)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var bg_box := StyleBoxFlat.new()
@@ -107,7 +117,7 @@ func _build_layout() -> void:
 		inner.add_child(bar)
 
 		var val_label := Label.new()
-		val_label.custom_minimum_size = Vector2(24, 0)
+		val_label.custom_minimum_size = Vector2(22, 0)
 		val_label.text = "50"
 		val_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		val_label.add_theme_color_override("font_color", Color("#e4e8f0"))
@@ -130,9 +140,9 @@ func _build_layout() -> void:
 	hbox.add_child(_time_label)
 
 	var hist_btn := Button.new()
-	hist_btn.text = "Журн."
+	hist_btn.text = "Лог"
 	hist_btn.icon = ICON_HISTORY
-	hist_btn.custom_minimum_size = Vector2(76, 24)
+	hist_btn.custom_minimum_size = Vector2(64, 22)
 	hist_btn.focus_mode = Control.FOCUS_NONE
 	hist_btn.add_theme_font_size_override("font_size", 16)
 	hist_btn.pressed.connect(func() -> void: history_pressed.emit())
@@ -140,11 +150,68 @@ func _build_layout() -> void:
 
 	_mute_button = Button.new()
 	_mute_button.text = "ЗВ"
-	_mute_button.custom_minimum_size = Vector2(30, 24)
+	_mute_button.custom_minimum_size = Vector2(30, 22)
 	_mute_button.focus_mode = Control.FOCUS_NONE
 	_mute_button.add_theme_font_size_override("font_size", 16)
 	_mute_button.pressed.connect(_on_mute_pressed)
 	hbox.add_child(_mute_button)
+
+	# Row 2: Clickable Nutrition / Body metrics strip + Stage badge
+	var nut_btn := Button.new()
+	nut_btn.custom_minimum_size = Vector2(0, 19)
+	nut_btn.focus_mode = Control.FOCUS_NONE
+	var n_norm := StyleBoxFlat.new()
+	n_norm.bg_color = Color(0.14902, 0.168627, 0.266667, 0.78)
+	n_norm.border_width_left = 1
+	n_norm.border_width_top = 1
+	n_norm.border_width_right = 1
+	n_norm.border_width_bottom = 1
+	n_norm.border_color = Color("#3a4466")
+	n_norm.content_margin_left = 4
+	n_norm.content_margin_right = 4
+	n_norm.content_margin_top = 0
+	n_norm.content_margin_bottom = 0
+	nut_btn.add_theme_stylebox_override("normal", n_norm)
+	var n_hov := n_norm.duplicate() as StyleBoxFlat
+	n_hov.border_color = Color("#63c74d")
+	nut_btn.add_theme_stylebox_override("hover", n_hov)
+	nut_btn.add_theme_stylebox_override("pressed", n_hov)
+	nut_btn.pressed.connect(func() -> void:
+		AudioManager.play_sfx("sfx_stat_info", -6.0)
+		nutrition_pressed.emit()
+	)
+	root_vbox.add_child(nut_btn)
+
+	var nut_row := HBoxContainer.new()
+	nut_row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	nut_row.add_theme_constant_override("separation", 5)
+	nut_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nut_btn.add_child(nut_row)
+
+	var food_icon := TextureRect.new()
+	food_icon.texture = ICON_FOOD
+	food_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	food_icon.custom_minimum_size = Vector2(14, 14)
+	food_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	food_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	food_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	food_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nut_row.add_child(food_icon)
+
+	_nutrition_label = Label.new()
+	_nutrition_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_nutrition_label.text = "Рост: 50 см | Вес: 3.4 кг | Питание: 65% | Успех: x1.00"
+	_nutrition_label.add_theme_color_override("font_color", Color("#e4e8f0"))
+	_nutrition_label.add_theme_font_size_override("font_size", 16)
+	_nutrition_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nut_row.add_child(_nutrition_label)
+
+	_stage_label = Label.new()
+	_stage_label.text = "Младенчество"
+	_stage_label.add_theme_color_override("font_color", Color("#e4a672"))
+	_stage_label.add_theme_font_size_override("font_size", 16)
+	_stage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nut_row.add_child(_stage_label)
 
 
 func update_stats(new_stats: Dictionary) -> void:
@@ -159,9 +226,22 @@ func update_stats(new_stats: Dictionary) -> void:
 			lbl.add_theme_color_override("font_color", Color("#e43b44") if value < 30 else Color("#e4e8f0"))
 
 
-func update_time(target_age: int, target_week: int) -> void:
+func update_nutrition(snapshot: Dictionary) -> void:
+	if _nutrition_label == null:
+		return
+	var summary: String = str(snapshot.get("summary", ""))
+	if not summary.is_empty():
+		_nutrition_label.text = summary
+	var nq: float = float(snapshot.get("nutrition_quality", 65.0))
+	var col: Color = Color("#63c74d") if nq > 70.0 else (Color("#e43b44") if nq < 35.0 else Color("#e4e8f0"))
+	_nutrition_label.add_theme_color_override("font_color", col)
+
+
+func update_time(target_age: int, target_week: int, stage_key: String = "") -> void:
 	if _time_label != null:
 		_time_label.text = "%dл·Н%d" % [target_age, target_week]
+	if _stage_label != null and not stage_key.is_empty():
+		_stage_label.text = GameState.get_stage_name(stage_key)
 
 
 func _on_stat_btn_pressed(stat_key: String) -> void:

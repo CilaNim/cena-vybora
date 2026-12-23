@@ -1,10 +1,10 @@
 class_name HistoryPopup
 extends Control
 
-## Scrollable journal of every decision with filter tabs (Все / Тяжёлые / По этапу) and deltas.
+## Scrollable journal of every weekly choice and echo with filters (Все / Еда / Эхо и Цена / По этапу).
 
-var _filter_mode: String = "all" # "all" | "heavy" | "stage"
-var _selected_stage: String = "infancy"
+var _filter_mode: String = "all" # "all" | "food" | "heavy" | "stage"
+var _selected_stage: String = "infant"
 var _reverse_order: bool = true
 
 var _list_box: VBoxContainer = null
@@ -21,15 +21,15 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0941176, 0.0784314, 0.145098, 0.85)
+	dim.color = Color(0.0941176, 0.0784314, 0.145098, 0.86)
 	add_child(dim)
 
 	var safe := SafeAreaMarginContainer.new()
 	safe.set_anchors_preset(Control.PRESET_FULL_RECT)
-	safe.base_left = 14
-	safe.base_top = 10
-	safe.base_right = 14
-	safe.base_bottom = 10
+	safe.base_left = 12
+	safe.base_top = 8
+	safe.base_right = 12
+	safe.base_bottom = 8
 	add_child(safe)
 
 	var card := PanelContainer.new()
@@ -44,13 +44,13 @@ func _build_ui() -> void:
 	style.border_color = Color("#feae34")
 	style.content_margin_left = 10
 	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
 	card.add_theme_stylebox_override("panel", style)
 	safe.add_child(card)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 5)
+	vbox.add_theme_constant_override("separation", 4)
 	card.add_child(vbox)
 
 	var header := HBoxContainer.new()
@@ -58,7 +58,7 @@ func _build_ui() -> void:
 	vbox.add_child(header)
 
 	var title := Label.new()
-	title.text = "История решений"
+	title.text = "Лог жизни"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_color_override("font_color", Color("#feae34"))
 	header.add_child(title)
@@ -69,22 +69,23 @@ func _build_ui() -> void:
 
 	var close_btn := Button.new()
 	close_btn.text = "Закрыть"
-	close_btn.custom_minimum_size = Vector2(90, 26)
+	close_btn.custom_minimum_size = Vector2(88, 24)
 	close_btn.pressed.connect(close_popup)
 	header.add_child(close_btn)
 
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
+	tabs.add_theme_constant_override("separation", 4)
 	vbox.add_child(tabs)
 
 	for spec in [
 		{"id": "all", "text": "Все"},
-		{"id": "heavy", "text": "Тяжёлые (Цена)"},
-		{"id": "stage", "text": "По главе"},
+		{"id": "food", "text": "Еда"},
+		{"id": "heavy", "text": "Эхо / Цена"},
+		{"id": "stage", "text": "По этапу"},
 	]:
 		var t_btn := Button.new()
 		t_btn.text = str(spec["text"])
-		t_btn.custom_minimum_size = Vector2(0, 26)
+		t_btn.custom_minimum_size = Vector2(0, 24)
 		var fid: String = str(spec["id"])
 		t_btn.pressed.connect(func() -> void: _set_filter(fid))
 		tabs.add_child(t_btn)
@@ -95,7 +96,7 @@ func _build_ui() -> void:
 
 	var order_btn := Button.new()
 	order_btn.text = "Сначала новые"
-	order_btn.custom_minimum_size = Vector2(130, 26)
+	order_btn.custom_minimum_size = Vector2(126, 24)
 	order_btn.pressed.connect(func() -> void:
 		_reverse_order = not _reverse_order
 		order_btn.text = "Сначала новые" if _reverse_order else "Сначала старые"
@@ -110,7 +111,7 @@ func _build_ui() -> void:
 	for sk in GameState.STAGE_ORDER:
 		var s_btn := Button.new()
 		s_btn.text = GameState.get_stage_name(sk)
-		s_btn.custom_minimum_size = Vector2(0, 24)
+		s_btn.custom_minimum_size = Vector2(0, 22)
 		var stage_key: String = sk
 		s_btn.pressed.connect(func() -> void:
 			_selected_stage = stage_key
@@ -125,7 +126,7 @@ func _build_ui() -> void:
 
 	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list_box.add_theme_constant_override("separation", 5)
+	_list_box.add_theme_constant_override("separation", 4)
 	scroll.add_child(_list_box)
 
 
@@ -153,8 +154,11 @@ func _refresh() -> void:
 
 	var filtered: Array[Dictionary] = []
 	for item in GameState.history:
-		if _filter_mode == "heavy":
-			if not bool(item.get("is_heavy", false)) and (item.get("set_flags", []) as Array).is_empty():
+		if _filter_mode == "food":
+			if str(item.get("category", "")) != "food":
+				continue
+		elif _filter_mode == "heavy":
+			if not bool(item.get("is_heavy", false)) and not bool(item.get("is_echo", false)) and (item.get("set_flags", []) as Array).is_empty():
 				continue
 		elif _filter_mode == "stage":
 			if str(item.get("stage", "")) != _selected_stage:
@@ -178,11 +182,13 @@ func _refresh() -> void:
 
 func _build_entry_card(item: Dictionary) -> PanelContainer:
 	var row := PanelContainer.new()
+	var is_echo: bool = bool(item.get("is_echo", false))
+	var is_food: bool = str(item.get("category", "")) == "food"
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color("#181425")
 	st.border_width_left = 2
 	st.border_width_bottom = 1
-	st.border_color = Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#3a4466")
+	st.border_color = Color("#e43b44") if is_echo else (Color("#63c74d") if is_food else (Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#3a4466")))
 	st.content_margin_left = 8
 	st.content_margin_right = 8
 	st.content_margin_top = 4
@@ -194,17 +200,11 @@ func _build_entry_card(item: Dictionary) -> PanelContainer:
 	row.add_child(v)
 
 	var top := Label.new()
-	var heavy_tag: String = " [Цена]" if bool(item.get("is_heavy", false)) else ""
-	top.text = "%d лет, Неделя %d · %s%s" % [int(item.get("age", 0)), int(item.get("week", 1)), str(item.get("title", "")), heavy_tag]
-	top.add_theme_color_override("font_color", Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#8b9bb4"))
+	var tag: String = " [Эхо]" if is_echo else (" [Еда]" if is_food else (" [Цена]" if bool(item.get("is_heavy", false)) else ""))
+	top.text = "%d лет, Н.%d · %s%s" % [int(item.get("age", 0)), int(item.get("week", 1)), str(item.get("title", "")), tag]
+	top.add_theme_color_override("font_color", Color("#e43b44") if is_echo else (Color("#63c74d") if is_food else (Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#e4e8f0"))))
 	top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(top)
-
-	var choice_lbl := Label.new()
-	choice_lbl.text = "Выбор: %s" % str(item.get("choice_label", ""))
-	choice_lbl.add_theme_color_override("font_color", Color("#e4e8f0"))
-	choice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(choice_lbl)
 
 	var delta_parts: Array[String] = []
 	var d_dict: Dictionary = item.get("delta", {})
@@ -214,6 +214,17 @@ func _build_entry_card(item: Dictionary) -> PanelContainer:
 			delta_parts.append("+%d %s" % [dv, str(GameState.STAT_LABELS[sk])])
 		elif dv < 0:
 			delta_parts.append("%d %s" % [dv, str(GameState.STAT_LABELS[sk])])
+
+	var n_raw: Variant = item.get("nutrition_delta", {})
+	if n_raw is Dictionary:
+		var nd: Dictionary = n_raw
+		var qd: float = float(nd.get("quality_delta", 0.0))
+		var wd: float = float(nd.get("weight_delta_kg", 0.0))
+		if absf(qd) >= 0.5:
+			delta_parts.append("%s%.0f%% Пит." % ["+" if qd > 0.0 else "", qd])
+		if absf(wd) >= 0.15:
+			delta_parts.append("%s%.1f кг" % ["+" if wd > 0.0 else "", wd])
+
 	if not delta_parts.is_empty():
 		var delta_lbl := Label.new()
 		delta_lbl.text = " | ".join(delta_parts)

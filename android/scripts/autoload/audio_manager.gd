@@ -1,6 +1,6 @@
 extends Node
 
-## Preloaded SFX manager with 7 WAV streams for 'The Cost' v1.1.0.
+## Preloaded SFX manager with 7 WAV streams for 'The Cost' v1.3.0.
 
 const POOL_SIZE: int = 5
 

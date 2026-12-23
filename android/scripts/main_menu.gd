@@ -1,6 +1,6 @@
 extends Control
 
-## Main menu for 'The Cost' v1.1.0 with pace selector, endings gallery, version badge, and UpdateChecker.
+## Main menu for 'The Cost' v1.3.0 with pace selector, endings gallery, version badge, and UpdateChecker.
 
 @onready var parallax_stage: ParallaxStage = $StageLayer/ParallaxStage
 @onready var hero_sprite: HeroSprite = $StageLayer/HeroSprite

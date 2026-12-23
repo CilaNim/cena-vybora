@@ -1,15 +1,16 @@
 class_name HeroSprite
 extends Sprite2D
 
-## Aged protagonist sprite across 6 life stages (baby, child, teen, adult, middle, elder).
+## Aged protagonist sprite across 6 life stages (infant, child, teen, young, adult/middle, elder).
 
 const IDLE_INTERVAL: float = 0.55
 const WALK_INTERVAL: float = 0.18
 
 const STAGE_TEXTURES: Dictionary = {
-	"infancy": preload("res://assets/sprites/hero_baby.png"),
-	"childhood": preload("res://assets/sprites/hero_child.png"),
+	"infant": preload("res://assets/sprites/hero_baby.png"),
+	"child": preload("res://assets/sprites/hero_child.png"),
 	"teen": preload("res://assets/sprites/hero_teen.png"),
+	"young": preload("res://assets/sprites/hero_adult.png"),
 	"adult": preload("res://assets/sprites/hero_adult.png"),
 	"middle": preload("res://assets/sprites/hero_middle.png"),
 	"elder": preload("res://assets/sprites/hero_elder.png"),
@@ -26,7 +27,7 @@ func _ready() -> void:
 	hframes = 4
 	vframes = 1
 	centered = true
-	set_stage("infancy")
+	set_stage("infant")
 	frame = 0
 
 
@@ -44,8 +45,12 @@ func _process(delta: float) -> void:
 		frame = _toggle_frame
 
 
-func set_stage(stage_key: String) -> void:
-	var key: String = stage_key if STAGE_TEXTURES.has(stage_key) else "adult"
+func set_stage(stage_key: String, target_age: int = -1) -> void:
+	var key: String = stage_key
+	if key == "adult" and target_age >= 45:
+		key = "middle"
+	if not STAGE_TEXTURES.has(key):
+		key = "adult"
 	if key == _current_stage_key:
 		return
 	_current_stage_key = key
@@ -54,17 +59,19 @@ func set_stage(stage_key: String) -> void:
 
 func set_age(target_age: int) -> void:
 	if target_age <= 2:
-		set_stage("infancy")
-	elif target_age <= 11:
-		set_stage("childhood")
+		set_stage("infant", target_age)
+	elif target_age <= 6:
+		set_stage("child", target_age)
 	elif target_age <= 17:
-		set_stage("teen")
+		set_stage("teen", target_age)
+	elif target_age <= 25:
+		set_stage("young", target_age)
 	elif target_age <= 44:
-		set_stage("adult")
+		set_stage("adult", target_age)
 	elif target_age <= 59:
-		set_stage("middle")
+		set_stage("middle", target_age)
 	else:
-		set_stage("elder")
+		set_stage("elder", target_age)
 
 
 func set_walking(walking: bool) -> void:

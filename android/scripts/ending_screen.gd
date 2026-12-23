@@ -1,13 +1,15 @@
 extends Control
 
-## Ending screen displaying X/16 unlocked progress, epilogue, 5-7 key decisions, stats, and gallery.
+## Ending screen displaying title, death cause, weeks lived, final body/nutrition metrics, stats, key log, and 16-ending gallery.
 
 @onready var parallax_stage: ParallaxStage = $ParallaxStage
 @onready var card: PanelContainer = $SafeArea/Card
 @onready var title_label: Label = $SafeArea/Card/VBox/HeaderRow/TitleLabel
 @onready var progress_label: Label = $SafeArea/Card/VBox/HeaderRow/ProgressLabel
 @onready var subtitle_label: Label = $SafeArea/Card/VBox/SubtitleLabel
+@onready var cause_label: Label = $SafeArea/Card/VBox/CauseLabel
 @onready var body_label: Label = $SafeArea/Card/VBox/BodyLabel
+@onready var nutrition_summary_label: Label = $SafeArea/Card/VBox/NutritionSummaryLabel
 @onready var stats_row: HBoxContainer = $SafeArea/Card/VBox/StatsRow
 @onready var key_notes_box: VBoxContainer = $SafeArea/Card/VBox/Scroll/KeyNotesBox
 @onready var new_life_button: Button = $SafeArea/Card/VBox/ButtonRow/NewLifeButton
@@ -33,7 +35,7 @@ func _ready() -> void:
 
 	var ending: Dictionary = GameState.get_current_ending_payload()
 	if ending.is_empty():
-		ending = GameState.ending_resolver.get_ending_payload("ordinary_peace", GameState.age)
+		ending = GameState.ending_resolver.get_ending_payload("ordinary_life", GameState.age, GameState.death_cause_text)
 	_populate(ending)
 
 
@@ -43,7 +45,7 @@ func _populate(ending: Dictionary) -> void:
 	AudioManager.play_sfx(str(ending.get("sfx", "sfx_ending_good" if is_good else "sfx_ending_bad")), -3.0)
 
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.14902, 0.168627, 0.266667, 0.94)
+	st.bg_color = Color(0.14902, 0.168627, 0.266667, 0.95)
 	st.border_width_left = 2
 	st.border_width_top = 2
 	st.border_width_right = 2
@@ -59,7 +61,21 @@ func _populate(ending: Dictionary) -> void:
 	title_label.add_theme_color_override("font_color", Color("#feae34") if is_good else Color("#e43b44"))
 	progress_label.text = "Открыто %d / %d" % [GameState.get_unlocked_count(), GameState.get_total_endings_count()]
 	subtitle_label.text = str(ending.get("subtitle", ""))
+
+	var cause_text: String = str(ending.get("death_cause_text", GameState.death_cause_text))
+	if cause_text.is_empty():
+		cause_text = "Итог жизненного пути"
+	cause_label.text = "Прожито: %d лет (%d нед.) · Причина: %s" % [GameState.age, GameState.total_weeks, cause_text]
 	body_label.text = str(ending.get("text", ""))
+
+	var nut: Dictionary = GameState.get_nutrition_snapshot()
+	nutrition_summary_label.text = "Рост: %d см | Вес: %.1f кг (ИМТ %.1f) | Питание: %d%% | Успех: x%.2f" % [
+		int(round(float(nut.get("height_cm", 50.0)))),
+		float(nut.get("weight_kg", 3.4)),
+		float(nut.get("bmi", 13.6)),
+		int(round(float(nut.get("nutrition_quality", 65.0)))),
+		float(nut.get("success_modifier", 1.0)),
+	]
 
 	for ch in stats_row.get_children():
 		ch.queue_free()
@@ -71,7 +87,7 @@ func _populate(ending: Dictionary) -> void:
 
 	for ch in key_notes_box.get_children():
 		ch.queue_free()
-	var key_items: Array[Dictionary] = GameState.get_key_history_items(7)
+	var key_items: Array[Dictionary] = GameState.get_key_history_items(8)
 	if key_items.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "— Решения ещё не зафиксированы."
@@ -81,6 +97,6 @@ func _populate(ending: Dictionary) -> void:
 		for item in key_items:
 			var nl := Label.new()
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			nl.text = "— [%d л., Н.%d] %s" % [int(item.get("age", 0)), int(item.get("week", 1)), str(item.get("consequence_note", item.get("choice_label", "")))]
-			nl.add_theme_color_override("font_color", Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#e4e8f0"))
+			nl.text = "— [%d л., Н.%d] %s" % [int(item.get("age", 0)), int(item.get("week", 1)), str(item.get("consequence_note", item.get("title", "")))]
+			nl.add_theme_color_override("font_color", Color("#e43b44") if bool(item.get("is_echo", false)) else (Color("#feae34") if bool(item.get("is_heavy", false)) else Color("#e4e8f0")))
 			key_notes_box.add_child(nl)

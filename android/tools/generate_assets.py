@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all palette-locked pixel art PNGs, Cyrillic font import, and WAV SFX for 'The Cost' v1.1.0."""
+"""Generate all palette-locked pixel art PNGs, Cyrillic font import, and WAV SFX for 'The Cost' v1.3.0."""
 
 import math
 import os
@@ -633,12 +633,51 @@ def generate_icons() -> None:
         "................",
     ]
 
+    mind = [
+        "................",
+        "......NNNN......",
+        "....NNZZZZNN....",
+        "...NZZWWWWZZN...",
+        "..NZZWZZZZWZZN..",
+        "..NZBZZWWZZBZN..",
+        "..NZZZZZZZWZZN..",
+        "...NZZBZZBZZN...",
+        "...NNZZZZZZNN...",
+        "....NZZBBZZN....",
+        ".....NZZZZN.....",
+        ".....NWWWWN.....",
+        "......NSSN......",
+        "......NNNN......",
+        "................",
+        "................",
+    ]
+    food = [
+        "................",
+        "........NN..NN..",
+        ".......NDN.NGgN.",
+        "........NDNGGGN.",
+        "....NNNNNNNNN...",
+        "...NGGGGGGGGGN..",
+        "..NGYGGGGGGGGgN.",
+        "..NGYGGGGGGGGgN.",
+        "..NGGGGGGGGGGgN.",
+        "..NGGGGGGGGGggN.",
+        "...NGGGGGGGggN..",
+        "...NAAYYYYAAgN..",
+        "....NAAAAAAAN...",
+        ".....NNNNNNN....",
+        "................",
+        "................",
+    ]
+
     mapping = {
         "icon_health.png": heart,
         "icon_wealth.png": coin,
         "icon_bonds.png": bonds,
         "icon_integrity.png": shield,
         "icon_freedom.png": bird,
+        "icon_mind.png": mind,
+        "icon_food.png": food,
         "icon_history.png": history,
         "icon_update.png": update_ic,
         "icon_arrow_up.png": arrow_up,

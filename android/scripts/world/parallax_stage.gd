@@ -11,6 +11,8 @@ const SCROLL_SPEEDS: Dictionary = {
 	"ground": 58.0,
 }
 
+@export var vertical_offset: float = 0.0
+
 var _textures: Dictionary = {"sky": null, "mid": null, "ground": null}
 var _offsets: Dictionary = {"sky": 0.0, "mid": 0.0, "ground": 0.0}
 var _scrolling: bool = false
@@ -62,5 +64,5 @@ func _draw() -> void:
 		var offset_px: float = floorf(float(_offsets[layer_name]))
 		var x: float = -offset_px
 		while x < view_w:
-			draw_texture_rect(tex, Rect2(Vector2(x, 0.0), Vector2(LAYER_WIDTH, LAYER_HEIGHT)), false)
+			draw_texture_rect(tex, Rect2(Vector2(x, vertical_offset), Vector2(LAYER_WIDTH, LAYER_HEIGHT)), false)
 			x += LAYER_WIDTH

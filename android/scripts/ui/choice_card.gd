@@ -1,21 +1,33 @@
 class_name ChoiceCard
 extends Button
 
-## Touch-friendly choice card displaying honest stat trend icons (NO numeric spoilers) and [Цена] tag.
+## Compact weekly choice card for the 2x5 grid: hotkey, food badge, title, green pro, red/amber con, and stat icons.
 
-signal choice_selected(choice: ChoiceData)
+signal choice_selected(choice: WeekChoiceData)
 
-const ICON_UP: Texture2D = preload("res://assets/sprites/icon_arrow_up.png")
-const ICON_DOWN: Texture2D = preload("res://assets/sprites/icon_arrow_down.png")
+const ICON_FOOD: Texture2D = preload("res://assets/sprites/icon_food.png")
+const STAT_ICONS: Dictionary = {
+	"health": preload("res://assets/sprites/icon_health.png"),
+	"mind": preload("res://assets/sprites/icon_mind.png"),
+	"morality": preload("res://assets/sprites/icon_integrity.png"),
+	"money": preload("res://assets/sprites/icon_wealth.png"),
+	"bonds": preload("res://assets/sprites/icon_bonds.png"),
+}
 
-var _choice: ChoiceData = null
-@onready var _label_node: Label = $Margin/VBox/ChoiceLabel
-@onready var _preview_flow: HFlowContainer = $Margin/VBox/PreviewFlow
+var _choice: WeekChoiceData = null
+var _slot_index: int = 0
+
+@onready var _key_label: Label = $Margin/VBox/TopRow/KeyLabel
+@onready var _food_icon: TextureRect = $Margin/VBox/TopRow/FoodIcon
+@onready var _title_label: Label = $Margin/VBox/TopRow/TitleLabel
+@onready var _pro_label: Label = $Margin/VBox/MetaRow/ProLabel
+@onready var _con_label: Label = $Margin/VBox/MetaRow/ConLabel
+@onready var _icons_row: HBoxContainer = $Margin/VBox/MetaRow/IconsRow
 
 
 func _ready() -> void:
 	text = ""
-	custom_minimum_size = Vector2(0, 68)
+	custom_minimum_size = Vector2(0, 38)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pressed.connect(_on_pressed)
@@ -23,69 +35,70 @@ func _ready() -> void:
 		_render_choice()
 
 
-func setup(choice: ChoiceData) -> void:
+func setup(choice: WeekChoiceData, slot_index: int = 0) -> void:
 	_choice = choice
+	_slot_index = slot_index
 	if is_node_ready():
 		_render_choice()
 
 
 func _render_choice() -> void:
-	if _choice == null or _label_node == null or _preview_flow == null:
+	if _choice == null or _title_label == null:
 		return
 
-	_label_node.text = _choice.label
-	for child in _preview_flow.get_children():
-		child.queue_free()
+	var key_text: String = "0" if _slot_index == 9 else str(_slot_index + 1)
+	_key_label.text = "[%s]" % key_text
+	_food_icon.visible = _choice.is_food()
+	_food_icon.texture = ICON_FOOD if _choice.is_food() else null
+	_title_label.text = _choice.title
+	tooltip_text = "%s\n%s | %s" % [_choice.title, _choice.pro_text, _choice.con_text]
 
-	if _choice.is_heavy:
-		var heavy_badge := Label.new()
-		heavy_badge.text = "[Цена]"
-		heavy_badge.add_theme_color_override("font_color", Color("#feae34"))
-		heavy_badge.add_theme_font_size_override("font_size", 16)
-		_preview_flow.add_child(heavy_badge)
+	_pro_label.text = _choice.pro_text
+	_con_label.text = _choice.con_text
+	_con_label.add_theme_color_override(
+		"font_color",
+		Color("#feae34") if _choice.is_heavy() else Color("#e43b44")
+	)
 
-	for stat_key in _choice.preview_up:
-		_add_preview_chip(stat_key, true)
+	for ch in _icons_row.get_children():
+		ch.queue_free()
+	var shown: int = 0
+	for sk in _choice.get_affected_stats():
+		if shown >= 3:
+			break
+		if STAT_ICONS.has(sk):
+			var tex_rect := TextureRect.new()
+			tex_rect.texture = STAT_ICONS[sk]
+			tex_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tex_rect.custom_minimum_size = Vector2(11, 11)
+			tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tex_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_icons_row.add_child(tex_rect)
+			shown += 1
 
-	for stat_key in _choice.preview_down:
-		_add_preview_chip(stat_key, false)
-
-	if _choice.is_heavy:
-		var heavy_style := StyleBoxFlat.new()
-		heavy_style.bg_color = Color("#3a4466")
-		heavy_style.border_width_left = 1
-		heavy_style.border_width_top = 1
-		heavy_style.border_width_right = 1
-		heavy_style.border_width_bottom = 2
-		heavy_style.border_color = Color("#feae34")
-		add_theme_stylebox_override("normal", heavy_style)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#262b44") if not _choice.is_food() else Color("#243331")
+	style.border_width_left = 2
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 2
+	if _choice.fatal_chance > 0.0:
+		style.border_color = Color("#e43b44")
+	elif _choice.is_heavy():
+		style.border_color = Color("#feae34")
+	elif _choice.is_food():
+		style.border_color = Color("#63c74d")
 	else:
-		remove_theme_stylebox_override("normal")
+		style.border_color = Color("#3a4466")
+	add_theme_stylebox_override("normal", style)
 
-
-func _add_preview_chip(stat_key: String, is_up: bool) -> void:
-	var chip := HBoxContainer.new()
-	chip.add_theme_constant_override("separation", 1)
-	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	var arrow := TextureRect.new()
-	arrow.texture = ICON_UP if is_up else ICON_DOWN
-	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	arrow.custom_minimum_size = Vector2(12, 12)
-	arrow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	arrow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_child(arrow)
-
-	var short_label: Label = Label.new()
-	short_label.text = str(GameState.STAT_LABELS.get(stat_key, stat_key))
-	short_label.add_theme_color_override("font_color", Color("#63c74d") if is_up else Color("#e43b44"))
-	short_label.add_theme_font_size_override("font_size", 16)
-	short_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_child(short_label)
-
-	_preview_flow.add_child(chip)
+	var hov := style.duplicate() as StyleBoxFlat
+	hov.bg_color = Color("#3a4466")
+	hov.border_color = Color("#fee761")
+	add_theme_stylebox_override("hover", hov)
+	add_theme_stylebox_override("pressed", hov)
 
 
 func _on_pressed() -> void:

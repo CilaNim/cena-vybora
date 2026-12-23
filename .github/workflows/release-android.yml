@@ -98,6 +98,8 @@ jobs:
           printf '\nkeystore/release="%s"\nkeystore/release_user="thecost"\nkeystore/release_password="thecost123"\n' "$KEYSTORE" >> export_presets.cfg
           godot --headless --editor --quit || true
           godot --headless --import --quit
+          godot --headless --quit
+          godot --headless --script res://tests/verify_game.gd
           APK_PATH="build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.apk"
           godot --headless --export-release "Android" "$APK_PATH"
           test -f "$APK_PATH"
@@ -118,6 +120,12 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: "The Cost — Android v${{ steps.meta.outputs.version }}"
           body: |
-            Android release of **The Cost v${{ steps.meta.outputs.version }}**.
+            Android release of **The Cost v${{ steps.meta.outputs.version }}** (Godot 4.3, GDScript 2.0).
             Platform: **Android** (Android-only artifacts).
+
+            ### Highlights (v1.3.0)
+            - **10 уникальных выборов на каждую неделю** (2×5 компактная сетка + клавиши `1–9`, `0`, анти-дубль на 12 недель).
+            - **6 модульных JSON-пулов событий** (`353` выбора, `62` о еде, `38` отложенных «Эхо»-последствий).
+            - **Сквозная система питания (`NutritionSystem`)**: рост (влияние недоедания −3..12 см), вес, ИМТ, скользящее качество питания (8 недель) и множитель успеха (`±15%`).
+            - **16 уникальных концовок** с причиной смерти, прожитыми неделями и итоговыми параметрами тела.
           files: android/build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.*
