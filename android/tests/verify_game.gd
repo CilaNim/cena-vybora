@@ -290,7 +290,14 @@ func _test_fast_skip_ngp_and_save_v5(gs: Node) -> void:
 	_assert(gs.week_generator.current_week_pool.size() == 10, "New game buffer pool must have 10 items")
 	_assert(gs.current_choices[0].id != gs.current_choices[1].id, "New game pair must differ")
 
-	var res: Dictionary = gs.apply_choice(gs.current_choices[0])
+	var safe_first: WeekChoiceData = null
+	for cand in gs.current_choices:
+		if cand.fatal_chance <= 0.0:
+			safe_first = cand
+			break
+	if safe_first == null:
+		safe_first = gs.week_generator.pick_calm_auto_choice()
+	var res: Dictionary = gs.apply_choice(safe_first)
 	_assert(not bool(res.get("ended", false)), "First infant choice should not end life")
 	_assert(gs.history.size() == 1 and gs.week == 2 and gs.age == 0, "History/time advance mismatch")
 	var saved_stats: Dictionary = gs.stats.duplicate()
@@ -337,10 +344,23 @@ func _test_fast_skip_ngp_and_save_v5(gs: Node) -> void:
 	gs.week_generator.schedule_raw_echo("Годовое эхо 1", "Тест 1", {"money": -4}, 6, 6, gs.total_weeks, "Тест")
 	gs.week_generator.schedule_raw_echo("Годовое эхо 2", "Тест 2", {"mind": 3}, 15, 15, gs.total_weeks, "Тест")
 	gs.week_generator.schedule_raw_echo("Будущее эхо", "Тест 3", {"bonds": 2}, 30, 30, 40, "Тест")
-	var fast_res: Dictionary = gs.apply_choice(gs.current_choices[0])
+	var fast_choice := WeekChoiceData.from_dict({
+		"id": "test_fast_year",
+		"stage": "infant",
+		"category": "daily",
+		"min_age": 0,
+		"max_age": 100,
+		"title": "Спокойный год",
+		"pro_text": "",
+		"con_text": "",
+		"effects": {"mind": 3},
+		"weight": 1.0,
+	})
+	var fast_res: Dictionary = gs.apply_choice(fast_choice)
 	_assert(not bool(fast_res.get("ended", false)), "First fast-mode year should not end life")
 	_assert(gs.age == 1 and gs.total_weeks == 52 and gs.week == 1, "Fast mode must advance +1 year (+52 wks)")
 	_assert((fast_res.get("echoes", []) as Array).size() == 2, "Fast mode must pop all matured echoes (2)")
+	_assert(gs.week_generator.delayed_echoes.size() == 1, "1 future echo must remain queued after fast-mode year")
 	_assert(gs.yearly_history.size() >= 2, "Fast mode must append yearly_history points")
 
 	# 5. New Game+ (start_child_generation)

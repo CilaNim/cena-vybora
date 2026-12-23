@@ -219,6 +219,7 @@ func _pick_visible_pair(
 		var food_first: WeekChoiceData = _pick_from_tiers(
 			[
 				_filter_pool(pool_food, recent_set, picked_ids),
+				_filter_pool(pool, recent_set, picked_ids),
 				_filter_pool(pool_food, {}, picked_ids),
 			],
 			stats,
@@ -246,9 +247,12 @@ func _pick_visible_pair(
 	if want_contrast and not pair.is_empty():
 		var anchor: WeekChoiceData = pair[0]
 		second_tiers.append(_filter_contrast(pool, recent_set, picked_ids, anchor, true))
-		second_tiers.append(_filter_contrast(pool, {}, picked_ids, anchor, true))
-		second_tiers.append(_filter_contrast(pool, {}, picked_ids, anchor, false))
+		second_tiers.append(_filter_contrast(pool, recent_set, picked_ids, anchor, false))
 	second_tiers.append(_filter_pool(pool, recent_set, picked_ids))
+	if want_contrast and not pair.is_empty():
+		var anchor_fb: WeekChoiceData = pair[0]
+		second_tiers.append(_filter_contrast(pool, {}, picked_ids, anchor_fb, true))
+		second_tiers.append(_filter_contrast(pool, {}, picked_ids, anchor_fb, false))
 	second_tiers.append(_filter_pool(pool, {}, picked_ids))
 
 	var second_choice: WeekChoiceData = _pick_from_tiers(second_tiers, stats, nutrition_quality)
