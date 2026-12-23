@@ -1,4 +1,4 @@
-// The Cost — Game Engine, Event DB, Week Generator, Nutrition System & Persistence (v1.4.0)
+// The Cost — Game Engine, Event DB, Two-Stage Generator, Nutrition System, MetaProgress & Persistence (v1.4.0)
 
 import Foundation
 import SwiftUI
@@ -7,11 +7,13 @@ import UIKit
 @MainActor
 final class GameEngine: ObservableObject {
     private static let saveKey = "the_cost_ios_state_v1_4_0"
-    private static let metaKey = "the_cost_ios_meta_v1_3_0"
+    private static let metaKey = "the_cost_ios_meta_v1_4_0"
+    private static let legacyMetaKey = "the_cost_ios_meta_v1_3_0"
 
     @Published var state: GameState = GameState()
+    @Published var currentWeekPool: [WeekChoice] = []
     @Published var currentChoices: [WeekChoice] = []
-    @Published var unlockedEndings: Set<String> = []
+    @Published var meta: MetaProgressData = MetaProgressData()
     @Published var activeTooltip: TooltipContext? = nil
     @Published var activeEcho: EchoAlert? = nil
     @Published var showHistory: Bool = false
@@ -19,6 +21,7 @@ final class GameEngine: ObservableObject {
     @Published var showEnding: Bool = false
     @Published var stageBannerText: String? = nil
     @Published var lastDeltaText: String? = nil
+    @Published var statusToastText: String? = nil
     @Published var selectedChoiceID: String? = nil
     @Published var isTransitioning: Bool = false
     @Published var availableUpdate: UpdateInfo? = nil
@@ -31,24 +34,87 @@ final class GameEngine: ObservableObject {
 
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
     private let impactMedium = UIImpactFeedbackGenerator(style: .medium)
-    private var echoTask: Task<Void, Never>? = nil
+    private var deltaTask: Task<Void, Never>? = nil
     private var stageTask: Task<Void, Never>? = nil
+    private var statusTask: Task<Void, Never>? = nil
+    private var pendingEchoAlerts: [EchoAlert] = []
+    private var lastUnlockedAchievementTitle: String? = nil
+
+    private struct StepResult {
+        let ended: Bool
+        let stageChanged: Bool
+        let firedEcho: ScheduledEcho?
+    }
 
     init() {
         impactLight.prepare()
         impactMedium.prepare()
         loadDatabases()
         loadMeta()
-        if let saved = loadSavedState() {
+        if var saved = loadSavedState() {
+            saved.stage = LifeStage.forAge(saved.age)
+            recomputeNutritionMetrics(&saved.nutrition)
+            if saved.yearlyHistory.isEmpty {
+                saved.yearlyHistory.append(makeYearlyPoint(for: saved))
+            }
             state = saved
             restoreOrGenerateChoices()
             if state.isGameOver && !state.currentEndingID.isEmpty {
                 showEnding = true
             }
         } else {
-            startNewGame(preservePace: true)
+            startNewGame()
         }
         checkForUpdates()
+    }
+
+    // MARK: - Public Computed & Meta Helpers
+
+    var unlockedEndingsCount: Int {
+        meta.unlockedEndings.count
+    }
+
+    var unlockedAchievementsCount: Int {
+        meta.unlockedAchievements.count
+    }
+
+    var totalAchievementsCount: Int {
+        AchievementDef.all.count
+    }
+
+    var canStartChildGeneration: Bool {
+        state.flags.contains("has_child") || state.flags.contains("married") || state.age >= 22
+    }
+
+    var currentEnding: EndingItem? {
+        endingsByID[state.currentEndingID] ?? endingsByID["ordinary_life"]
+    }
+
+    var keyHistoryEntries: [DecisionLogEntry] {
+        let important = state.history.filter { $0.isEcho || $0.isHeavy || !$0.setFlags.isEmpty }
+        let others = state.history.filter { !$0.isEcho && !$0.isHeavy && $0.setFlags.isEmpty }
+        var picked = Array(important.suffix(8))
+        let rem = 8 - picked.count
+        if rem > 0 {
+            picked.append(contentsOf: others.suffix(rem))
+        }
+        return picked
+    }
+
+    func isEndingUnlocked(_ id: String) -> Bool {
+        meta.unlockedEndings[id] != nil
+    }
+
+    func endingUnlockMeta(_ id: String) -> EndingUnlockMeta? {
+        meta.unlockedEndings[id]
+    }
+
+    func isAchievementUnlocked(_ id: String) -> Bool {
+        meta.unlockedAchievements[id] != nil
+    }
+
+    func achievementUnlockMeta(_ id: String) -> AchievementUnlockMeta? {
+        meta.unlockedAchievements[id]
     }
 
     // MARK: - Bundle Loading
@@ -97,30 +163,165 @@ final class GameEngine: ObservableObject {
 
     // MARK: - Game Lifecycle
 
-    func startNewGame(preservePace: Bool = true) {
-        let pace = preservePace ? state.paceMode : .fast
+    func startNewGame() {
         var next = GameState()
-        next.paceMode = pace
-        next.nutrition.geneticPotentialCm = min(max(AppConstants.defaultGeneticCm + Double.random(in: -4.0...5.0), 168.0), 184.0)
+        next.isFastMode = meta.isFastMode
+        next.generation = 1
+        next.nutrition.geneticPotentialCm = min(
+            max(AppConstants.defaultGeneticCm + Double.random(in: -4.0...5.0), 162.0),
+            192.0
+        )
         recomputeNutritionMetrics(&next.nutrition)
+
+        resetTransientUIState()
         state = next
-        showEnding = false
-        showHistory = false
-        showGallery = false
-        activeTooltip = nil
-        activeEcho = nil
-        lastDeltaText = nil
-        selectedChoiceID = nil
-        isTransitioning = false
-        stageBannerText = nil
+        meta.totalRuns += 1
+        recordGeneration(state.generation)
+        recordYearlyPoint()
         generateAndStoreWeekChoices()
         saveState()
         impactLight.impactOccurred()
     }
 
-    func setPaceMode(_ mode: PaceMode) {
-        state.paceMode = mode
+    func startChildGeneration() {
+        let prevMoney = state.statValue(.money)
+        let prevMorality = state.statValue(.morality)
+        let prevHeight = state.nutrition.heightCm
+        let prevQuality = state.nutrition.nutritionQuality
+        let hadDebt = state.flags.contains("has_debt") || state.flags.contains("took_shady_loan")
+        let hadShady = state.flags.contains("shady_past")
+        let nextGen = state.generation + 1
+
+        let share = Double.random(in: 0.20...0.40)
+        let inheritedMoney = min(max(Int((Double(prevMoney) * share).rounded()) + 14, 15), 65)
+        let moralityShift = Int((Double(prevMorality - 50) * 0.30).rounded())
+        let inheritedMorality = min(max(60 + moralityShift, 35), 85)
+        let childPotential = min(
+            max((prevHeight * 0.55) + (AppConstants.defaultGeneticCm * 0.45) + Double.random(in: -2.0...3.0), 165.0),
+            190.0
+        )
+
+        var next = GameState()
+        next.isFastMode = meta.isFastMode
+        next.generation = nextGen
+        next.stats[StatKey.money.rawValue] = inheritedMoney
+        next.stats[StatKey.morality.rawValue] = inheritedMorality
+        next.nutrition.geneticPotentialCm = childPotential
+        recomputeNutritionMetrics(&next.nutrition)
+
+        resetTransientUIState()
+        state = next
+
+        meta.totalRuns += 1
+        recordGeneration(state.generation)
+        checkLiveAchievements()
+
+        // Queue strictly 1-2 hereditary echoes from parent's life.
+        let sourceLabel = "Наследие (Пок. \(state.generation - 1))"
+        var queued = 0
+        if hadDebt || hadShady {
+            scheduleEcho(
+                EchoTemplate(
+                    delayMinWeeks: 8,
+                    delayMaxWeeks: 28,
+                    title: "Старые долги семьи",
+                    logNote: "Всплыли старые обязательства прошлого поколения — пришлось закрыть часть счетов.",
+                    effects: ["money": -12, "mind": -6]
+                ),
+                currentTotalWeeks: state.totalWeeks,
+                sourceTitle: sourceLabel
+            )
+            queued += 1
+        }
+        if queued < 2 && prevQuality >= 68.0 {
+            scheduleEcho(
+                EchoTemplate(
+                    delayMinWeeks: 6,
+                    delayMaxWeeks: 22,
+                    title: "Семейная привычка есть нормально",
+                    logNote: "С детства усвоенный режим питания помогает держать силы и голову.",
+                    effects: ["health": 8, "mind": 5],
+                    nutrition: NutritionDelta(qualityDelta: 10.0, weightDeltaKg: 0.0, heightBonusCm: 0.3, successBonus: 0.02)
+                ),
+                currentTotalWeeks: state.totalWeeks,
+                sourceTitle: sourceLabel
+            )
+            queued += 1
+        }
+        if queued < 2 && (queued == 0 || prevMorality >= 72) {
+            scheduleEcho(
+                EchoTemplate(
+                    delayMinWeeks: 10,
+                    delayMaxWeeks: 30,
+                    title: "Уважение к фамилии",
+                    logNote: "Старые знакомые родителя помогли словом и поддержали в нужный момент.",
+                    effects: ["bonds": 10, "morality": 5, "money": 6]
+                ),
+                currentTotalWeeks: state.totalWeeks,
+                sourceTitle: sourceLabel
+            )
+            queued += 1
+        }
+        if queued < 2 {
+            scheduleEcho(
+                EchoTemplate(
+                    delayMinWeeks: 16,
+                    delayMaxWeeks: 40,
+                    title: "Семейные записки и опыт",
+                    logNote: "Перечитав старые записи прошлого поколения, ты вовремя избежал лишней ошибки.",
+                    effects: ["mind": 7, "money": 4]
+                ),
+                currentTotalWeeks: state.totalWeeks,
+                sourceTitle: sourceLabel
+            )
+            queued += 1
+        }
+
+        var startDelta: [String: Int] = [:]
+        let moneyDelta = inheritedMoney - StatKey.money.startValue
+        let moralityDelta = inheritedMorality - StatKey.morality.startValue
+        if moneyDelta != 0 { startDelta[StatKey.money.rawValue] = moneyDelta }
+        if moralityDelta != 0 { startDelta[StatKey.morality.rawValue] = moralityDelta }
+
+        state.history.append(
+            DecisionLogEntry(
+                age: 0,
+                week: 1,
+                stage: .infant,
+                title: "Поколение \(state.generation): начало новой ветви",
+                category: "family",
+                isHeavy: true,
+                isEcho: false,
+                delta: startDelta,
+                qualityDelta: 0,
+                weightDeltaKg: 0,
+                setFlags: [],
+                consequenceNote: String(
+                    format: "Старт Пок. %d (потенциал роста %.0f см, Деньги %d, Мораль %d).",
+                    state.generation,
+                    childPotential,
+                    inheritedMoney,
+                    inheritedMorality
+                )
+            )
+        )
+
+        recordYearlyPoint()
+        showStageBanner("Поколение \(state.generation) · \(state.stage.title)")
+        generateAndStoreWeekChoices()
+        saveState()
+        impactMedium.impactOccurred()
+    }
+
+    func setFastMode(_ fast: Bool) {
+        guard state.isFastMode != fast || meta.isFastMode != fast else { return }
+        state.isFastMode = fast
+        meta.isFastMode = fast
         saveMeta()
+        showStatusToast(fast ? "Быстрый режим (1 год = 1 выбор)" : "Обычный режим (по неделям)")
+        if !state.isGameOver && !state.history.isEmpty {
+            generateAndStoreWeekChoices()
+        }
         saveState()
         impactLight.impactOccurred()
     }
@@ -139,17 +340,119 @@ final class GameEngine: ObservableObject {
         }
     }
 
-    func dismissEcho() {
-        impactLight.impactOccurred()
-        activeEcho = nil
+    func applyChoice(_ choice: WeekChoice) {
+        _ = resolveStep(choice: choice, yearlyStep: state.isFastMode, silent: false)
     }
 
-    func applyChoice(_ choice: WeekChoice) {
-        guard !state.isGameOver else { return }
+    func skipUntilEvent(maxWeeks: Int = 52) {
+        guard !isTransitioning && !state.isGameOver && activeEcho == nil else { return }
+        if state.isFastMode {
+            showStatusToast("Перемотка доступна только в обычном режиме")
+            return
+        }
+
+        var skipped = 0
+        var reason = "пропущен год без событий"
+        var didStageChangeDuringSkip = false
+        lastUnlockedAchievementTitle = nil
+
+        for _ in 0..<max(1, maxWeeks) {
+            if currentWeekPool.isEmpty {
+                currentWeekPool = buildWeekPool()
+                state.currentWeekPoolIDs = currentWeekPool.map { $0.id }
+            }
+            guard let calm = pickCalmAutoChoice() else {
+                reason = "нет подходящих событий"
+                break
+            }
+            let stepRes = resolveStep(choice: calm, yearlyStep: false, silent: true)
+            skipped += 1
+            if stepRes.ended {
+                reason = "финал жизни"
+                showStatusToast("Пропущено \(skipped) нед. · Стоп: \(reason)")
+                return
+            }
+            if stepRes.firedEcho != nil {
+                reason = "сработало Эхо"
+                break
+            }
+            if stepRes.stageChanged {
+                didStageChangeDuringSkip = true
+                reason = "новый этап: \(state.stage.title)"
+                break
+            }
+            if let critStat = findCriticalStat() {
+                reason = "критический параметр (\(critStat.label))"
+                break
+            }
+            if currentChoices.contains(where: { $0.isFood }) {
+                reason = "выбор питания"
+                break
+            }
+            if currentChoices.contains(where: { $0.isImportant }) {
+                reason = "важное событие"
+                break
+            }
+        }
+
+        state.history.append(
+            DecisionLogEntry(
+                age: state.age,
+                week: state.week,
+                stage: state.stage,
+                title: "Перемотка: +\(skipped) нед. (\(reason))",
+                category: "daily",
+                isHeavy: false,
+                isEcho: false,
+                delta: [:],
+                qualityDelta: 0,
+                weightDeltaKg: 0,
+                setFlags: [],
+                consequenceNote: "Пропущено \(skipped) нед. Остановка: \(reason)."
+            )
+        )
+
+        if didStageChangeDuringSkip {
+            impactMedium.impactOccurred()
+            showStageBanner("\(state.stage.title) · \(state.age) лет")
+        }
+        let skipSummary = skipped > 0
+            ? "Пропущено \(skipped) нед. · Стоп: \(reason)"
+            : "Остановка: \(reason)"
+        if let achTitle = lastUnlockedAchievementTitle {
+            showStatusToast("Достижение: \(achTitle) · \(skipSummary)")
+            lastUnlockedAchievementTitle = nil
+        } else {
+            showStatusToast(skipSummary)
+        }
+        saveState()
+        impactLight.impactOccurred()
+    }
+
+    func dismissEcho() {
+        impactLight.impactOccurred()
+        if !pendingEchoAlerts.isEmpty {
+            activeEcho = pendingEchoAlerts.removeFirst()
+        } else {
+            activeEcho = nil
+        }
+    }
+
+    // MARK: - Step Resolution (Normal Weekly & Fast Yearly Modes)
+
+    private func resolveStep(choice: WeekChoice, yearlyStep: Bool, silent: Bool) -> StepResult {
+        guard !state.isGameOver else {
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+        }
 
         var appliedDelta: [String: Int] = [:]
+        let mult = yearlyStep ? 2.2 : 1.0
         for key in StatKey.allCases {
-            let rawDelta = choice.effects[key.rawValue] ?? 0
+            var rawDelta = choice.effects[key.rawValue] ?? 0
+            if yearlyStep && rawDelta != 0 {
+                let scaled = Int((Double(rawDelta) * mult).rounded())
+                rawDelta = min(max(scaled, min(-28, rawDelta)), max(28, rawDelta))
+            }
             let finalDelta = rawDelta > 0
                 ? scalePositiveEffect(rawDelta, category: choice.category, modifier: state.nutrition.successModifier)
                 : rawDelta
@@ -171,23 +474,28 @@ final class GameEngine: ObservableObject {
             state.flags.remove(fl)
         }
 
-        let nutResult = applyNutritionWeek(
-            age: state.age,
-            totalWeeks: state.totalWeeks,
-            weeksPerYear: state.paceMode.weeksPerYear,
-            delta: choice.nutrition
-        )
+        let nutResult = yearlyStep
+            ? applyNutritionYear(age: state.age, totalWeeks: state.totalWeeks, delta: choice.nutrition)
+            : applyNutritionWeek(
+                age: state.age,
+                totalWeeks: state.totalWeeks,
+                weeksPerYear: AppConstants.normalWeeksPerYear,
+                delta: choice.nutrition
+            )
 
         let passive = passiveHealthMindDelta(age: state.age, nutrition: state.nutrition)
-        if passive.health != 0 {
-            let nextH = min(max((state.stats[StatKey.health.rawValue] ?? 0) + passive.health, 0), 100)
+        let passiveMult = yearlyStep ? 2 : 1
+        let passiveH = passive.health * passiveMult
+        if passiveH != 0 {
+            let nextH = min(max((state.stats[StatKey.health.rawValue] ?? 0) + passiveH, 0), 100)
             state.stats[StatKey.health.rawValue] = nextH
-            appliedDelta[StatKey.health.rawValue] = (appliedDelta[StatKey.health.rawValue] ?? 0) + passive.health
+            appliedDelta[StatKey.health.rawValue] = (appliedDelta[StatKey.health.rawValue] ?? 0) + passiveH
         }
-        if passive.mind != 0 {
-            let nextM = min(max((state.stats[StatKey.mind.rawValue] ?? 0) + passive.mind, 0), 100)
+        let passiveM = passive.mind * passiveMult
+        if passiveM != 0 {
+            let nextM = min(max((state.stats[StatKey.mind.rawValue] ?? 0) + passiveM, 0), 100)
             state.stats[StatKey.mind.rawValue] = nextM
-            appliedDelta[StatKey.mind.rawValue] = (appliedDelta[StatKey.mind.rawValue] ?? 0) + passive.mind
+            appliedDelta[StatKey.mind.rawValue] = (appliedDelta[StatKey.mind.rawValue] ?? 0) + passiveM
         }
 
         if let echoTemplate = choice.echo {
@@ -197,91 +505,203 @@ final class GameEngine: ObservableObject {
             scheduleEcho(nutEcho, currentTotalWeeks: state.totalWeeks, sourceTitle: "Питание")
         }
 
-        state.history.append(
-            DecisionLogEntry(
-                age: state.age,
-                week: state.week,
-                stage: state.stage,
-                title: choice.title,
-                category: choice.category,
-                isHeavy: choice.isHeavy,
-                isEcho: false,
-                delta: appliedDelta,
-                qualityDelta: nutResult.qualityDelta,
-                weightDeltaKg: nutResult.weightDeltaKg,
-                setFlags: newlyAddedFlags,
-                consequenceNote: choice.logNote
+        if !silent {
+            state.history.append(
+                DecisionLogEntry(
+                    age: state.age,
+                    week: state.week,
+                    stage: state.stage,
+                    title: yearlyStep ? "Год \(state.age): \(choice.title)" : choice.title,
+                    category: choice.category,
+                    isHeavy: choice.isHeavy,
+                    isEcho: false,
+                    delta: appliedDelta,
+                    qualityDelta: nutResult.qualityDelta,
+                    weightDeltaKg: nutResult.weightDeltaKg,
+                    setFlags: newlyAddedFlags,
+                    consequenceNote: choice.logNote
+                )
             )
-        )
+            showDeltaToast(
+                delta: appliedDelta,
+                weightDeltaKg: nutResult.weightDeltaKg,
+                qualityDelta: nutResult.qualityDelta,
+                heightDeltaCm: nutResult.heightDeltaCm
+            )
+        }
 
         // 1. Instant death when health <= 0
         if state.statValue(.health) <= 0 {
             finishLife(causeCode: "health_zero", causeText: "Истощение здоровья и накопленная нагрузка")
-            return
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
         }
 
         // 2. Fatal risk roll
-        if choice.fatalChance > 0.0 && Double.random(in: 0.0..<1.0) < choice.fatalChance {
+        let fatalP = min(max(choice.fatalChance * (yearlyStep ? 1.8 : 1.0), 0.0), 0.45)
+        if choice.fatalChance > 0.0 && Double.random(in: 0.0..<1.0) < fatalP {
             let reason = choice.fatalReason.isEmpty ? "Роковой исход опасного решения" : choice.fatalReason
             finishLife(causeCode: "fatal", causeText: reason)
-            return
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
         }
 
-        // 3. Advance weekly clock
+        // 3. Advance clock (Normal: +1 week / 52 per year; Fast: +1 year / +52 weeks)
         let prevStage = state.stage
-        state.totalWeeks += 1
-        state.week += 1
-        if state.week > state.paceMode.weeksPerYear {
-            state.week = 1
+        let prevAge = state.age
+        if yearlyStep {
+            state.totalWeeks += AppConstants.normalWeeksPerYear
             state.age += 1
+            state.week = 1
+        } else {
+            state.totalWeeks += 1
+            state.week += 1
+            if state.week > AppConstants.normalWeeksPerYear {
+                state.week = 1
+                state.age += 1
+            }
         }
         state.stage = LifeStage.forAge(state.age)
+
+        let yearRolled = state.age != prevAge
+        if yearRolled {
+            if state.nutrition.nutritionQuality > 80.0 {
+                state.highNutritionYearsStreak += 1
+            } else {
+                state.highNutritionYearsStreak = 0
+            }
+            recordYearlyPoint()
+        }
+
+        checkLiveAchievements()
 
         // 4. Old-age mortality check (65+ rising chance, hard cap 95)
         if state.age >= 65 {
             if state.age >= AppConstants.hardCapAge {
                 finishLife(causeCode: "old_age", causeText: "Предел возраста (\(state.age) лет)")
-                return
+                return StepResult(ended: true, stageChanged: false, firedEcho: nil)
             }
             let healthFactor = min(max((100.0 - Double(state.statValue(.health))) / 100.0, 0.15), 1.0)
             let baseAnnual = 0.015 + max(0.0, Double(state.age - 65)) * 0.0085
-            let weekProb = (baseAnnual * healthFactor) / Double(state.paceMode.weeksPerYear)
-            if Double.random(in: 0.0..<1.0) < weekProb {
+            let prob = yearlyStep
+                ? (baseAnnual * healthFactor)
+                : ((baseAnnual * healthFactor) / Double(AppConstants.normalWeeksPerYear))
+            if Double.random(in: 0.0..<1.0) < prob {
                 finishLife(causeCode: "old_age", causeText: "Естественная старость (\(state.age) лет)")
-                return
+                return StepResult(ended: true, stageChanged: false, firedEcho: nil)
             }
         }
 
-        // 5. Pop and execute due delayed echo
-        if let dueEcho = popDueEcho(at: state.totalWeeks) {
-            let endedFromEcho = applyEcho(dueEcho)
+        // 5. Pop due echoes (all matured in fast yearly mode, single in normal mode)
+        var firedEchoes: [ScheduledEcho] = []
+        if yearlyStep {
+            firedEchoes = popAllDueEchoes(at: state.totalWeeks)
+        } else if let oneEcho = popDueEcho(at: state.totalWeeks) {
+            firedEchoes.append(oneEcho)
+        }
+
+        var lastFiredEcho: ScheduledEcho? = nil
+        for fe in firedEchoes {
+            let endedFromEcho = applyEcho(fe)
+            lastFiredEcho = fe
             if endedFromEcho {
-                return
+                return StepResult(ended: true, stageChanged: false, firedEcho: lastFiredEcho)
             }
         }
 
-        if state.stage != prevStage {
+        let didStageChange = state.stage != prevStage
+        if didStageChange && !silent {
             impactMedium.impactOccurred()
             showStageBanner("\(state.stage.title) · \(state.age) лет")
         }
 
         generateAndStoreWeekChoices()
-        saveState()
+        if !silent {
+            saveState()
+        }
+        return StepResult(ended: false, stageChanged: didStageChange, firedEcho: lastFiredEcho)
     }
 
-    // MARK: - Week Generator (Exact 2 Unique Contrasting Choices + 20-Choice Anti-Dup + Food Every 2–3 Weeks)
+    private func findCriticalStat() -> StatKey? {
+        for sk in StatKey.allCases {
+            if state.statValue(sk) < 20 {
+                return sk
+            }
+        }
+        return nil
+    }
+
+    private func resetTransientUIState() {
+        showEnding = false
+        showHistory = false
+        showGallery = false
+        activeTooltip = nil
+        activeEcho = nil
+        pendingEchoAlerts.removeAll()
+        lastDeltaText = nil
+        statusToastText = nil
+        stageBannerText = nil
+        selectedChoiceID = nil
+        isTransitioning = false
+        lastUnlockedAchievementTitle = nil
+        deltaTask?.cancel()
+        stageTask?.cancel()
+        statusTask?.cancel()
+    }
+
+    // MARK: - Two-Stage Week Generator (10 in Memory -> 2 Contrasting on Screen)
 
     private func restoreOrGenerateChoices() {
-        let restored = state.currentChoiceIDs.compactMap { choicesByID[$0] }
-        if restored.count == AppConstants.choicesPerWeek && Set(restored.map { $0.id }).count == AppConstants.choicesPerWeek {
-            currentChoices = restored
+        var seenPool = Set<String>()
+        var restoredPool: [WeekChoice] = []
+        for cid in state.currentWeekPoolIDs where !seenPool.contains(cid) {
+            if let item = choicesByID[cid] {
+                restoredPool.append(item)
+                seenPool.insert(cid)
+            }
+        }
+
+        var seenPair = Set<String>()
+        var restoredPair: [WeekChoice] = []
+        for cid in state.currentChoiceIDs where !seenPair.contains(cid) {
+            if let item = choicesByID[cid] {
+                restoredPair.append(item)
+                seenPair.insert(cid)
+            }
+        }
+
+        if restoredPair.count == AppConstants.choicesPerWeek {
+            currentChoices = restoredPair
+            if restoredPool.count >= AppConstants.bufferPoolSize {
+                currentWeekPool = restoredPool
+            } else {
+                currentWeekPool = buildWeekPool()
+                state.currentWeekPoolIDs = currentWeekPool.map { $0.id }
+            }
         } else {
             generateAndStoreWeekChoices()
         }
     }
 
     private func generateAndStoreWeekChoices() {
-        var picked: [WeekChoice] = []
+        let pool = buildWeekPool()
+        let pair = pickVisiblePair(from: pool)
+
+        let sawFood = pair.contains { $0.isFood }
+        state.weeksSinceFood = sawFood ? 0 : (state.weeksSinceFood + 1)
+
+        currentWeekPool = pool
+        currentChoices = pair
+        state.currentWeekPoolIDs = pool.map { $0.id }
+        let ids = pair.map { $0.id }
+        state.currentChoiceIDs = ids
+        state.lastWeekIDs = ids
+        state.recentChoiceIDs.append(contentsOf: ids)
+        while state.recentChoiceIDs.count > AppConstants.recentChoiceMemory {
+            state.recentChoiceIDs.removeFirst()
+        }
+    }
+
+    private func buildWeekPool() -> [WeekChoice] {
+        var pool: [WeekChoice] = []
         var pickedIDs = Set<String>()
         let recentSet = Set(state.recentChoiceIDs)
         let lastSet = Set(state.lastWeekIDs)
@@ -290,73 +710,171 @@ final class GameEngine: ObservableObject {
         let eligible = stagePool.filter { isEligible($0) }
         let eligibleFood = eligible.filter { $0.isFood }
 
-        var needFood = false
-        if !eligibleFood.isEmpty {
-            if state.weeksSinceFood >= 2 {
-                needFood = true
+        // Keep 2-3 food choices in the 10-card memory buffer when available.
+        let foodTarget = min(eligibleFood.count, state.nutrition.nutritionQuality < 45.0 ? 3 : 2)
+        let foodExcludeTiers: [Set<String>] = [recentSet, lastSet, []]
+        for exclude in foodExcludeTiers {
+            let foodCount = pool.filter { $0.isFood }.count
+            if foodCount >= foodTarget { break }
+            let cands = filterPool(eligibleFood, exclude: exclude, pickedIDs: pickedIDs)
+            fillWeighted(candidates: cands, target: &pool, pickedIDs: &pickedIDs, needed: foodTarget - foodCount)
+        }
+
+        // Fill remaining slots up to bufferPoolSize (10) from eligible -> stage -> full DB.
+        let fillTiers: [[WeekChoice]] = [
+            filterPool(eligible, exclude: recentSet, pickedIDs: pickedIDs),
+            filterPool(eligible, exclude: lastSet, pickedIDs: pickedIDs),
+            filterPool(eligible, exclude: [], pickedIDs: pickedIDs),
+            filterPool(stagePool, exclude: [], pickedIDs: pickedIDs),
+            filterPool(allChoices, exclude: [], pickedIDs: pickedIDs),
+        ]
+        for rawTier in fillTiers {
+            if pool.count >= AppConstants.bufferPoolSize { break }
+            let cands = rawTier.filter { !pickedIDs.contains($0.id) }
+            fillWeighted(candidates: cands, target: &pool, pickedIDs: &pickedIDs, needed: AppConstants.bufferPoolSize - pool.count)
+        }
+
+        // Final safety guard to guarantee exact 10 unique choices when DB has enough cards.
+        if pool.count < AppConstants.bufferPoolSize {
+            for item in allChoices {
+                if pool.count >= AppConstants.bufferPoolSize { break }
+                if !pickedIDs.contains(item.id) {
+                    pool.append(item)
+                    pickedIDs.insert(item.id)
+                }
+            }
+        }
+
+        return pool
+    }
+
+    private func pickVisiblePair(from pool: [WeekChoice]) -> [WeekChoice] {
+        var pair: [WeekChoice] = []
+        guard !pool.isEmpty else { return pair }
+
+        var pickedIDs = Set<String>()
+        let recentSet = Set(state.recentChoiceIDs)
+        let poolFood = pool.filter { $0.isFood }
+
+        // Food appears roughly every 2-3 weeks in normal mode, or slightly more often in fast yearly mode.
+        var needFoodSlot = false
+        if !poolFood.isEmpty {
+            if state.isFastMode && state.weeksSinceFood >= 1 {
+                needFoodSlot = true
+            } else if state.weeksSinceFood >= 2 {
+                needFoodSlot = true
             } else if state.nutrition.nutritionQuality < 40.0 && state.weeksSinceFood >= 1 {
-                needFood = true
+                needFoodSlot = true
             } else if state.weeksSinceFood == 1 && Double.random(in: 0.0..<1.0) < 0.35 {
-                needFood = true
+                needFoodSlot = true
             }
         }
 
-        if needFood {
-            if let food = pickFromTiers([
-                eligibleFood.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) },
-                eligibleFood.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) },
-                eligibleFood.filter { !pickedIDs.contains($0.id) },
+        // Prioritize recentChoiceIDs exclusion strictly ahead of food/contrast relaxation.
+        if needFoodSlot {
+            if let foodFirst = pickFromTiers([
+                filterPool(poolFood, exclude: recentSet, pickedIDs: pickedIDs),
+                filterPool(pool, exclude: recentSet, pickedIDs: pickedIDs),
+                filterPool(poolFood, exclude: [], pickedIDs: pickedIDs),
             ]) {
-                picked.append(food)
-                pickedIDs.insert(food.id)
+                pair.append(foodFirst)
+                pickedIDs.insert(foodFirst.id)
             }
         }
 
-        if picked.isEmpty {
-            if let first = pickFromTiers([
-                eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) },
-                eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) },
-                eligible.filter { !pickedIDs.contains($0.id) },
-                stagePool.filter { !pickedIDs.contains($0.id) },
-                allChoices.filter { !pickedIDs.contains($0.id) },
+        if pair.isEmpty {
+            if let firstChoice = pickFromTiers([
+                filterPool(pool, exclude: recentSet, pickedIDs: pickedIDs),
+                filterPool(pool, exclude: [], pickedIDs: pickedIDs),
             ]) {
-                picked.append(first)
-                pickedIDs.insert(first.id)
+                pair.append(firstChoice)
+                pickedIDs.insert(firstChoice.id)
             }
         }
 
-        let wantContrast = Double.random(in: 0.0..<1.0) < AppConstants.contrastChance
+        let wantContrast = state.isFastMode || (Double.random(in: 0.0..<1.0) < AppConstants.contrastChance)
         var secondTiers: [[WeekChoice]] = []
-        if wantContrast, let anchor = picked.first {
-            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) && $0.contrastGroup != anchor.contrastGroup })
-            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) && $0.category != anchor.category })
-            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) && $0.category != anchor.category })
+        if wantContrast, let anchor = pair.first {
+            secondTiers.append(filterContrast(pool, exclude: recentSet, pickedIDs: pickedIDs, anchor: anchor, strictGroup: true))
+            secondTiers.append(filterContrast(pool, exclude: recentSet, pickedIDs: pickedIDs, anchor: anchor, strictGroup: false))
         }
-        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) })
-        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) })
-        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) })
-        secondTiers.append(stagePool.filter { !pickedIDs.contains($0.id) })
-        secondTiers.append(allChoices.filter { !pickedIDs.contains($0.id) })
-
-        if let second = pickFromTiers(secondTiers) {
-            picked.append(second)
-            pickedIDs.insert(second.id)
+        secondTiers.append(filterPool(pool, exclude: recentSet, pickedIDs: pickedIDs))
+        if wantContrast, let anchor = pair.first {
+            secondTiers.append(filterContrast(pool, exclude: [], pickedIDs: pickedIDs, anchor: anchor, strictGroup: true))
+            secondTiers.append(filterContrast(pool, exclude: [], pickedIDs: pickedIDs, anchor: anchor, strictGroup: false))
         }
+        secondTiers.append(filterPool(pool, exclude: [], pickedIDs: pickedIDs))
 
-        if picked.count == 2 && Bool.random() {
-            picked.swapAt(0, 1)
+        if let secondChoice = pickFromTiers(secondTiers) {
+            pair.append(secondChoice)
+            pickedIDs.insert(secondChoice.id)
         }
 
-        let sawFood = picked.contains { $0.isFood }
-        state.weeksSinceFood = sawFood ? 0 : (state.weeksSinceFood + 1)
+        if pair.count == AppConstants.choicesPerWeek && Bool.random() {
+            pair.swapAt(0, 1)
+        }
 
-        let ids = picked.map { $0.id }
-        currentChoices = picked
-        state.currentChoiceIDs = ids
-        state.lastWeekIDs = ids
-        state.recentChoiceIDs.append(contentsOf: ids)
-        while state.recentChoiceIDs.count > AppConstants.recentChoiceMemory {
-            state.recentChoiceIDs.removeFirst()
+        return pair
+    }
+
+    private func pickCalmAutoChoice() -> WeekChoice? {
+        var safeCalm: [WeekChoice] = []
+        var safeAny: [WeekChoice] = []
+        for item in currentWeekPool {
+            if item.fatalChance > 0.0 { continue }
+            if !item.isHeavy && !item.isFood && !item.hasEcho {
+                safeCalm.append(item)
+            }
+            if !item.hasEcho {
+                safeAny.append(item)
+            }
+        }
+        if let calm = safeCalm.randomElement() {
+            return calm
+        }
+        if let any = safeAny.randomElement() {
+            return any
+        }
+        return currentChoices.first
+    }
+
+    private func filterPool(
+        _ pool: [WeekChoice],
+        exclude: Set<String>,
+        pickedIDs: Set<String>
+    ) -> [WeekChoice] {
+        pool.filter { !pickedIDs.contains($0.id) && !exclude.contains($0.id) }
+    }
+
+    private func filterContrast(
+        _ pool: [WeekChoice],
+        exclude: Set<String>,
+        pickedIDs: Set<String>,
+        anchor: WeekChoice,
+        strictGroup: Bool
+    ) -> [WeekChoice] {
+        pool.filter { item in
+            guard !pickedIDs.contains(item.id) && !exclude.contains(item.id) else { return false }
+            return strictGroup ? (item.contrastGroup != anchor.contrastGroup) : (item.category != anchor.category)
+        }
+    }
+
+    private func fillWeighted(
+        candidates: [WeekChoice],
+        target: inout [WeekChoice],
+        pickedIDs: inout Set<String>,
+        needed: Int
+    ) {
+        guard needed > 0 && !candidates.isEmpty else { return }
+        var local = candidates
+        var added = 0
+        while added < needed && !local.isEmpty {
+            guard let chosen = weightedPick(from: local) else { break }
+            local.removeAll { $0.id == chosen.id }
+            if pickedIDs.contains(chosen.id) { continue }
+            target.append(chosen)
+            pickedIDs.insert(chosen.id)
+            added += 1
         }
     }
 
@@ -382,18 +900,23 @@ final class GameEngine: ObservableObject {
         return w
     }
 
+    private func weightedPick(from candidates: [WeekChoice]) -> WeekChoice? {
+        guard !candidates.isEmpty else { return nil }
+        let totalW = candidates.reduce(0.0) { $0 + itemWeight($1) }
+        let roll = Double.random(in: 0.0..<max(totalW, 0.0001))
+        var acc = 0.0
+        for item in candidates {
+            acc += itemWeight(item)
+            if roll <= acc {
+                return item
+            }
+        }
+        return candidates.last
+    }
+
     private func pickFromTiers(_ tiers: [[WeekChoice]]) -> WeekChoice? {
         for candidates in tiers where !candidates.isEmpty {
-            let totalW = candidates.reduce(0.0) { $0 + itemWeight($1) }
-            let roll = Double.random(in: 0.0..<max(totalW, 0.0001))
-            var acc = 0.0
-            for item in candidates {
-                acc += itemWeight(item)
-                if roll <= acc {
-                    return item
-                }
-            }
-            return candidates.last
+            return weightedPick(from: candidates)
         }
         return nil
     }
@@ -426,6 +949,20 @@ final class GameEngine: ObservableObject {
         return nil
     }
 
+    private func popAllDueEchoes(at totalWeeks: Int) -> [ScheduledEcho] {
+        var due: [ScheduledEcho] = []
+        var remaining: [ScheduledEcho] = []
+        for entry in state.delayedEchoes {
+            if totalWeeks >= entry.dueWeek {
+                due.append(entry)
+            } else {
+                remaining.append(entry)
+            }
+        }
+        state.delayedEchoes = remaining
+        return due
+    }
+
     private func applyEcho(_ echo: ScheduledEcho) -> Bool {
         var applied: [String: Int] = [:]
         for key in StatKey.allCases {
@@ -436,7 +973,12 @@ final class GameEngine: ObservableObject {
             }
         }
         if let nutDelta = echo.nutrition {
-            _ = applyNutritionWeek(age: state.age, totalWeeks: state.totalWeeks, weeksPerYear: state.paceMode.weeksPerYear, delta: nutDelta)
+            _ = applyNutritionWeek(
+                age: state.age,
+                totalWeeks: state.totalWeeks,
+                weeksPerYear: AppConstants.normalWeeksPerYear,
+                delta: nutDelta
+            )
         }
         var addedFlags: [String] = []
         for fl in echo.addFlags where !fl.isEmpty {
@@ -444,6 +986,7 @@ final class GameEngine: ObservableObject {
             state.flags.insert(fl)
         }
 
+        state.echoesSurvivedRun += 1
         state.history.append(
             DecisionLogEntry(
                 age: state.age,
@@ -462,8 +1005,13 @@ final class GameEngine: ObservableObject {
         )
 
         impactMedium.impactOccurred()
-        let deltaStr = formatDeltaLine(delta: applied, weightDeltaKg: 0, qualityDelta: 0)
-        activeEcho = EchoAlert(title: echo.title, body: echo.logNote, deltasLine: deltaStr)
+        let deltaStr = formatDeltaLine(delta: applied, weightDeltaKg: 0, qualityDelta: 0, heightDeltaCm: 0)
+        let alert = EchoAlert(title: echo.title, body: echo.logNote, deltasLine: deltaStr)
+        if activeEcho == nil {
+            activeEcho = alert
+        } else {
+            pendingEchoAlerts.append(alert)
+        }
 
         if state.statValue(.health) <= 0 {
             finishLife(causeCode: "health_zero", causeText: "Осложнение после старого решения: \(echo.title)")
@@ -474,17 +1022,18 @@ final class GameEngine: ObservableObject {
             finishLife(causeCode: "fatal", causeText: reason)
             return true
         }
+        checkLiveAchievements()
         return false
     }
 
-    // MARK: - Nutrition System
+    // MARK: - Nutrition System (Weekly + Yearly Fast Mode)
 
     private func applyNutritionWeek(
         age: Int,
         totalWeeks: Int,
         weeksPerYear: Int,
         delta: NutritionDelta?
-    ) -> (qualityDelta: Double, weightDeltaKg: Double, echo: EchoTemplate?) {
+    ) -> (qualityDelta: Double, weightDeltaKg: Double, heightDeltaCm: Double, echo: EchoTemplate?) {
         var nut = state.nutrition
         let prevHeight = nut.heightCm
         let prevWeight = nut.weightKg
@@ -512,7 +1061,10 @@ final class GameEngine: ObservableObject {
             if hBonus > 0.0 {
                 nut.nutritionHeightBonusCm = min(nut.nutritionHeightBonusCm + hBonus, 6.0)
             } else if hBonus < 0.0 {
-                nut.malnutritionPenaltyCm = min(nut.malnutritionPenaltyCm + abs(hBonus) * 1.4, AppConstants.maxMalnutritionPenaltyCm)
+                nut.malnutritionPenaltyCm = min(
+                    nut.malnutritionPenaltyCm + abs(hBonus) * 1.4,
+                    AppConstants.maxMalnutritionPenaltyCm
+                )
             }
             if age <= 18 && nut.nutritionQuality < 42.0 {
                 let stepPen = weeksPerYear >= 52 ? 0.055 : 0.22
@@ -557,8 +1109,86 @@ final class GameEngine: ObservableObject {
 
         recomputeNutritionMetrics(&nut)
         state.nutrition = nut
-        let _ = prevHeight
-        return (nut.nutritionQuality - prevQuality, nut.weightKg - prevWeight, echoOut)
+        return (nut.nutritionQuality - prevQuality, nut.weightKg - prevWeight, nut.heightCm - prevHeight, echoOut)
+    }
+
+    private func applyNutritionYear(
+        age: Int,
+        totalWeeks: Int,
+        delta: NutritionDelta?
+    ) -> (qualityDelta: Double, weightDeltaKg: Double, heightDeltaCm: Double, echo: EchoTemplate?) {
+        var nut = state.nutrition
+        let prevHeight = nut.heightCm
+        let prevWeight = nut.weightKg
+        let prevQuality = nut.nutritionQuality
+
+        let qDelta = (delta?.qualityDelta ?? 0.0) * 1.4
+        let wDelta = (delta?.weightDeltaKg ?? 0.0) * 4.5
+        let hBonus = (delta?.heightBonusCm ?? 0.0) * 3.0
+        let sBonus = (delta?.successBonus ?? 0.0) * 2.0
+
+        let rawNextScore: Double = delta != nil
+            ? (nut.nutritionQuality + qDelta)
+            : (nut.nutritionQuality + (58.0 - nut.nutritionQuality) * 0.25)
+        let nextScore = min(max(rawNextScore, 0.0), 100.0)
+        nut.nutritionHistory.append(nextScore)
+        nut.nutritionHistory.append(nextScore)
+        while nut.nutritionHistory.count > AppConstants.nutritionWindow {
+            nut.nutritionHistory.removeFirst()
+        }
+
+        let sumQ = nut.nutritionHistory.reduce(0.0, +)
+        nut.nutritionQuality = min(max(sumQ / Double(max(1, nut.nutritionHistory.count)), 0.0), 100.0)
+
+        if age <= nut.growthEndAge {
+            if hBonus > 0.0 {
+                nut.nutritionHeightBonusCm = min(nut.nutritionHeightBonusCm + hBonus, 6.0)
+            } else if hBonus < 0.0 {
+                nut.malnutritionPenaltyCm = min(
+                    nut.malnutritionPenaltyCm + abs(hBonus) * 1.2,
+                    AppConstants.maxMalnutritionPenaltyCm
+                )
+            }
+            if age <= 18 && nut.nutritionQuality < 42.0 {
+                nut.malnutritionPenaltyCm = min(nut.malnutritionPenaltyCm + 0.9, AppConstants.maxMalnutritionPenaltyCm)
+            }
+        }
+
+        let targetH = computeTargetHeight(age: age, nut: nut)
+        if age >= 65 {
+            nut.elderShrinkCm = min(nut.elderShrinkCm + 0.16, AppConstants.maxElderShrinkCm)
+            nut.heightCm = max(targetH - nut.elderShrinkCm, 140.0)
+        } else {
+            nut.heightCm = max(nut.heightCm, nut.heightCm + (targetH - nut.heightCm) * 0.85)
+            if age >= nut.growthEndAge {
+                nut.heightCm = min(max(nut.heightCm, targetH - 0.5), targetH + 0.5)
+            }
+        }
+
+        let targetW = computeBaselineWeight(age: age, heightCm: nut.heightCm)
+        let drift = (targetW - nut.weightKg) * 0.45
+        nut.weightKg = min(max(nut.weightKg + drift + wDelta, 3.0), 160.0)
+
+        if abs(sBonus) > 0.0 {
+            nut.successBonusAccum = min(max(nut.successBonusAccum + sBonus * 0.35, -0.18), 0.18)
+        } else {
+            nut.successBonusAccum += (0.0 - nut.successBonusAccum) * 0.12
+        }
+
+        var echoOut: EchoTemplate? = nil
+        if nut.nutritionQuality < 35.0 {
+            nut.lowNutritionStreak += 2
+            if nut.lowNutritionStreak >= 4 && (totalWeeks - nut.lastEchoWeek) >= 52 {
+                nut.lastEchoWeek = totalWeeks
+                echoOut = buildMalnutritionEcho(age: age)
+            }
+        } else {
+            nut.lowNutritionStreak = max(0, nut.lowNutritionStreak - 2)
+        }
+
+        recomputeNutritionMetrics(&nut)
+        state.nutrition = nut
+        return (nut.nutritionQuality - prevQuality, nut.weightKg - prevWeight, nut.heightCm - prevHeight, echoOut)
     }
 
     private func computeTargetHeight(age: Int, nut: NutritionState) -> Double {
@@ -667,16 +1297,143 @@ final class GameEngine: ObservableObject {
         return baseDelta
     }
 
-    // MARK: - Endings (Exact 16 Parity with Android v1.3.0)
+    // MARK: - Yearly History Tracking
+
+    private func makeYearlyPoint(for target: GameState) -> YearlyHistoryPoint {
+        YearlyHistoryPoint(
+            age: target.age,
+            health: target.statValue(.health),
+            mind: target.statValue(.mind),
+            money: target.statValue(.money),
+            heightCm: (target.nutrition.heightCm * 10.0).rounded() / 10.0,
+            weightKg: (target.nutrition.weightKg * 10.0).rounded() / 10.0
+        )
+    }
+
+    private func recordYearlyPoint() {
+        let point = makeYearlyPoint(for: state)
+        if let last = state.yearlyHistory.last, last.age == point.age {
+            state.yearlyHistory[state.yearlyHistory.count - 1] = point
+        } else {
+            state.yearlyHistory.append(point)
+        }
+    }
+
+    // MARK: - Achievements & Meta Progress (14 Achievements + 16 Endings)
+
+    private func recordGeneration(_ generation: Int) {
+        let gen = max(1, generation)
+        if gen > meta.maxGeneration {
+            meta.maxGeneration = gen
+        }
+        if gen >= 3 {
+            unlockAchievement("dynasty")
+        }
+        saveMeta()
+    }
+
+    private func checkLiveAchievements() {
+        if state.highNutritionYearsStreak >= 5 {
+            unlockAchievement("iron_regimen")
+        }
+        if state.nutrition.heightCm >= 184.0 {
+            unlockAchievement("giant_height")
+        }
+        if state.statValue(.money) >= 95 {
+            unlockAchievement("tycoon")
+        }
+        if state.generation >= 3 {
+            unlockAchievement("dynasty")
+        }
+        if state.age >= 90 {
+            unlockAchievement("marathon")
+        }
+        if state.echoesSurvivedRun >= 3 {
+            unlockAchievement("echo_survivor")
+        }
+        if state.flags.contains("married") && state.flags.contains("has_child") && state.statValue(.bonds) >= 75 {
+            unlockAchievement("family_circle")
+        }
+        if state.nutrition.successModifier >= 1.25 {
+            unlockAchievement("peak_success")
+        }
+        if state.age >= 60 {
+            unlockAchievement("all_stages")
+        }
+    }
+
+    private func checkFinaleAchievements() {
+        checkLiveAchievements()
+        let mor = state.statValue(.morality)
+        let shady = state.flags.contains("shady_past") || state.flags.contains("took_shady_loan")
+        if mor >= 85 && !shady {
+            unlockAchievement("clean_conscience")
+        }
+        if mor <= 25 || shady {
+            unlockAchievement("dark_path")
+        }
+        if state.isFastMode {
+            unlockAchievement("speedrun_fate")
+        }
+    }
+
+    @discardableResult
+    private func unlockAchievement(_ id: String) -> Bool {
+        guard !id.isEmpty, meta.unlockedAchievements[id] == nil else { return false }
+        meta.unlockedAchievements[id] = AchievementUnlockMeta(
+            date: todayString(),
+            generation: max(1, state.generation)
+        )
+        saveMeta()
+        if let def = AchievementDef.all.first(where: { $0.id == id }) {
+            lastUnlockedAchievementTitle = def.title
+            showStatusToast("Достижение: \(def.title)")
+        }
+        return true
+    }
+
+    @discardableResult
+    private func unlockEnding(_ endingID: String) -> Bool {
+        guard !endingID.isEmpty else { return false }
+        let isNew = meta.unlockedEndings[endingID] == nil
+        if isNew {
+            meta.unlockedEndings[endingID] = EndingUnlockMeta(
+                date: todayString(),
+                generation: max(1, state.generation),
+                age: max(0, state.age)
+            )
+            if meta.unlockedEndings.count >= 8 {
+                unlockAchievement("collector_half")
+            }
+            if meta.unlockedEndings.count >= 16 {
+                unlockAchievement("collector_all")
+            }
+            saveMeta()
+        }
+        return isNew
+    }
+
+    private func todayString() -> String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let year = comps.year ?? 2026
+        let month = comps.month ?? 1
+        let day = comps.day ?? 1
+        return String(format: "%04d-%02d-%02d", year, month, day)
+    }
+
+    // MARK: - Endings (Exact 16 Parity with Android v1.4.0)
 
     private func finishLife(causeCode: String, causeText: String) {
         state.deathCause = causeCode
         state.deathCauseText = causeText
+        recordYearlyPoint()
+        checkFinaleAchievements()
         let endingID = resolveEndingID(causeCode: causeCode)
         state.currentEndingID = endingID
         state.isGameOver = true
-        unlockedEndings.insert(endingID)
-        saveMeta()
+        activeEcho = nil
+        pendingEchoAlerts.removeAll()
+        unlockEnding(endingID)
         saveState()
         impactMedium.impactOccurred()
         showEnding = true
@@ -709,22 +1466,7 @@ final class GameEngine: ObservableObject {
         return "ordinary_life"
     }
 
-    var currentEnding: EndingItem? {
-        endingsByID[state.currentEndingID] ?? endingsByID["ordinary_life"]
-    }
-
-    var keyHistoryEntries: [DecisionLogEntry] {
-        let important = state.history.filter { $0.isEcho || $0.isHeavy || !$0.setFlags.isEmpty }
-        let others = state.history.filter { !$0.isEcho && !$0.isHeavy && $0.setFlags.isEmpty }
-        var picked = Array(important.suffix(8))
-        let rem = 8 - picked.count
-        if rem > 0 {
-            picked.append(contentsOf: others.suffix(rem))
-        }
-        return picked
-    }
-
-    // MARK: - Tooltips & Banners
+    // MARK: - Tooltips & Floating Banners
 
     func openStatTooltip(_ key: StatKey) {
         impactLight.impactOccurred()
@@ -750,7 +1492,7 @@ final class GameEngine: ObservableObject {
             title: key.label,
             valueText: "\(val) / 100",
             valueColorHex: colorHex,
-            subtitle: "Этап: \(state.stage.title)",
+            subtitle: "\(state.stage.title) · Пок. \(state.generation)",
             descriptionText: key.stageDescription(for: state.stage),
             effectText: effect
         )
@@ -786,13 +1528,21 @@ final class GameEngine: ObservableObject {
         )
     }
 
-    private func formatDeltaLine(delta: [String: Int], weightDeltaKg: Double, qualityDelta: Double) -> String {
+    private func formatDeltaLine(
+        delta: [String: Int],
+        weightDeltaKg: Double,
+        qualityDelta: Double,
+        heightDeltaCm: Double
+    ) -> String {
         var parts: [String] = []
         for sk in StatKey.allCases {
             let dv = delta[sk.rawValue] ?? 0
             if dv != 0 {
                 parts.append(dv > 0 ? "+\(dv) \(sk.label)" : "\(dv) \(sk.label)")
             }
+        }
+        if heightDeltaCm >= 0.05 {
+            parts.append(String(format: "+%.2f см рост", heightDeltaCm))
         }
         if abs(qualityDelta) >= 0.5 {
             parts.append(String(format: "%@%.0f%% пит.", qualityDelta > 0 ? "+" : "", qualityDelta))
@@ -803,25 +1553,46 @@ final class GameEngine: ObservableObject {
         return parts.joined(separator: "  ")
     }
 
-    private func showDeltaToast(delta: [String: Int], weightDeltaKg: Double, qualityDelta: Double) {
-        let line = formatDeltaLine(delta: delta, weightDeltaKg: weightDeltaKg, qualityDelta: qualityDelta)
+    private func showDeltaToast(
+        delta: [String: Int],
+        weightDeltaKg: Double,
+        qualityDelta: Double,
+        heightDeltaCm: Double = 0.0
+    ) {
+        let line = formatDeltaLine(
+            delta: delta,
+            weightDeltaKg: weightDeltaKg,
+            qualityDelta: qualityDelta,
+            heightDeltaCm: heightDeltaCm
+        )
         guard !line.isEmpty else { return }
-        echoTask?.cancel()
+        deltaTask?.cancel()
         lastDeltaText = line
-        echoTask = Task { [weak self] in
+        deltaTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 1_900_000_000)
-            guard !Task.isCancelled else { return }
-            self?.lastDeltaText = nil
+            guard let self = self, !Task.isCancelled else { return }
+            self.lastDeltaText = nil
         }
     }
 
     private func showStageBanner(_ text: String) {
         stageTask?.cancel()
         stageBannerText = text
-        stageTask = Task { [weak self] in
+        stageTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 2_200_000_000)
-            guard !Task.isCancelled else { return }
-            self?.stageBannerText = nil
+            guard let self = self, !Task.isCancelled else { return }
+            self.stageBannerText = nil
+        }
+    }
+
+    private func showStatusToast(_ text: String) {
+        guard !text.isEmpty else { return }
+        statusTask?.cancel()
+        statusToastText = text
+        statusTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 2_400_000_000)
+            guard let self = self, !Task.isCancelled else { return }
+            self.statusToastText = nil
         }
     }
 
@@ -839,14 +1610,36 @@ final class GameEngine: ObservableObject {
     }
 
     private func saveMeta() {
-        let arr = Array(unlockedEndings)
-        UserDefaults.standard.set(arr, forKey: Self.metaKey)
+        if let data = try? JSONEncoder().encode(meta) {
+            UserDefaults.standard.set(data, forKey: Self.metaKey)
+        }
     }
 
     private func loadMeta() {
-        if let arr = UserDefaults.standard.array(forKey: Self.metaKey) as? [String] {
-            unlockedEndings = Set(arr)
+        if let data = UserDefaults.standard.data(forKey: Self.metaKey),
+           let decoded = try? JSONDecoder().decode(MetaProgressData.self, from: data) {
+            meta = decoded
+            return
         }
+
+        var migrated = MetaProgressData()
+        if let legacyEndings = UserDefaults.standard.array(forKey: Self.legacyMetaKey) as? [String], !legacyEndings.isEmpty {
+            let today = todayString()
+            for eid in legacyEndings where !eid.isEmpty {
+                migrated.unlockedEndings[eid] = EndingUnlockMeta(date: today, generation: 1, age: 0)
+            }
+            if migrated.unlockedEndings.count >= 8 {
+                migrated.unlockedAchievements["collector_half"] = AchievementUnlockMeta(date: today, generation: 1)
+            }
+            if migrated.unlockedEndings.count >= 16 {
+                migrated.unlockedAchievements["collector_all"] = AchievementUnlockMeta(date: today, generation: 1)
+            }
+            meta = migrated
+            saveMeta()
+            return
+        }
+
+        meta = migrated
     }
 
     // MARK: - Silent iOS Release Update Checker
@@ -858,10 +1651,10 @@ final class GameEngine: ObservableObject {
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.setValue("TheCost-iOS/\(AppConstants.version)", forHTTPHeaderField: "User-Agent")
 
-        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
-            guard let self = self,
+        Task { @MainActor [weak self] in
+            guard let (data, response) = try? await URLSession.shared.data(for: req),
+                  let self = self,
                   let http = response as? HTTPURLResponse, http.statusCode == 200,
-                  let data = data,
                   let releases = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
                 return
             }
@@ -880,17 +1673,14 @@ final class GameEngine: ObservableObject {
                             }
                         }
                     }
-                    let info = UpdateInfo(id: tag, version: remoteVer, changelog: body, downloadURL: dl)
-                    Task { @MainActor in
-                        self.availableUpdate = info
-                    }
+                    self.availableUpdate = UpdateInfo(id: tag, version: remoteVer, changelog: body, downloadURL: dl)
                 }
                 break
             }
-        }.resume()
+        }
     }
 
-    static func isNewerVersion(remote: String, local: String) -> Bool {
+    nonisolated static func isNewerVersion(remote: String, local: String) -> Bool {
         let rParts = remote.split(separator: ".").map { Int($0) ?? 0 }
         let lParts = local.split(separator: ".").map { Int($0) ?? 0 }
         for i in 0..<3 {

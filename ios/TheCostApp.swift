@@ -1,4 +1,4 @@
-// The Cost — iOS 17+ Native SwiftUI Entry Point (v1.3.0)
+// The Cost — iOS 17+ Native SwiftUI Entry Point (v1.4.0)
 
 import SwiftUI
 import UIKit

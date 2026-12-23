@@ -1,4 +1,4 @@
-// The Cost — Data Models, Palettes, Metadata & State Schema (v1.3.0)
+// The Cost — Data Models, Palettes, Metadata & State Schema (v1.4.0)
 
 import Foundation
 import SwiftUI
@@ -7,9 +7,11 @@ enum AppConstants {
     static let appName = "The Cost"
     static let version = "1.4.0"
     static let repoLatestReleaseURL = "https://api.github.com/repos/CilaNim/cena-vybora/releases"
+    static let bufferPoolSize = 10
     static let choicesPerWeek = 2
+    static let normalWeeksPerYear = 52
     static let recentChoiceMemory = 20
-    static let contrastChance = 0.68
+    static let contrastChance = 0.72
     static let hardCapAge = 95
     static let nutritionWindow = 8
     static let startHeightCm = 50.0
@@ -87,6 +89,49 @@ enum LifeStage: String, Codable, CaseIterable, Identifiable {
         if age <= 25 { return .young }
         if age <= 59 { return .adult }
         return .elder
+    }
+}
+
+enum AvatarStage: String, Codable, CaseIterable {
+    case infant
+    case child
+    case teen
+    case adult
+    case elder
+
+    static func forAge(_ age: Int) -> AvatarStage {
+        if age <= 2 { return .infant }
+        if age <= 11 { return .child }
+        if age <= 17 { return .teen }
+        if age <= 59 { return .adult }
+        return .elder
+    }
+}
+
+enum AvatarBuild: String, Codable, CaseIterable {
+    case thin
+    case normal
+    case heavy
+
+    static func forBMI(_ bmi: Double, age: Int) -> AvatarBuild {
+        if age < 6 { return .normal }
+        if bmi < 18.5 { return .thin }
+        if bmi > 28.0 { return .heavy }
+        return .normal
+    }
+}
+
+enum LifeGraphMode: String, CaseIterable, Identifiable {
+    case stats
+    case body
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .stats: return "Статы"
+        case .body: return "Тело"
+        }
     }
 }
 
@@ -179,25 +224,6 @@ enum StatKey: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum PaceMode: String, Codable, CaseIterable, Identifiable {
-    case fast
-    case full
-
-    var id: String { rawValue }
-
-    var weeksPerYear: Int {
-        self == .full ? 52 : 12
-    }
-
-    var shortLabel: String {
-        self == .full ? "52 нед./год" : "12 нед./год"
-    }
-
-    var title: String {
-        self == .full ? "Полный (52 нед./год)" : "Быстрый (12 нед./год)"
-    }
-}
-
 enum HistoryFilter: String, CaseIterable, Identifiable {
     case all
     case food
@@ -253,6 +279,89 @@ enum FlagDescriptions {
         "was_bully": "Обижал слабых в школе",
         "will_written": "Оформил завещание заранее",
     ]
+}
+
+struct YearlyHistoryPoint: Codable, Identifiable, Equatable {
+    var id: Int { age }
+    let age: Int
+    let health: Int
+    let mind: Int
+    let money: Int
+    let heightCm: Double
+    let weightKg: Double
+}
+
+struct AchievementDef: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let desc: String
+
+    static let all: [AchievementDef] = [
+        AchievementDef(id: "iron_regimen", title: "Железный режим", desc: "Держать качество питания > 80% пять лет подряд."),
+        AchievementDef(id: "giant_height", title: "Рост великана", desc: "Вырасти до 184 см и выше."),
+        AchievementDef(id: "tycoon", title: "Магнат", desc: "Накопить Деньги ≥ 95 в любой момент жизни."),
+        AchievementDef(id: "clean_conscience", title: "Чистая совесть", desc: "Завершить жизнь с Моралью ≥ 85 без серых схем."),
+        AchievementDef(id: "dark_path", title: "Тёмный путь", desc: "Завершить жизнь с Моралью ≤ 25 или серым прошлым."),
+        AchievementDef(id: "dynasty", title: "Династия", desc: "Дойти до 3-го поколения в семейной линии."),
+        AchievementDef(id: "marathon", title: "Марафонец", desc: "Дожить до 90 лет и старше."),
+        AchievementDef(id: "speedrun_fate", title: "Спидран судьбы", desc: "Завершить жизнь в Быстром режиме (по годам)."),
+        AchievementDef(id: "echo_survivor", title: "Переживший эхо", desc: "Пережить 3 отложенных «Эхо» за одну жизнь."),
+        AchievementDef(id: "family_circle", title: "Большая семья", desc: "Брак, дети и Связи ≥ 75 одновременно."),
+        AchievementDef(id: "peak_success", title: "На пике формы", desc: "Разогнать множитель успеха до x1.25 и выше."),
+        AchievementDef(id: "all_stages", title: "Полный круг", desc: "Дойти до старости (60+ лет)."),
+        AchievementDef(id: "collector_half", title: "Полпути к истине", desc: "Открыть 8 из 16 концовок."),
+        AchievementDef(id: "collector_all", title: "Все грани цены", desc: "Открыть все 16 из 16 концовок."),
+    ]
+}
+
+struct EndingUnlockMeta: Codable, Equatable {
+    let date: String
+    let generation: Int
+    let age: Int
+}
+
+struct AchievementUnlockMeta: Codable, Equatable {
+    let date: String
+    let generation: Int
+}
+
+struct MetaProgressData: Codable, Equatable {
+    var unlockedEndings: [String: EndingUnlockMeta] = [:]
+    var unlockedAchievements: [String: AchievementUnlockMeta] = [:]
+    var maxGeneration: Int = 1
+    var totalRuns: Int = 0
+    var isFastMode: Bool = false
+
+    enum CodingKeys: String, CodingKey {
+        case unlockedEndings
+        case unlockedAchievements
+        case maxGeneration
+        case totalRuns
+        case isFastMode
+    }
+
+    init(
+        unlockedEndings: [String: EndingUnlockMeta] = [:],
+        unlockedAchievements: [String: AchievementUnlockMeta] = [:],
+        maxGeneration: Int = 1,
+        totalRuns: Int = 0,
+        isFastMode: Bool = false
+    ) {
+        self.unlockedEndings = unlockedEndings
+        self.unlockedAchievements = unlockedAchievements
+        self.maxGeneration = maxGeneration
+        self.totalRuns = totalRuns
+        self.isFastMode = isFastMode
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        unlockedEndings = try c.decodeIfPresent([String: EndingUnlockMeta].self, forKey: .unlockedEndings) ?? [:]
+        unlockedAchievements = try c.decodeIfPresent([String: AchievementUnlockMeta].self, forKey: .unlockedAchievements) ?? [:]
+        maxGeneration = max(1, try c.decodeIfPresent(Int.self, forKey: .maxGeneration) ?? 1)
+        totalRuns = max(0, try c.decodeIfPresent(Int.self, forKey: .totalRuns) ?? 0)
+        isFastMode = try c.decodeIfPresent(Bool.self, forKey: .isFastMode) ?? false
+    }
 }
 
 struct StatRangeRule: Codable, Equatable {
@@ -360,6 +469,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
     let effects: [String: Int]
     let nutrition: NutritionDelta?
     let weight: Double
+    let important: Bool
     let requiredStats: [String: StatRangeRule]
     let requiredFlags: [String]
     let forbidFlags: [String]
@@ -377,7 +487,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         case title
         case proText = "pro_text"
         case conText = "con_text"
-        case effects, nutrition, weight
+        case effects, nutrition, weight, important
         case requiredStats = "required_stats"
         case requiredFlags = "required_flags"
         case forbidFlags = "forbid_flags"
@@ -402,6 +512,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         effects = try c.decodeIfPresent([String: Int].self, forKey: .effects) ?? [:]
         nutrition = try c.decodeIfPresent(NutritionDelta.self, forKey: .nutrition)
         weight = max(0.1, try c.decodeIfPresent(Double.self, forKey: .weight) ?? 1.0)
+        important = try c.decodeIfPresent(Bool.self, forKey: .important) ?? false
         requiredStats = try c.decodeIfPresent([String: StatRangeRule].self, forKey: .requiredStats) ?? [:]
         requiredFlags = try c.decodeIfPresent([String].self, forKey: .requiredFlags) ?? []
         forbidFlags = try c.decodeIfPresent([String].self, forKey: .forbidFlags) ?? []
@@ -416,6 +527,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
     var isFood: Bool { category == "food" }
     var hasEcho: Bool { echo != nil }
     var isHeavy: Bool { hasEcho || fatalChance > 0.0 || category == "risk" || !addFlags.isEmpty }
+    var isImportant: Bool { important || isHeavy }
 
     var categoryLabel: String {
         switch category {
@@ -605,24 +717,97 @@ struct DecisionLogEntry: Codable, Identifiable, Equatable {
 }
 
 struct GameState: Codable, Equatable {
+    static var defaultStats: [String: Int] {
+        Dictionary(uniqueKeysWithValues: StatKey.allCases.map { ($0.rawValue, $0.startValue) })
+    }
+
     var age: Int = 0
     var week: Int = 1
     var totalWeeks: Int = 0
-    var paceMode: PaceMode = .fast
+    var generation: Int = 1
+    var isFastMode: Bool = false
     var stage: LifeStage = .infant
-    var stats: [String: Int] = Dictionary(uniqueKeysWithValues: StatKey.allCases.map { ($0.rawValue, $0.startValue) })
+    var stats: [String: Int] = GameState.defaultStats
     var flags: Set<String> = []
     var nutrition: NutritionState = NutritionState()
     var history: [DecisionLogEntry] = []
+    var yearlyHistory: [YearlyHistoryPoint] = []
+    var currentWeekPoolIDs: [String] = []
     var currentChoiceIDs: [String] = []
     var recentChoiceIDs: [String] = []
     var lastWeekIDs: [String] = []
     var weeksSinceFood: Int = 0
     var delayedEchoes: [ScheduledEcho] = []
+    var echoesSurvivedRun: Int = 0
+    var highNutritionYearsStreak: Int = 0
     var isGameOver: Bool = false
     var currentEndingID: String = ""
     var deathCause: String = ""
     var deathCauseText: String = ""
+
+    enum CodingKeys: String, CodingKey {
+        case age
+        case week
+        case totalWeeks
+        case generation
+        case isFastMode
+        case stage
+        case stats
+        case flags
+        case nutrition
+        case history
+        case yearlyHistory
+        case currentWeekPoolIDs
+        case currentChoiceIDs
+        case recentChoiceIDs
+        case lastWeekIDs
+        case weeksSinceFood
+        case delayedEchoes
+        case echoesSurvivedRun
+        case highNutritionYearsStreak
+        case isGameOver
+        case currentEndingID
+        case deathCause
+        case deathCauseText
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        age = max(0, try c.decodeIfPresent(Int.self, forKey: .age) ?? 0)
+        week = min(max(try c.decodeIfPresent(Int.self, forKey: .week) ?? 1, 1), AppConstants.normalWeeksPerYear)
+        totalWeeks = max(0, try c.decodeIfPresent(Int.self, forKey: .totalWeeks) ?? 0)
+        generation = max(1, try c.decodeIfPresent(Int.self, forKey: .generation) ?? 1)
+        isFastMode = try c.decodeIfPresent(Bool.self, forKey: .isFastMode) ?? false
+        stage = try c.decodeIfPresent(LifeStage.self, forKey: .stage) ?? LifeStage.forAge(age)
+
+        let decodedStats = try c.decodeIfPresent([String: Int].self, forKey: .stats) ?? Self.defaultStats
+        var mergedStats = Self.defaultStats
+        for key in StatKey.allCases {
+            if let val = decodedStats[key.rawValue] {
+                mergedStats[key.rawValue] = min(max(val, 0), 100)
+            }
+        }
+        stats = mergedStats
+
+        flags = try c.decodeIfPresent(Set<String>.self, forKey: .flags) ?? []
+        nutrition = try c.decodeIfPresent(NutritionState.self, forKey: .nutrition) ?? NutritionState()
+        history = try c.decodeIfPresent([DecisionLogEntry].self, forKey: .history) ?? []
+        yearlyHistory = try c.decodeIfPresent([YearlyHistoryPoint].self, forKey: .yearlyHistory) ?? []
+        currentWeekPoolIDs = try c.decodeIfPresent([String].self, forKey: .currentWeekPoolIDs) ?? []
+        currentChoiceIDs = try c.decodeIfPresent([String].self, forKey: .currentChoiceIDs) ?? []
+        recentChoiceIDs = try c.decodeIfPresent([String].self, forKey: .recentChoiceIDs) ?? []
+        lastWeekIDs = try c.decodeIfPresent([String].self, forKey: .lastWeekIDs) ?? []
+        weeksSinceFood = max(0, try c.decodeIfPresent(Int.self, forKey: .weeksSinceFood) ?? 0)
+        delayedEchoes = try c.decodeIfPresent([ScheduledEcho].self, forKey: .delayedEchoes) ?? []
+        echoesSurvivedRun = max(0, try c.decodeIfPresent(Int.self, forKey: .echoesSurvivedRun) ?? 0)
+        highNutritionYearsStreak = max(0, try c.decodeIfPresent(Int.self, forKey: .highNutritionYearsStreak) ?? 0)
+        isGameOver = try c.decodeIfPresent(Bool.self, forKey: .isGameOver) ?? false
+        currentEndingID = try c.decodeIfPresent(String.self, forKey: .currentEndingID) ?? ""
+        deathCause = try c.decodeIfPresent(String.self, forKey: .deathCause) ?? ""
+        deathCauseText = try c.decodeIfPresent(String.self, forKey: .deathCauseText) ?? ""
+    }
 
     func statValue(_ key: StatKey) -> Int {
         stats[key.rawValue] ?? 0

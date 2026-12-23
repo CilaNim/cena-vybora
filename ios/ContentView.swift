@@ -10,7 +10,7 @@ struct ContentView: View {
         ZStack {
             AppPalette.night.ignoresSafeArea()
 
-            VStack(spacing: 8) {
+            VStack(spacing: 7) {
                 headerBar
                 statsRow
                 nutritionStrip
@@ -29,6 +29,7 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.18), value: engine.selectedChoiceID)
         .animation(.easeInOut(duration: 0.2), value: engine.activeEcho != nil)
         .animation(.easeInOut(duration: 0.2), value: engine.lastDeltaText)
+        .animation(.easeInOut(duration: 0.2), value: engine.statusToastText)
         .sheet(item: $engine.activeTooltip) { tip in
             TooltipSheet(context: tip)
                 .presentationDetents([.height(270)])
@@ -61,48 +62,89 @@ struct ContentView: View {
     // MARK: - Top Header
 
     private var headerBar: some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 6) {
-                    Text(AppConstants.appName)
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(AppPalette.amber)
-                    Text("v\(AppConstants.version)")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(AppPalette.steelLight)
-                }
-                Text("Возраст: \(engine.state.age) лет · Неделя \(engine.state.week) · \(engine.state.stage.title)")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(AppPalette.softWhite)
-                    .lineLimit(1)
+        let gen = engine.state.generation
+        let subtitleText: String = engine.state.isFastMode
+            ? "Быстрый режим · Год \(engine.state.age) · \(engine.state.stage.title)"
+            : "Возраст: \(engine.state.age) л. · Нед. \(engine.state.week) · \(engine.state.stage.title)"
+
+        return HStack(spacing: 7) {
+            AvatarPortraitView(
+                age: engine.state.age,
+                bmi: engine.state.nutrition.bmi,
+                generation: gen,
+                health: engine.state.statValue(.health)
+            ) {
+                engine.openNutritionTooltip()
             }
 
-            Spacer(minLength: 4)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(AppConstants.appName)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(AppPalette.amber)
+                        .lineLimit(1)
+                    Text("v\(AppConstants.version)")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundColor(AppPalette.steelLight)
+                        .lineLimit(1)
+                    Text("Пок. \(gen)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(gen >= 2 ? AppPalette.softYellow : AppPalette.steelLight)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1.5)
+                        .background(gen >= 2 ? AppPalette.softYellow.opacity(0.16) : AppPalette.slate)
+                        .cornerRadius(4)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(gen >= 2 ? AppPalette.softYellow : AppPalette.steelDark, lineWidth: 1)
+                        )
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+
+                Text(subtitleText)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(engine.state.isFastMode ? AppPalette.cyan : AppPalette.softWhite)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .layoutPriority(1)
+
+            Spacer(minLength: 2)
 
             Button {
                 engine.showHistory = true
             } label: {
                 Label("Лог", systemImage: "clock.arrow.circlepath")
-                    .font(.system(size: 12, weight: .semibold))
-                    .padding(.horizontal, 8)
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 7)
                     .padding(.vertical, 6)
                     .background(AppPalette.slate)
                     .foregroundColor(AppPalette.softWhite)
                     .cornerRadius(6)
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(AppPalette.steelDark, lineWidth: 1))
             }
+            .fixedSize()
 
             Menu {
-                Section("Темп жизни") {
-                    ForEach(PaceMode.allCases) { mode in
-                        Button {
-                            engine.setPaceMode(mode)
-                        } label: {
-                            HStack {
-                                Text(mode.title)
-                                if engine.state.paceMode == mode {
-                                    Image(systemName: "checkmark")
-                                }
+                Section("Режим времени") {
+                    Button {
+                        engine.setFastMode(false)
+                    } label: {
+                        HStack {
+                            Text("Обычный (По неделям)")
+                            if !engine.state.isFastMode {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                    Button {
+                        engine.setFastMode(true)
+                    } label: {
+                        HStack {
+                            Text("Быстрый (По годам)")
+                            if engine.state.isFastMode {
+                                Image(systemName: "checkmark")
                             }
                         }
                     }
@@ -111,10 +153,13 @@ struct ContentView: View {
                     Button {
                         engine.showGallery = true
                     } label: {
-                        Label("Концовки (\(engine.unlockedEndings.count)/\(engine.endingsOrdered.count))", systemImage: "trophy")
+                        Label(
+                            "Галерея и достижения (\(engine.unlockedEndingsCount)/\(engine.endingsOrdered.count) · \(engine.unlockedAchievementsCount)/\(engine.totalAchievementsCount))",
+                            systemImage: "trophy"
+                        )
                     }
                     Button(role: .destructive) {
-                        engine.startNewGame(preservePace: true)
+                        engine.startNewGame()
                     } label: {
                         Label("Новая жизнь", systemImage: "arrow.counterclockwise")
                     }
@@ -122,7 +167,7 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 14, weight: .semibold))
-                    .frame(width: 34, height: 30)
+                    .frame(width: 32, height: 30)
                     .background(AppPalette.slate)
                     .foregroundColor(AppPalette.amber)
                     .cornerRadius(6)
@@ -201,7 +246,7 @@ struct ContentView: View {
                     .foregroundColor(AppPalette.steelLight)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
             .frame(maxWidth: .infinity)
             .background(AppPalette.slate.opacity(0.92))
             .cornerRadius(6)
@@ -210,20 +255,19 @@ struct ContentView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Flat-Vector Scene Banner + Floating Delta & Stage Toasts
+    // MARK: - Flat-Vector Scene Banner + Floating Delta, Stage & Status Toasts
 
     private var sceneBlock: some View {
-        ZStack(alignment: .topTrailing) {
-            SceneRenderer(
-                stage: engine.state.stage,
-                age: engine.state.age,
-                heightCm: engine.state.nutrition.heightCm,
-                bmi: engine.state.nutrition.bmi,
-                health: engine.state.statValue(.health),
-                mind: engine.state.statValue(.mind)
-            )
-            .frame(height: 126)
-
+        SceneRenderer(
+            stage: engine.state.stage,
+            age: engine.state.age,
+            heightCm: engine.state.nutrition.heightCm,
+            bmi: engine.state.nutrition.bmi,
+            health: engine.state.statValue(.health),
+            mind: engine.state.statValue(.mind)
+        )
+        .frame(height: 118)
+        .overlay(alignment: .topTrailing) {
             VStack(alignment: .trailing, spacing: 4) {
                 if let stageMsg = engine.stageBannerText {
                     Text(stageMsg)
@@ -249,30 +293,104 @@ struct ContentView: View {
             }
             .padding(6)
         }
+        .overlay(alignment: .bottom) {
+            if let toastMsg = engine.statusToastText {
+                let isAchievement = toastMsg.localizedCaseInsensitiveContains("достиж")
+                    || toastMsg.localizedCaseInsensitiveContains("получ")
+                    || toastMsg.contains("🏆")
+                let accent = isAchievement ? AppPalette.amber : AppPalette.cyan
+
+                HStack(spacing: 5) {
+                    Image(systemName: isAchievement ? "trophy.fill" : "forward.end.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(accent)
+                    Text(toastMsg)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(isAchievement ? AppPalette.softYellow : AppPalette.softWhite)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.82)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(AppPalette.night.opacity(0.92))
+                .cornerRadius(12)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(accent, lineWidth: 1.2))
+                .padding(.horizontal, 6)
+                .padding(.bottom, 5)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
     }
 
-    // MARK: - 2 Large Weekly Choices Separated by "ИЛИ"
+    // MARK: - 2 Large Choices Separated by "ИЛИ" + Mode & Skip Controls
 
     private var choicesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Дилемма недели: выбери 1 из 2 шагов")
+        let controlsDisabled = engine.isTransitioning || engine.activeEcho != nil || engine.state.isGameOver
+
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 5) {
+                Text(engine.state.isFastMode ? "Ветвь на год: 1 из 2" : "Дилемма недели: 1 из 2")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(AppPalette.amber)
-                Spacer()
-                Text(engine.state.paceMode.shortLabel)
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(AppPalette.steelLight)
+                    .foregroundColor(engine.state.isFastMode ? AppPalette.cyan : AppPalette.amber)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Spacer(minLength: 4)
+
+                Button {
+                    engine.setFastMode(!engine.state.isFastMode)
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: engine.state.isFastMode ? "bolt.fill" : "calendar")
+                            .font(.system(size: 9, weight: .bold))
+                        Text(engine.state.isFastMode ? "Год" : "Нед.")
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(engine.state.isFastMode ? AppPalette.cyan.opacity(0.18) : AppPalette.slate)
+                    .foregroundColor(engine.state.isFastMode ? AppPalette.cyan : AppPalette.steelLight)
+                    .cornerRadius(6)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(engine.state.isFastMode ? AppPalette.cyan : AppPalette.steelDark, lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(controlsDisabled)
+                .fixedSize()
+
+                if !engine.state.isFastMode {
+                    Button {
+                        engine.skipUntilEvent()
+                    } label: {
+                        Text("Перемотать ▶▶")
+                            .font(.system(size: 11, weight: .bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(AppPalette.slate)
+                            .foregroundColor(controlsDisabled ? AppPalette.coldGrey : AppPalette.amber)
+                            .cornerRadius(6)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(controlsDisabled ? AppPalette.steelDark : AppPalette.amber.opacity(0.85), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(controlsDisabled)
+                    .fixedSize()
+                }
             }
 
             if engine.currentChoices.count >= 2 {
                 let leftChoice = engine.currentChoices[0]
                 let rightChoice = engine.currentChoices[1]
 
-                VStack(spacing: 10) {
+                VStack(spacing: 8) {
                     ChoiceCardView(
                         choice: leftChoice,
                         slotIndex: 0,
+                        isFastMode: engine.state.isFastMode,
                         isSelected: engine.selectedChoiceID == leftChoice.id,
                         isDimmed: engine.selectedChoiceID != nil && engine.selectedChoiceID != leftChoice.id
                     ) {
@@ -285,7 +403,7 @@ struct ContentView: View {
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .foregroundColor(AppPalette.amber)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 3)
+                            .padding(.vertical, 2.5)
                             .background(AppPalette.slate)
                             .cornerRadius(10)
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppPalette.amber, lineWidth: 1))
@@ -295,6 +413,7 @@ struct ContentView: View {
                     ChoiceCardView(
                         choice: rightChoice,
                         slotIndex: 1,
+                        isFastMode: engine.state.isFastMode,
                         isSelected: engine.selectedChoiceID == rightChoice.id,
                         isDimmed: engine.selectedChoiceID != nil && engine.selectedChoiceID != rightChoice.id
                     ) {
@@ -331,7 +450,7 @@ struct ContentView: View {
             .foregroundColor(AppPalette.cyan)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.vertical, 6)
         .background(AppPalette.slate.opacity(0.9))
         .cornerRadius(7)
         .overlay(RoundedRectangle(cornerRadius: 7).stroke(AppPalette.steelDark, lineWidth: 1))
@@ -374,7 +493,7 @@ struct ContentView: View {
                 .cornerRadius(8)
             }
             .padding(16)
-            .background(Color(hex: 0x3E2731))
+            .background(AppPalette.darkBrown)
             .cornerRadius(12)
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppPalette.red, lineWidth: 2))
             .padding(.horizontal, 20)
@@ -387,6 +506,7 @@ struct ContentView: View {
 private struct ChoiceCardView: View {
     let choice: WeekChoice
     let slotIndex: Int
+    let isFastMode: Bool
     let isSelected: Bool
     let isDimmed: Bool
     let action: () -> Void
@@ -394,8 +514,9 @@ private struct ChoiceCardView: View {
     private var borderColor: Color {
         if isSelected { return AppPalette.softYellow }
         if choice.fatalChance > 0.0 { return AppPalette.red }
-        if choice.hasEcho || choice.isHeavy { return AppPalette.amber }
+        if choice.hasEcho || choice.isHeavy || choice.isImportant { return AppPalette.amber }
         if choice.isFood { return AppPalette.green }
+        if isFastMode { return AppPalette.cyan.opacity(0.65) }
         return AppPalette.steelDark
     }
 
@@ -411,12 +532,12 @@ private struct ChoiceCardView: View {
         if choice.category == "family" || choice.category == "social" || choice.category == "bonds" {
             return "Решение о доверии и людях рядом."
         }
-        return "Влияет на запас сил и ход недели."
+        return isFastMode ? "Определяет вектор и цену всего года." : "Влияет на запас сил и ход недели."
     }
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     Image(systemName: choice.categorySymbol)
                         .font(.system(size: 12, weight: .bold))
@@ -424,22 +545,29 @@ private struct ChoiceCardView: View {
                     Text(choice.categoryLabel)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundColor(choice.isFood ? AppPalette.green : (choice.category == "risk" ? AppPalette.red : AppPalette.cyan))
-                    Spacer()
+                        .lineLimit(1)
+                    if isFastMode {
+                        badge("Ветвь на год", color: AppPalette.cyan)
+                    }
+                    Spacer(minLength: 4)
                     Text("[\(slotIndex + 1)]")
                         .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundColor(AppPalette.amber)
                 }
 
                 Text(choice.title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundColor(AppPalette.softWhite)
                     .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(contextLine)
                     .font(.system(size: 12))
                     .foregroundColor(AppPalette.steelLight)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.85)
 
                 Spacer(minLength: 2)
 
@@ -447,14 +575,18 @@ private struct ChoiceCardView: View {
                     Text("Плюс: \(choice.proText)")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(AppPalette.green)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
                 if !choice.conText.isEmpty {
                     Text("Цена: \(choice.conText)")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(choice.isHeavy ? AppPalette.amber : AppPalette.red)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
 
-                HStack(spacing: 5) {
+                HStack(spacing: 4) {
                     ForEach(choice.affectedStatKeys) { sk in
                         Image(systemName: sk.symbolName)
                             .font(.system(size: 11))
@@ -468,10 +600,10 @@ private struct ChoiceCardView: View {
                     if choice.hasEcho {
                         badge("Может оставить Эхо", color: AppPalette.amber)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
             }
-            .padding(12)
+            .padding(10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(isSelected ? AppPalette.steelDark : (choice.isFood ? AppPalette.foodTint : AppPalette.slate))
             .cornerRadius(10)
@@ -485,6 +617,8 @@ private struct ChoiceCardView: View {
         Text(text)
             .font(.system(size: 10, weight: .bold))
             .foregroundColor(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(AppPalette.night.opacity(0.9))
@@ -685,30 +819,119 @@ private struct HistorySheet: View {
     }
 }
 
-// MARK: - Endings Gallery Sheet
+// MARK: - Gallery & Achievements Sheet
+
+private enum GalleryTab {
+    case endings
+    case achievements
+}
 
 private struct EndingsGallerySheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var engine: GameEngine
 
+    @State private var activeTab: GalleryTab = .endings
+
     var body: some View {
         NavigationStack {
-            List(engine.endingsOrdered) { item in
-                let unlocked = engine.unlockedEndings.contains(item.id)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(String(format: "%02d. %@", item.order, unlocked ? item.title : "???"))
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundColor(unlocked ? (item.isGood ? AppPalette.amber : AppPalette.red) : AppPalette.steelLight)
-                    Text(unlocked ? item.text : "Условие: \(item.hint)")
-                        .font(.system(size: 12))
-                        .foregroundColor(unlocked ? AppPalette.softWhite : AppPalette.coldGrey)
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: "person.3.sequence.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(AppPalette.amber)
+                    Text("Пок. макс: \(engine.meta.maxGeneration) · Попыток: \(engine.meta.totalRuns)")
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundColor(AppPalette.softWhite)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer()
                 }
-                .padding(.vertical, 2)
-                .listRowBackground(AppPalette.slate)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(AppPalette.slate)
+                .cornerRadius(8)
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppPalette.steelDark, lineWidth: 1))
+                .padding(.horizontal, 12)
+
+                HStack(spacing: 6) {
+                    galleryTabButton(
+                        title: "Концовки (\(engine.unlockedEndingsCount)/\(engine.endingsOrdered.count))",
+                        systemImage: "flag.checkered",
+                        tab: .endings
+                    )
+                    galleryTabButton(
+                        title: "Достижения (\(engine.unlockedAchievementsCount)/\(engine.totalAchievementsCount))",
+                        systemImage: "trophy.fill",
+                        tab: .achievements
+                    )
+                }
+                .padding(.horizontal, 12)
+
+                if activeTab == .endings {
+                    List(engine.endingsOrdered) { item in
+                        let unlocked = engine.isEndingUnlocked(item.id)
+                        let unlockMeta = engine.endingUnlockMeta(item.id)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) {
+                                Text(String(format: "%02d. %@", item.order, unlocked ? item.title : "???"))
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(unlocked ? (item.isGood ? AppPalette.amber : AppPalette.red) : AppPalette.steelLight)
+                                Spacer()
+                                Image(systemName: unlocked ? "checkmark.circle.fill" : "lock.fill")
+                                    .font(.system(size: 12))
+                                    .foregroundColor(unlocked ? AppPalette.green : AppPalette.coldGrey)
+                            }
+                            Text(unlocked ? item.text : "Условие: \(item.hint)")
+                                .font(.system(size: 12))
+                                .foregroundColor(unlocked ? AppPalette.softWhite : AppPalette.coldGrey)
+                            if unlocked, let meta = unlockMeta {
+                                Text("Открыто: \(meta.date) · Пок. \(meta.generation) · \(meta.age) л.")
+                                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                    .foregroundColor(AppPalette.cyan)
+                            }
+                        }
+                        .padding(.vertical, 3)
+                        .listRowBackground(AppPalette.slate)
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(AppPalette.night)
+                } else {
+                    List(AchievementDef.all, id: \.id) { ach in
+                        let unlocked = engine.isAchievementUnlocked(ach.id)
+                        let unlockMeta = engine.achievementUnlockMeta(ach.id)
+
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: unlocked ? "checkmark.seal.fill" : "lock.fill")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(unlocked ? AppPalette.amber : AppPalette.coldGrey)
+                                .frame(width: 22)
+                                .padding(.top, 2)
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(ach.title)
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(unlocked ? AppPalette.softYellow : AppPalette.steelLight)
+                                Text(ach.desc)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(unlocked ? AppPalette.softWhite : AppPalette.coldGrey)
+                                if unlocked, let meta = unlockMeta {
+                                    Text("Получено: \(meta.date) · Пок. \(meta.generation)")
+                                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                        .foregroundColor(AppPalette.cyan)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 3)
+                        .listRowBackground(AppPalette.slate)
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(AppPalette.night)
+                }
             }
-            .scrollContentBackground(.hidden)
+            .padding(.top, 8)
             .background(AppPalette.night.ignoresSafeArea())
-            .navigationTitle("Концовки: \(engine.unlockedEndings.count) / \(engine.endingsOrdered.count)")
+            .navigationTitle("Галерея и достижения")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -717,12 +940,42 @@ private struct EndingsGallerySheet: View {
             }
         }
     }
+
+    private func galleryTabButton(title: String, systemImage: String, tab: GalleryTab) -> some View {
+        let isActive = activeTab == tab
+        return Button {
+            activeTab = tab
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 11, weight: .bold))
+                Text(title)
+                    .font(.system(size: 12, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(isActive ? AppPalette.amber : AppPalette.slate)
+            .foregroundColor(isActive ? AppPalette.night : AppPalette.softWhite)
+            .cornerRadius(7)
+            .overlay(
+                RoundedRectangle(cornerRadius: 7)
+                    .stroke(isActive ? AppPalette.amber : AppPalette.steelDark, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
 }
 
 // MARK: - Ending Sheet
 
 private struct EndingSheet: View {
     @ObservedObject var engine: GameEngine
+
+    @State private var graphMode: LifeGraphMode = .stats
+    @State private var showLocalGallery: Bool = false
 
     var body: some View {
         let ending = engine.currentEnding
@@ -732,28 +985,53 @@ private struct EndingSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(ending?.title ?? "Итог жизни")
-                                .font(.system(size: 22, weight: .bold))
-                                .foregroundColor(isGood ? AppPalette.amber : AppPalette.red)
-                            Text(ending?.subtitle ?? "")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(ending?.title ?? "Итог жизни")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(isGood ? AppPalette.amber : AppPalette.red)
+                        if let subtitle = ending?.subtitle, !subtitle.isEmpty {
+                            Text(subtitle)
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(AppPalette.steelLight)
                         }
-                        Spacer()
-                        Text("Открыто \(engine.unlockedEndings.count) / \(engine.endingsOrdered.count)")
-                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        Text("Концовки \(engine.unlockedEndingsCount)/\(engine.endingsOrdered.count) · Дост. \(engine.unlockedAchievementsCount)/\(engine.totalAchievementsCount) · Пок. \(engine.state.generation)")
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .foregroundColor(AppPalette.cyan)
+                            .padding(.top, 2)
                     }
 
-                    Text("Прожито: \(engine.state.age) лет (\(engine.state.totalWeeks) нед.) · Причина: \(engine.state.deathCauseText.isEmpty ? "Итог жизненного пути" : engine.state.deathCauseText)")
+                    Text("Поколение \(engine.state.generation) · Прожито: \(engine.state.age) л. (\(engine.state.totalWeeks) нед.) · Причина: \(engine.state.deathCauseText.isEmpty ? "Итог жизненного пути" : engine.state.deathCauseText)")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(AppPalette.skinLight)
 
                     Text(ending?.resolvedText(for: engine.state.age) ?? "")
                         .font(.system(size: 15))
                         .foregroundColor(AppPalette.softWhite)
+
+                    // Life Graph Card
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "chart.xyaxis.line")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(AppPalette.cyan)
+                            Text("График жизни")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(AppPalette.amber)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                graphModeButton(.stats)
+                                graphModeButton(.body)
+                            }
+                        }
+
+                        LifeGraphView(points: engine.state.yearlyHistory, mode: graphMode)
+                            .frame(height: 132)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(AppPalette.slate)
+                    .cornerRadius(8)
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppPalette.steelDark, lineWidth: 1))
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Тело и питание в финале")
@@ -802,25 +1080,53 @@ private struct EndingSheet: View {
                     .background(AppPalette.slate)
                     .cornerRadius(8)
 
-                    HStack(spacing: 8) {
-                        Button("Галерея концовок") {
-                            engine.showGallery = true
+                    VStack(spacing: 8) {
+                        if engine.canStartChildGeneration {
+                            Button {
+                                engine.startChildGeneration()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "figure.2.and.child.holdinghands")
+                                        .font(.system(size: 14, weight: .bold))
+                                    Text("Начать за своего ребёнка (Пок. \(engine.state.generation + 1))")
+                                        .font(.system(size: 14, weight: .bold))
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.85)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(AppPalette.green)
+                                .foregroundColor(AppPalette.night)
+                                .cornerRadius(8)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(AppPalette.softYellow.opacity(0.85), lineWidth: 1.5)
+                                )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(AppPalette.steelDark)
-                        .foregroundColor(AppPalette.softWhite)
-                        .cornerRadius(8)
 
-                        Button("Новая жизнь") {
-                            engine.startNewGame(preservePace: true)
+                        HStack(spacing: 8) {
+                            Button("Галерея") {
+                                showLocalGallery = true
+                            }
+                            .font(.system(size: 14, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(AppPalette.steelDark)
+                            .foregroundColor(AppPalette.softWhite)
+                            .cornerRadius(8)
+
+                            Button("Новая жизнь") {
+                                engine.startNewGame()
+                            }
+                            .font(.system(size: 15, weight: .bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(AppPalette.amber)
+                            .foregroundColor(AppPalette.night)
+                            .cornerRadius(8)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(AppPalette.amber)
-                        .foregroundColor(AppPalette.night)
-                        .font(.system(size: 15, weight: .bold))
-                        .cornerRadius(8)
                     }
                 }
                 .padding(14)
@@ -828,6 +1134,27 @@ private struct EndingSheet: View {
             .background(AppPalette.night.ignoresSafeArea())
             .navigationTitle("Финал — \(AppConstants.appName)")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showLocalGallery) {
+                EndingsGallerySheet(engine: engine)
+            }
         }
+    }
+
+    private func graphModeButton(_ mode: LifeGraphMode) -> some View {
+        let isActive = graphMode == mode
+        return Button(mode.title) {
+            graphMode = mode
+        }
+        .font(.system(size: 11, weight: .bold))
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(isActive ? AppPalette.cyan : AppPalette.night)
+        .foregroundColor(isActive ? AppPalette.night : AppPalette.steelLight)
+        .cornerRadius(5)
+        .overlay(
+            RoundedRectangle(cornerRadius: 5)
+                .stroke(isActive ? AppPalette.cyan : AppPalette.steelDark, lineWidth: 1)
+        )
+        .buttonStyle(.plain)
     }
 }
