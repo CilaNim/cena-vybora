@@ -8,13 +8,14 @@ signal flag_set(flag_name: String)
 signal time_changed(age: int, week: int, stage: String)
 signal stage_changed(stage: String, stage_name: String, age: int)
 signal week_choices_changed(choices: Array[WeekChoiceData])
+signal choice_resolved(delta: Dictionary, nutrition_delta: Dictionary)
 signal echo_triggered(echo_entry: Dictionary)
 signal ending_triggered(ending: Dictionary)
 
-const APP_VERSION: String = "1.3.0"
+const APP_VERSION: String = "1.4.0"
 const SAVE_PATH: String = "user://save.json"
 const META_PATH: String = "user://meta.json"
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
 const HARD_CAP_AGE: int = 95
 
 const STAT_KEYS: Array[String] = ["health", "mind", "morality", "money", "bonds"]
@@ -602,7 +603,7 @@ func load_game() -> bool:
 		push_error("Corrupted save file: %s" % SAVE_PATH)
 		return false
 	var data: Dictionary = parsed
-	if int(data.get("version", 0)) < SAVE_VERSION:
+	if int(data.get("version", 0)) < 3:
 		return false
 	_reset_state_fields()
 
@@ -644,12 +645,33 @@ func load_game() -> bool:
 	current_choices.clear()
 	var saved_cids: Variant = data.get("current_choice_ids", [])
 	if saved_cids is Array:
+		var seen: Dictionary = {}
 		for cid in saved_cids:
-			var item: WeekChoiceData = event_db.get_choice_by_id(str(cid))
+			var cid_str: String = str(cid)
+			if seen.has(cid_str):
+				continue
+			var item: WeekChoiceData = event_db.get_choice_by_id(cid_str)
 			if item != null:
 				current_choices.append(item)
+				seen[cid_str] = true
+
+	if current_choices.size() != WeekGenerator.CHOICES_PER_WEEK:
+		current_choices = week_generator.generate_week(
+			event_db,
+			current_stage,
+			age,
+			stats,
+			flags,
+			nutrition_system.nutrition_quality
+		)
 
 	return true
+
+
+func get_last_history_entry() -> Dictionary:
+	if history.is_empty():
+		return {}
+	return history[history.size() - 1]
 
 
 func clear_save() -> void:

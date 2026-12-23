@@ -5,10 +5,11 @@ import SwiftUI
 
 enum AppConstants {
     static let appName = "The Cost"
-    static let version = "1.3.0"
+    static let version = "1.4.0"
     static let repoLatestReleaseURL = "https://api.github.com/repos/CilaNim/cena-vybora/releases"
-    static let choicesPerWeek = 10
-    static let recentWeeksMemory = 12
+    static let choicesPerWeek = 2
+    static let recentChoiceMemory = 20
+    static let contrastChance = 0.68
     static let hardCapAge = 95
     static let nutritionWindow = 8
     static let startHeightCm = 50.0
@@ -558,8 +559,9 @@ struct GameState: Codable, Equatable {
     var nutrition: NutritionState = NutritionState()
     var history: [DecisionLogEntry] = []
     var currentChoiceIDs: [String] = []
-    var recentWeeksIDs: [[String]] = []
+    var recentChoiceIDs: [String] = []
     var lastWeekIDs: [String] = []
+    var weeksSinceFood: Int = 0
     var delayedEchoes: [ScheduledEcho] = []
     var isGameOver: Bool = false
     var currentEndingID: String = ""
@@ -569,6 +571,13 @@ struct GameState: Codable, Equatable {
     func statValue(_ key: StatKey) -> Int {
         stats[key.rawValue] ?? 0
     }
+}
+
+struct EchoAlert: Identifiable, Equatable {
+    let id: UUID = UUID()
+    let title: String
+    let body: String
+    let deltasLine: String
 }
 
 struct TooltipContext: Identifiable, Equatable {

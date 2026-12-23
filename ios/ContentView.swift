@@ -1,15 +1,10 @@
-// The Cost — Native iPhone SwiftUI Interface (v1.3.0)
+// The Cost — Native iPhone SwiftUI Interface (v1.4.0)
 
 import SwiftUI
 import UIKit
 
 struct ContentView: View {
     @ObservedObject var engine: GameEngine
-
-    private let gridColumns = [
-        GridItem(.flexible(), spacing: 6),
-        GridItem(.flexible(), spacing: 6),
-    ]
 
     var body: some View {
         ZStack {
@@ -21,10 +16,19 @@ struct ContentView: View {
                 nutritionStrip
                 sceneBlock
                 choicesSection
+                bottomLogBar
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
+
+            if let echo = engine.activeEcho {
+                echoOverlay(echo)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
         }
+        .animation(.easeInOut(duration: 0.18), value: engine.selectedChoiceID)
+        .animation(.easeInOut(duration: 0.2), value: engine.activeEcho != nil)
+        .animation(.easeInOut(duration: 0.2), value: engine.lastDeltaText)
         .sheet(item: $engine.activeTooltip) { tip in
             TooltipSheet(context: tip)
                 .presentationDetents([.height(270)])
@@ -206,7 +210,7 @@ struct ContentView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Flat-Vector Scene Banner + Echo/Stage Toasts
+    // MARK: - Flat-Vector Scene Banner + Floating Delta & Stage Toasts
 
     private var sceneBlock: some View {
         ZStack(alignment: .topTrailing) {
@@ -218,7 +222,7 @@ struct ContentView: View {
                 health: engine.state.statValue(.health),
                 mind: engine.state.statValue(.mind)
             )
-            .frame(height: 116)
+            .frame(height: 126)
 
             VStack(alignment: .trailing, spacing: 4) {
                 if let stageMsg = engine.stageBannerText {
@@ -231,30 +235,29 @@ struct ContentView: View {
                         .cornerRadius(5)
                         .overlay(RoundedRectangle(cornerRadius: 5).stroke(AppPalette.amber, lineWidth: 1))
                 }
-                if let echoMsg = engine.echoBannerText {
-                    Text("Эхо: \(echoMsg)")
-                        .font(.system(size: 11, weight: .semibold))
+                if let deltaMsg = engine.lastDeltaText {
+                    Text(deltaMsg)
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundColor(AppPalette.softYellow)
                         .multilineTextAlignment(.trailing)
                         .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .frame(maxWidth: 260, alignment: .trailing)
-                        .background(Color(hex: 0x3E2731, opacity: 0.95))
-                        .cornerRadius(6)
-                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(AppPalette.red, lineWidth: 1))
+                        .padding(.vertical, 4)
+                        .background(AppPalette.night.opacity(0.88))
+                        .cornerRadius(5)
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(AppPalette.cyan.opacity(0.8), lineWidth: 1))
                 }
             }
             .padding(6)
         }
     }
 
-    // MARK: - 10 Weekly Choices (2×5 Compact Grid)
+    // MARK: - 2 Large Weekly Choices Separated by "ИЛИ"
 
     private var choicesSection: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Выбери 1 из 10 действий на неделю")
-                    .font(.system(size: 12, weight: .bold))
+                Text("Дилемма недели: выбери 1 из 2 шагов")
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(AppPalette.amber)
                 Spacer()
                 Text(engine.state.paceMode.shortLabel)
@@ -262,86 +265,231 @@ struct ContentView: View {
                     .foregroundColor(AppPalette.steelLight)
             }
 
-            ScrollView {
-                LazyVGrid(columns: gridColumns, spacing: 6) {
-                    ForEach(Array(engine.currentChoices.enumerated()), id: \.element.id) { index, choice in
-                        ChoiceCardView(choice: choice, slotIndex: index) {
-                            engine.applyChoice(choice)
-                        }
+            if engine.currentChoices.count >= 2 {
+                let leftChoice = engine.currentChoices[0]
+                let rightChoice = engine.currentChoices[1]
+
+                VStack(spacing: 10) {
+                    ChoiceCardView(
+                        choice: leftChoice,
+                        slotIndex: 0,
+                        isSelected: engine.selectedChoiceID == leftChoice.id,
+                        isDimmed: engine.selectedChoiceID != nil && engine.selectedChoiceID != leftChoice.id
+                    ) {
+                        engine.selectChoice(leftChoice)
+                    }
+
+                    HStack(spacing: 10) {
+                        Rectangle().fill(AppPalette.steelDark).frame(height: 1)
+                        Text("ИЛИ")
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .foregroundColor(AppPalette.amber)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 3)
+                            .background(AppPalette.slate)
+                            .cornerRadius(10)
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(AppPalette.amber, lineWidth: 1))
+                        Rectangle().fill(AppPalette.steelDark).frame(height: 1)
+                    }
+
+                    ChoiceCardView(
+                        choice: rightChoice,
+                        slotIndex: 1,
+                        isSelected: engine.selectedChoiceID == rightChoice.id,
+                        isDimmed: engine.selectedChoiceID != nil && engine.selectedChoiceID != rightChoice.id
+                    ) {
+                        engine.selectChoice(rightChoice)
                     }
                 }
-                .padding(.bottom, 8)
+                .frame(maxHeight: .infinity)
             }
         }
         .frame(maxHeight: .infinity)
     }
+
+    // MARK: - Bottom Last-Log Strip
+
+    private var bottomLogBar: some View {
+        let lastEntry = engine.state.history.last
+        let lineText: String = {
+            guard let entry = lastEntry else {
+                return "Лог: Начало пути — сделай первый выбор."
+            }
+            return "Последнее [\(entry.age) л., Н.\(entry.week)]: \(entry.title)"
+        }()
+
+        return HStack(spacing: 8) {
+            Text(lineText)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(AppPalette.steelLight)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Button("Открыть лог") {
+                engine.showHistory = true
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(AppPalette.cyan)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(AppPalette.slate.opacity(0.9))
+        .cornerRadius(7)
+        .overlay(RoundedRectangle(cornerRadius: 7).stroke(AppPalette.steelDark, lineWidth: 1))
+    }
+
+    // MARK: - Delayed Echo Card Overlay
+
+    private func echoOverlay(_ echo: EchoAlert) -> some View {
+        ZStack {
+            AppPalette.night.opacity(0.75)
+                .ignoresSafeArea()
+
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    Image(systemName: "waveform.path.ecg")
+                        .foregroundColor(AppPalette.red)
+                    Text("Эхо прошлого")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(AppPalette.red)
+                }
+                Text(echo.title)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(AppPalette.amber)
+                Text(echo.body)
+                    .font(.system(size: 14))
+                    .foregroundColor(AppPalette.softWhite)
+                if !echo.deltasLine.isEmpty {
+                    Text(echo.deltasLine)
+                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .foregroundColor(AppPalette.cyan)
+                }
+                Button("Дальше") {
+                    engine.dismissEcho()
+                }
+                .font(.system(size: 14, weight: .bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(AppPalette.amber)
+                .foregroundColor(AppPalette.night)
+                .cornerRadius(8)
+            }
+            .padding(16)
+            .background(Color(hex: 0x3E2731))
+            .cornerRadius(12)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppPalette.red, lineWidth: 2))
+            .padding(.horizontal, 20)
+        }
+    }
 }
 
-// MARK: - Choice Card
+// MARK: - Large Dilemma Choice Card
 
 private struct ChoiceCardView: View {
     let choice: WeekChoice
     let slotIndex: Int
+    let isSelected: Bool
+    let isDimmed: Bool
     let action: () -> Void
 
     private var borderColor: Color {
+        if isSelected { return AppPalette.softYellow }
         if choice.fatalChance > 0.0 { return AppPalette.red }
-        if choice.isHeavy { return AppPalette.amber }
+        if choice.hasEcho || choice.isHeavy { return AppPalette.amber }
         if choice.isFood { return AppPalette.green }
         return AppPalette.steelDark
     }
 
-    private var keyLabel: String {
-        slotIndex == 9 ? "0" : "\(slotIndex + 1)"
+    private var contextLine: String {
+        let note = choice.logNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty && note != choice.title.trimmingCharacters(in: .whitespacesAndNewlines) {
+            return note
+        }
+        if choice.isFood { return "Влияет на рацион, рост и самочувствие." }
+        if choice.category == "risk" { return "Высокая ставка с необратимым исходом." }
+        if choice.category == "study" { return "Вложение сил в будущие возможности." }
+        if choice.category == "work" { return "Шаг в карьере и графике жизни." }
+        if choice.category == "family" || choice.category == "social" || choice.category == "bonds" {
+            return "Решение о доверии и людях рядом."
+        }
+        return "Влияет на запас сил и ход недели."
     }
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top, spacing: 4) {
-                    Text("[\(keyLabel)]")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 6) {
+                    Image(systemName: choice.categorySymbol)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(choice.isFood ? AppPalette.green : (choice.category == "risk" ? AppPalette.red : AppPalette.cyan))
+                    Text(choice.categoryLabel)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(choice.isFood ? AppPalette.green : (choice.category == "risk" ? AppPalette.red : AppPalette.cyan))
+                    Spacer()
+                    Text("[\(slotIndex + 1)]")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
                         .foregroundColor(AppPalette.amber)
-                    if choice.isFood {
-                        Image(systemName: "fork.knife")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(AppPalette.green)
-                    }
-                    Text(choice.title)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(AppPalette.softWhite)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                HStack(spacing: 4) {
-                    Text(choice.proText)
-                        .font(.system(size: 10, weight: .medium))
+                Text(choice.title)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(AppPalette.softWhite)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(contextLine)
+                    .font(.system(size: 12))
+                    .foregroundColor(AppPalette.steelLight)
+                    .lineLimit(2)
+
+                Spacer(minLength: 2)
+
+                if !choice.proText.isEmpty {
+                    Text("Плюс: \(choice.proText)")
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(AppPalette.green)
-                        .lineLimit(1)
-                    Spacer(minLength: 2)
-                    HStack(spacing: 2) {
-                        ForEach(Array(choice.affectedStatKeys.prefix(3))) { sk in
-                            Image(systemName: sk.symbolName)
-                                .font(.system(size: 9))
-                                .foregroundColor(sk.color.opacity(0.9))
+                }
+                if !choice.conText.isEmpty {
+                    Text("Цена: \(choice.conText)")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(choice.isHeavy ? AppPalette.amber : AppPalette.red)
+                }
+
+                HStack(spacing: 5) {
+                    ForEach(choice.affectedStatKeys) { sk in
+                        Image(systemName: sk.symbolName)
+                            .font(.system(size: 11))
+                            .foregroundColor(sk.color)
+                    }
+                    if choice.isFood {
+                        ForEach(choice.foodTags, id: \.self) { tag in
+                            badge(tag, color: AppPalette.green)
                         }
                     }
+                    if choice.hasEcho {
+                        badge("Может оставить Эхо", color: AppPalette.amber)
+                    }
+                    Spacer()
                 }
-
-                Text(choice.conText)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(choice.isHeavy ? AppPalette.amber : AppPalette.red)
-                    .lineLimit(1)
             }
-            .padding(8)
-            .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
-            .background(choice.isFood ? AppPalette.foodTint : AppPalette.slate)
-            .cornerRadius(7)
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(borderColor, lineWidth: 1.5))
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(isSelected ? AppPalette.steelDark : (choice.isFood ? AppPalette.foodTint : AppPalette.slate))
+            .cornerRadius(10)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(borderColor, lineWidth: isSelected ? 2.5 : 1.5))
+            .opacity(isDimmed ? 0.16 : 1.0)
         }
         .buttonStyle(.plain)
+    }
+
+    private func badge(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundColor(color)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(AppPalette.night.opacity(0.9))
+            .cornerRadius(4)
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(color, lineWidth: 1))
     }
 }
 

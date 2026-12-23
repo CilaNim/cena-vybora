@@ -1,7 +1,22 @@
 class_name WeekChoiceData
 extends Resource
 
-## Typed weekly choice card loaded from res://data/choices/stage_*.json (v1.3.0).
+## Typed weekly choice card loaded from res://data/choices/stage_*.json (v1.4.0).
+
+const CATEGORY_LABELS: Dictionary = {
+	"food": "Еда",
+	"health": "Здоровье",
+	"study": "Учёба",
+	"work": "Работа",
+	"family": "Семья",
+	"social": "Общение",
+	"bonds": "Связи",
+	"money": "Деньги",
+	"morality": "Мораль",
+	"mind": "Рассудок",
+	"risk": "Риск",
+	"daily": "Быт",
+}
 
 @export var id: String = ""
 @export var stage: String = ""
@@ -79,12 +94,48 @@ func is_food() -> bool:
 	return category == "food"
 
 
+func has_echo() -> bool:
+	return not echo.is_empty()
+
+
 func is_heavy() -> bool:
-	return not echo.is_empty() or fatal_chance > 0.0 or category == "risk" or not add_flags.is_empty()
+	return has_echo() or fatal_chance > 0.0 or category == "risk" or not add_flags.is_empty()
 
 
 func has_nutrition() -> bool:
 	return not nutrition.is_empty()
+
+
+func get_category_label() -> String:
+	return str(CATEGORY_LABELS.get(category, "Быт"))
+
+
+func get_contrast_group() -> String:
+	if category in ["risk", "money"]:
+		return "gain_risk"
+	if category in ["food", "health"]:
+		return "body_care"
+	if category in ["morality", "family", "bonds", "social"]:
+		return "people_ethics"
+	if category in ["work", "study"]:
+		return "growth_career"
+	return "daily_mind"
+
+
+func get_food_tags() -> Array[String]:
+	var tags: Array[String] = []
+	if nutrition.is_empty():
+		return tags
+	var hb: float = float(nutrition.get("height_bonus_cm", 0.0))
+	var wd: float = float(nutrition.get("weight_delta_kg", 0.0))
+	var sb: float = float(nutrition.get("success_bonus", 0.0))
+	if absf(hb) >= 0.02:
+		tags.append("Рост %s" % ("+" if hb > 0.0 else "−"))
+	if absf(wd) >= 0.05:
+		tags.append("Вес %s" % ("+" if wd > 0.0 else "−"))
+	if absf(sb) >= 0.005:
+		tags.append("Успех %s" % ("+" if sb > 0.0 else "−"))
+	return tags
 
 
 func get_affected_stats() -> Array[String]:

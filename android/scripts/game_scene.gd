@@ -1,9 +1,10 @@
 extends Control
 
-## Primary weekly 10-choice gameplay screen for 'The Cost' v1.3.0.
+## Primary weekly 2-choice dilemma gameplay screen for 'The Cost' v1.4.0.
 
 const CHOICE_CARD_SCENE: PackedScene = preload("res://scenes/ui/ChoiceCard.tscn")
-const WALK_TRANSITION_SEC: float = 0.24
+const FADE_OUT_SEC: float = 0.18
+const WALK_PAUSE_SEC: float = 0.24
 
 const STAGE_BACKGROUNDS: Dictionary = {
 	"infant": "bg_nursery",
@@ -16,23 +17,34 @@ const STAGE_BACKGROUNDS: Dictionary = {
 
 @onready var parallax_stage: ParallaxStage = $StageLayer/ParallaxStage
 @onready var hero_sprite: HeroSprite = $StageLayer/HeroSprite
-@onready var echo_panel: PanelContainer = $StageLayer/EchoPanel
-@onready var echo_label: Label = $StageLayer/EchoPanel/EchoLabel
+@onready var delta_toast_label: Label = $StageLayer/DeltaToastLabel
 @onready var hud_bar: HudBar = $HudSafeArea/HudBar
 @onready var stage_banner: PanelContainer = $StageBanner
 @onready var stage_banner_label: Label = $StageBanner/BannerLabel
 
 @onready var event_title_label: Label = $DialogPanel/DialogSafeArea/VBox/HeaderRow/EventTitleLabel
 @onready var event_meta_label: Label = $DialogPanel/DialogSafeArea/VBox/HeaderRow/EventMetaLabel
-@onready var choices_grid: GridContainer = $DialogPanel/DialogSafeArea/VBox/ChoicesScroll/ChoicesGrid
+@onready var choices_row: HBoxContainer = $DialogPanel/DialogSafeArea/VBox/ChoicesRow
+@onready var or_divider: CenterContainer = $DialogPanel/DialogSafeArea/VBox/ChoicesRow/OrDivider
+@onready var last_log_label: Label = $DialogPanel/DialogSafeArea/VBox/BottomRow/LastLogLabel
+@onready var bottom_log_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/BottomLogButton
+@onready var bottom_menu_button: Button = $DialogPanel/DialogSafeArea/VBox/BottomRow/BottomMenuButton
+
+@onready var echo_overlay: Control = $EchoOverlay
+@onready var echo_title_label: Label = $EchoOverlay/Center/EchoCard/VBox/EchoTitleLabel
+@onready var echo_body_label: Label = $EchoOverlay/Center/EchoCard/VBox/EchoBodyLabel
+@onready var echo_delta_label: Label = $EchoOverlay/Center/EchoCard/VBox/EchoDeltaLabel
+@onready var echo_ok_button: Button = $EchoOverlay/Center/EchoCard/VBox/EchoOkButton
 
 @onready var stat_tooltip_popup: StatTooltipPopup = $StatTooltipPopup
 @onready var history_popup: HistoryPopup = $HistoryPopup
 
 var _is_transitioning: bool = false
 var _banner_tween: Tween = null
-var _echo_tween: Tween = null
+var _delta_tween: Tween = null
 var _active_choices: Array[WeekChoiceData] = []
+var _left_card: ChoiceCard = null
+var _right_card: ChoiceCard = null
 
 
 func _ready() -> void:
@@ -41,25 +53,30 @@ func _ready() -> void:
 	GameState.time_changed.connect(_on_time_changed)
 	GameState.stage_changed.connect(_on_stage_changed)
 	GameState.week_choices_changed.connect(_on_week_choices_changed)
+	GameState.choice_resolved.connect(_on_choice_resolved)
 	GameState.echo_triggered.connect(_on_echo_triggered)
 	GameState.ending_triggered.connect(_on_ending_triggered)
 
 	hud_bar.stat_pressed.connect(func(sk: String) -> void: stat_tooltip_popup.show_stat(sk))
 	hud_bar.nutrition_pressed.connect(func() -> void: stat_tooltip_popup.show_nutrition())
-	hud_bar.history_pressed.connect(func() -> void:
+	hud_bar.history_pressed.connect(_open_history)
+	bottom_log_button.pressed.connect(_open_history)
+	bottom_menu_button.pressed.connect(func() -> void:
 		AudioManager.play_sfx("sfx_click", -5.0)
-		history_popup.open_popup()
+		get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 	)
+	echo_ok_button.pressed.connect(_dismiss_echo_overlay)
 
 	stage_banner.visible = false
 	stage_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	echo_panel.visible = false
-	echo_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	delta_toast_label.visible = false
+	echo_overlay.visible = false
 
 	hud_bar.update_stats(GameState.stats)
 	hud_bar.update_nutrition(GameState.get_nutrition_snapshot())
 	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage)
 	_apply_stage_visuals(GameState.current_stage, GameState.age)
+	_update_last_log_line()
 
 	if GameState.is_game_over:
 		get_tree().change_scene_to_file("res://scenes/EndingScreen.tscn")
@@ -71,25 +88,33 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if echo_overlay.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var ek: InputEventKey = event as InputEventKey
+			if ek.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE]:
+				get_viewport().set_input_as_handled()
+				_dismiss_echo_overlay()
+		return
 	if _is_transitioning or stat_tooltip_popup.visible or history_popup.visible:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke: InputEventKey = event as InputEventKey
-		var slot: int = -1
-		match ke.keycode:
-			KEY_1, KEY_KP_1: slot = 0
-			KEY_2, KEY_KP_2: slot = 1
-			KEY_3, KEY_KP_3: slot = 2
-			KEY_4, KEY_KP_4: slot = 3
-			KEY_5, KEY_KP_5: slot = 4
-			KEY_6, KEY_KP_6: slot = 5
-			KEY_7, KEY_KP_7: slot = 6
-			KEY_8, KEY_KP_8: slot = 7
-			KEY_9, KEY_KP_9: slot = 8
-			KEY_0, KEY_KP_0: slot = 9
-		if slot >= 0 and slot < _active_choices.size():
+		if ke.keycode in [KEY_1, KEY_KP_1, KEY_A, KEY_LEFT] and _active_choices.size() >= 1:
 			get_viewport().set_input_as_handled()
-			_on_choice_selected(_active_choices[slot])
+			_on_choice_selected(_active_choices[0], 0)
+		elif ke.keycode in [KEY_2, KEY_KP_2, KEY_D, KEY_RIGHT] and _active_choices.size() >= 2:
+			get_viewport().set_input_as_handled()
+			_on_choice_selected(_active_choices[1], 1)
+
+
+func _open_history() -> void:
+	AudioManager.play_sfx("sfx_click", -5.0)
+	history_popup.open_popup()
+
+
+func _dismiss_echo_overlay() -> void:
+	AudioManager.play_sfx("sfx_click", -5.0)
+	echo_overlay.visible = false
 
 
 func _apply_stage_visuals(stage_key: String, target_age: int) -> void:
@@ -123,30 +148,62 @@ func _on_week_choices_changed(choices: Array[WeekChoiceData]) -> void:
 	_active_choices = choices.duplicate()
 	_apply_stage_visuals(GameState.current_stage, GameState.age)
 	hud_bar.update_time(GameState.age, GameState.week, GameState.current_stage)
-	event_title_label.text = "Выбери 1 из 10 действий на неделю (1–9, 0)"
+	event_title_label.text = "Дилемма недели: выбери один из двух шагов"
 	event_meta_label.text = "%d лет • Неделя %d" % [GameState.age, GameState.week]
+	_update_last_log_line()
 
-	for ch in choices_grid.get_children():
-		ch.queue_free()
-	for idx in range(_active_choices.size()):
-		var card: ChoiceCard = CHOICE_CARD_SCENE.instantiate() as ChoiceCard
-		card.setup(_active_choices[idx], idx)
-		card.choice_selected.connect(_on_choice_selected)
-		choices_grid.add_child(card)
+	if _left_card != null:
+		_left_card.queue_free()
+		_left_card = null
+	if _right_card != null:
+		_right_card.queue_free()
+		_right_card = null
+
+	if _active_choices.size() >= 1:
+		_left_card = CHOICE_CARD_SCENE.instantiate() as ChoiceCard
+		_left_card.setup(_active_choices[0], 0)
+		_left_card.choice_selected.connect(_on_choice_selected)
+		_left_card.modulate.a = 0.0
+		choices_row.add_child(_left_card)
+		choices_row.move_child(_left_card, 0)
+
+	if _active_choices.size() >= 2:
+		_right_card = CHOICE_CARD_SCENE.instantiate() as ChoiceCard
+		_right_card.setup(_active_choices[1], 1)
+		_right_card.choice_selected.connect(_on_choice_selected)
+		_right_card.modulate.a = 0.0
+		choices_row.add_child(_right_card)
+
+	var in_tween := create_tween()
+	in_tween.set_parallel(true)
+	if _left_card != null:
+		in_tween.tween_property(_left_card, "modulate:a", 1.0, 0.2)
+	if _right_card != null:
+		in_tween.tween_property(_right_card, "modulate:a", 1.0, 0.2)
 
 
-func _on_choice_selected(choice: WeekChoiceData) -> void:
+func _on_choice_selected(choice: WeekChoiceData, slot_index: int) -> void:
 	if _is_transitioning or choice == null:
 		return
 	_is_transitioning = true
 	AudioManager.play_sfx("sfx_week_tick", -5.0)
-	for child in choices_grid.get_children():
-		if child is Button:
-			(child as Button).disabled = true
 
+	var chosen_card: ChoiceCard = _left_card if slot_index == 0 else _right_card
+	var other_card: ChoiceCard = _right_card if slot_index == 0 else _left_card
+	if _left_card != null:
+		_left_card.disabled = true
+	if _right_card != null:
+		_right_card.disabled = true
+	if chosen_card != null:
+		chosen_card.set_selected_highlight(true)
+
+	var out_tween := create_tween()
+	out_tween.set_parallel(true)
+	if other_card != null:
+		out_tween.tween_property(other_card, "modulate:a", 0.14, FADE_OUT_SEC)
 	parallax_stage.set_scrolling(true)
 	hero_sprite.set_walking(true)
-	await get_tree().create_timer(WALK_TRANSITION_SEC).timeout
+	await get_tree().create_timer(WALK_PAUSE_SEC).timeout
 	parallax_stage.set_scrolling(false)
 	hero_sprite.set_walking(false)
 
@@ -154,20 +211,57 @@ func _on_choice_selected(choice: WeekChoiceData) -> void:
 	_is_transitioning = false
 
 
+func _on_choice_resolved(delta: Dictionary, nutrition_delta: Dictionary) -> void:
+	var parts: Array[String] = _format_delta_parts(delta, nutrition_delta)
+	if parts.is_empty():
+		return
+	if _delta_tween != null and _delta_tween.is_valid():
+		_delta_tween.kill()
+	delta_toast_label.text = "  ".join(parts)
+	delta_toast_label.modulate.a = 1.0
+	delta_toast_label.visible = true
+	_delta_tween = create_tween()
+	_delta_tween.tween_interval(1.1)
+	_delta_tween.tween_property(delta_toast_label, "modulate:a", 0.0, 0.5)
+	_delta_tween.tween_callback(func() -> void: delta_toast_label.visible = false)
+
+
 func _on_echo_triggered(echo_entry: Dictionary) -> void:
-	if _echo_tween != null and _echo_tween.is_valid():
-		_echo_tween.kill()
-	echo_label.text = "%s — %s" % [
-		str(echo_entry.get("title", "Эхо")),
-		str(echo_entry.get("consequence_note", "")),
+	echo_title_label.text = str(echo_entry.get("title", "Эхо прошлого"))
+	echo_body_label.text = str(echo_entry.get("consequence_note", ""))
+	var d_raw: Variant = echo_entry.get("delta", {})
+	var parts: Array[String] = _format_delta_parts(d_raw if d_raw is Dictionary else {}, {})
+	echo_delta_label.text = " | ".join(parts) if not parts.is_empty() else ""
+	echo_overlay.visible = true
+
+
+func _format_delta_parts(delta: Dictionary, nut_delta: Dictionary) -> Array[String]:
+	var parts: Array[String] = []
+	for sk in GameState.STAT_KEYS:
+		var dv: int = int(delta.get(sk, 0))
+		if dv > 0:
+			parts.append("+%d %s" % [dv, str(GameState.STAT_LABELS[sk])])
+		elif dv < 0:
+			parts.append("%d %s" % [dv, str(GameState.STAT_LABELS[sk])])
+	var hd: float = float(nut_delta.get("height_delta_cm", 0.0))
+	if hd >= 0.05:
+		parts.append("+%.2f см рост" % hd)
+	var wd: float = float(nut_delta.get("weight_delta_kg", 0.0))
+	if absf(wd) >= 0.15:
+		parts.append("%s%.1f кг" % ["+" if wd > 0.0 else "", wd])
+	return parts
+
+
+func _update_last_log_line() -> void:
+	var last_entry: Dictionary = GameState.get_last_history_entry()
+	if last_entry.is_empty():
+		last_log_label.text = "Лог: Начало пути — сделай первый выбор."
+		return
+	last_log_label.text = "Последнее [%d л., Н.%d]: %s" % [
+		int(last_entry.get("age", 0)),
+		int(last_entry.get("week", 1)),
+		str(last_entry.get("title", "")),
 	]
-	echo_panel.modulate.a = 0.0
-	echo_panel.visible = true
-	_echo_tween = create_tween()
-	_echo_tween.tween_property(echo_panel, "modulate:a", 1.0, 0.2)
-	_echo_tween.tween_interval(3.0)
-	_echo_tween.tween_property(echo_panel, "modulate:a", 0.0, 0.45)
-	_echo_tween.tween_callback(func() -> void: echo_panel.visible = false)
 
 
 func _on_ending_triggered(_ending: Dictionary) -> void:

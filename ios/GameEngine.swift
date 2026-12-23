@@ -105,7 +105,10 @@ final class GameEngine: ObservableObject {
         showHistory = false
         showGallery = false
         activeTooltip = nil
-        echoBannerText = nil
+        activeEcho = nil
+        lastDeltaText = nil
+        selectedChoiceID = nil
+        isTransitioning = false
         stageBannerText = nil
         generateAndStoreWeekChoices()
         saveState()
@@ -119,9 +122,27 @@ final class GameEngine: ObservableObject {
         impactLight.impactOccurred()
     }
 
+    func selectChoice(_ choice: WeekChoice) {
+        guard !isTransitioning && !state.isGameOver && activeEcho == nil else { return }
+        isTransitioning = true
+        selectedChoiceID = choice.id
+        impactLight.impactOccurred()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 190_000_000)
+            guard let self = self else { return }
+            self.applyChoice(choice)
+            self.selectedChoiceID = nil
+            self.isTransitioning = false
+        }
+    }
+
+    func dismissEcho() {
+        impactLight.impactOccurred()
+        activeEcho = nil
+    }
+
     func applyChoice(_ choice: WeekChoice) {
         guard !state.isGameOver else { return }
-        impactLight.impactOccurred()
 
         var appliedDelta: [String: Int] = [:]
         for key in StatKey.allCases {
@@ -245,7 +266,7 @@ final class GameEngine: ObservableObject {
         saveState()
     }
 
-    // MARK: - Week Generator (Exact 10 Unique Choices + Anti-Dup + Food Guarantee)
+    // MARK: - Week Generator (Exact 2 Unique Contrasting Choices + 20-Choice Anti-Dup + Food Every 2–3 Weeks)
 
     private func restoreOrGenerateChoices() {
         let restored = state.currentChoiceIDs.compactMap { choicesByID[$0] }
@@ -259,52 +280,80 @@ final class GameEngine: ObservableObject {
     private func generateAndStoreWeekChoices() {
         var picked: [WeekChoice] = []
         var pickedIDs = Set<String>()
-        var recentSet = Set<String>()
-        for wk in state.recentWeeksIDs {
-            for cid in wk { recentSet.insert(cid) }
-        }
+        let recentSet = Set(state.recentChoiceIDs)
         let lastSet = Set(state.lastWeekIDs)
 
         let stagePool = choicesByStage[state.stage] ?? []
         let eligible = stagePool.filter { isEligible($0) }
-        let eligibleFoodCount = eligible.filter { $0.isFood }.count
-        var foodTarget = eligibleFoodCount >= 2 ? 2 : (eligibleFoodCount >= 1 ? 1 : 0)
-        if state.nutrition.nutritionQuality < 40.0 && eligibleFoodCount >= 2 {
-            foodTarget = 2
-        }
+        let eligibleFood = eligible.filter { $0.isFood }
 
-        for tier in 0...2 {
-            let currentFood = picked.filter { $0.isFood }.count
-            if currentFood >= foodTarget { break }
-            let foodCandidates = eligible.filter { item in
-                guard item.isFood && !pickedIDs.contains(item.id) else { return false }
-                if tier == 0 && recentSet.contains(item.id) { return false }
-                if tier == 1 && lastSet.contains(item.id) { return false }
-                return true
+        var needFood = false
+        if !eligibleFood.isEmpty {
+            if state.weeksSinceFood >= 2 {
+                needFood = true
+            } else if state.nutrition.nutritionQuality < 40.0 && state.weeksSinceFood >= 1 {
+                needFood = true
+            } else if state.weeksSinceFood == 1 && Double.random(in: 0.0..<1.0) < 0.35 {
+                needFood = true
             }
-            fillWeighted(from: foodCandidates, needed: foodTarget - currentFood, into: &picked, pickedIDs: &pickedIDs)
         }
 
-        let tiers: [[WeekChoice]] = [eligible, eligible, eligible, stagePool, allChoices]
-        for (idx, source) in tiers.enumerated() {
-            if picked.count >= AppConstants.choicesPerWeek { break }
-            let candidates = source.filter { item in
-                guard !pickedIDs.contains(item.id) else { return false }
-                if idx == 0 && recentSet.contains(item.id) { return false }
-                if idx == 1 && lastSet.contains(item.id) { return false }
-                return true
+        if needFood {
+            if let food = pickFromTiers([
+                eligibleFood.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) },
+                eligibleFood.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) },
+                eligibleFood.filter { !pickedIDs.contains($0.id) },
+            ]) {
+                picked.append(food)
+                pickedIDs.insert(food.id)
             }
-            fillWeighted(from: candidates, needed: AppConstants.choicesPerWeek - picked.count, into: &picked, pickedIDs: &pickedIDs)
         }
 
-        picked.shuffle()
+        if picked.isEmpty {
+            if let first = pickFromTiers([
+                eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) },
+                eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) },
+                eligible.filter { !pickedIDs.contains($0.id) },
+                stagePool.filter { !pickedIDs.contains($0.id) },
+                allChoices.filter { !pickedIDs.contains($0.id) },
+            ]) {
+                picked.append(first)
+                pickedIDs.insert(first.id)
+            }
+        }
+
+        let wantContrast = Double.random(in: 0.0..<1.0) < AppConstants.contrastChance
+        var secondTiers: [[WeekChoice]] = []
+        if wantContrast, let anchor = picked.first {
+            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) && $0.contrastGroup != anchor.contrastGroup })
+            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) && $0.category != anchor.category })
+            secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) && $0.category != anchor.category })
+        }
+        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !recentSet.contains($0.id) })
+        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) && !lastSet.contains($0.id) })
+        secondTiers.append(eligible.filter { !pickedIDs.contains($0.id) })
+        secondTiers.append(stagePool.filter { !pickedIDs.contains($0.id) })
+        secondTiers.append(allChoices.filter { !pickedIDs.contains($0.id) })
+
+        if let second = pickFromTiers(secondTiers) {
+            picked.append(second)
+            pickedIDs.insert(second.id)
+        }
+
+        if picked.count == 2 && Bool.random() {
+            picked.swapAt(0, 1)
+        }
+
+        let sawFood = picked.contains { $0.isFood }
+        state.weeksSinceFood = sawFood ? 0 : (state.weeksSinceFood + 1)
+
         let ids = picked.map { $0.id }
         currentChoices = picked
         state.currentChoiceIDs = ids
         state.lastWeekIDs = ids
-        state.recentWeeksIDs.append(ids)
-        while state.recentWeeksIDs.count > AppConstants.recentWeeksMemory {
-            state.recentWeeksIDs.removeFirst()
+        state.recentChoiceIDs.append(contentsOf: ids)
+        while state.recentChoiceIDs.count > AppConstants.recentChoiceMemory {
+            state.recentChoiceIDs.removeFirst()
         }
     }
 
@@ -330,28 +379,20 @@ final class GameEngine: ObservableObject {
         return w
     }
 
-    private func fillWeighted(from candidates: [WeekChoice], needed: Int, into picked: inout [WeekChoice], pickedIDs: inout Set<String>) {
-        guard needed > 0 && !candidates.isEmpty else { return }
-        var pool = candidates
-        var added = 0
-        while added < needed && !pool.isEmpty {
-            let totalW = pool.reduce(0.0) { $0 + itemWeight($1) }
+    private func pickFromTiers(_ tiers: [[WeekChoice]]) -> WeekChoice? {
+        for candidates in tiers where !candidates.isEmpty {
+            let totalW = candidates.reduce(0.0) { $0 + itemWeight($1) }
             let roll = Double.random(in: 0.0..<max(totalW, 0.0001))
             var acc = 0.0
-            var chosenIndex = pool.count - 1
-            for (idx, item) in pool.enumerated() {
+            for item in candidates {
                 acc += itemWeight(item)
                 if roll <= acc {
-                    chosenIndex = idx
-                    break
+                    return item
                 }
             }
-            let chosen = pool.remove(at: chosenIndex)
-            if pickedIDs.contains(chosen.id) { continue }
-            picked.append(chosen)
-            pickedIDs.insert(chosen.id)
-            added += 1
+            return candidates.last
         }
+        return nil
     }
 
     // MARK: - Delayed Echoes
@@ -741,13 +782,32 @@ final class GameEngine: ObservableObject {
         )
     }
 
-    private func showEchoBanner(_ text: String) {
+    private func formatDeltaLine(delta: [String: Int], weightDeltaKg: Double, qualityDelta: Double) -> String {
+        var parts: [String] = []
+        for sk in StatKey.allCases {
+            let dv = delta[sk.rawValue] ?? 0
+            if dv != 0 {
+                parts.append(dv > 0 ? "+\(dv) \(sk.label)" : "\(dv) \(sk.label)")
+            }
+        }
+        if abs(qualityDelta) >= 0.5 {
+            parts.append(String(format: "%@%.0f%% пит.", qualityDelta > 0 ? "+" : "", qualityDelta))
+        }
+        if abs(weightDeltaKg) >= 0.15 {
+            parts.append(String(format: "%@%.1f кг", weightDeltaKg > 0 ? "+" : "", weightDeltaKg))
+        }
+        return parts.joined(separator: "  ")
+    }
+
+    private func showDeltaToast(delta: [String: Int], weightDeltaKg: Double, qualityDelta: Double) {
+        let line = formatDeltaLine(delta: delta, weightDeltaKg: weightDeltaKg, qualityDelta: qualityDelta)
+        guard !line.isEmpty else { return }
         echoTask?.cancel()
-        echoBannerText = text
+        lastDeltaText = line
         echoTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 3_600_000_000)
+            try? await Task.sleep(nanoseconds: 1_900_000_000)
             guard !Task.isCancelled else { return }
-            self?.echoBannerText = nil
+            self?.lastDeltaText = nil
         }
     }
 

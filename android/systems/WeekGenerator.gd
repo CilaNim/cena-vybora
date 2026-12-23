@@ -1,13 +1,16 @@
 class_name WeekGenerator
 extends RefCounted
 
-## Generates exactly 10 unique weekly choices with 12-week anti-duplication, food guarantee, and delayed echoes.
+## Generates exactly 2 unique contrasting weekly choices from the full pool (v1.4.0).
+## Keeps a 20-choice anti-duplicate memory (10 past weeks) and schedules food ~every 2-3 weeks.
 
-const CHOICES_PER_WEEK: int = 10
-const RECENT_WEEKS_MEMORY: int = 12
+const CHOICES_PER_WEEK: int = 2
+const RECENT_CHOICE_MEMORY: int = 20
+const CONTRAST_CHANCE: float = 0.68
 
-var recent_weeks_ids: Array[Array] = []
+var recent_choice_ids: Array[String] = []
 var last_week_ids: Array[String] = []
+var weeks_since_food: int = 0
 var delayed_echoes: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 
@@ -17,8 +20,9 @@ func _init() -> void:
 
 
 func reset() -> void:
-	recent_weeks_ids.clear()
+	recent_choice_ids.clear()
 	last_week_ids.clear()
+	weeks_since_food = 0
 	delayed_echoes.clear()
 
 
@@ -60,74 +64,148 @@ func generate_week(
 ) -> Array[WeekChoiceData]:
 	var picked: Array[WeekChoiceData] = []
 	var picked_ids: Dictionary = {}
-	var recent_set: Dictionary = _build_recent_set()
+	var recent_set: Dictionary = _array_to_set(recent_choice_ids)
 	var last_set: Dictionary = _array_to_set(last_week_ids)
 
 	var stage_pool: Array[WeekChoiceData] = db.get_stage_choices(stage)
 	var eligible: Array[WeekChoiceData] = []
+	var eligible_food: Array[WeekChoiceData] = []
 	for item in stage_pool:
 		if _is_eligible(item, age, stats, flags):
 			eligible.append(item)
+			if item.is_food():
+				eligible_food.append(item)
 
-	var food_target: int = 2 if _count_food(eligible) >= 2 else (1 if _count_food(eligible) >= 1 else 0)
-	if nutrition_quality < 40.0 and _count_food(eligible) >= 2:
-		food_target = 2
+	# Guarantee food roughly once every 2-3 weeks (or sooner when nutrition is poor).
+	var need_food_slot: bool = false
+	if not eligible_food.is_empty():
+		if weeks_since_food >= 2:
+			need_food_slot = true
+		elif nutrition_quality < 40.0 and weeks_since_food >= 1:
+			need_food_slot = true
+		elif weeks_since_food == 1 and _rng.randf() < 0.35:
+			need_food_slot = true
 
-	# Tiered food guarantee: prefer not in 12-week history, then not in last week, then any eligible food.
-	for tier in [0, 1, 2]:
-		if _count_food(picked) >= food_target:
-			break
-		var food_candidates: Array[WeekChoiceData] = []
-		for item in eligible:
-			if not item.is_food() or picked_ids.has(item.id):
-				continue
-			if tier == 0 and recent_set.has(item.id):
-				continue
-			if tier == 1 and last_set.has(item.id):
-				continue
-			food_candidates.append(item)
-		_fill_weighted(food_candidates, picked, picked_ids, food_target - _count_food(picked), stats, nutrition_quality)
+	if need_food_slot:
+		var food_choice: WeekChoiceData = _pick_from_tiers(
+			[
+				_filter_food_only(eligible_food, recent_set, picked_ids),
+				_filter_food_only(eligible_food, last_set, picked_ids),
+				_filter_food_only(eligible_food, {}, picked_ids),
+			],
+			stats,
+			nutrition_quality
+		)
+		if food_choice != null:
+			picked.append(food_choice)
+			picked_ids[food_choice.id] = true
 
-	# Fill remaining slots up to CHOICES_PER_WEEK using strict anti-duplicate tiers.
-	var non_food_tiers: Array[Array] = [
-		eligible,
-		eligible,
-		eligible,
-		stage_pool,
-		db.all_choices,
-	]
-	for t_idx in range(non_food_tiers.size()):
-		if picked.size() >= CHOICES_PER_WEEK:
-			break
-		var source_list: Array = non_food_tiers[t_idx]
-		var candidates: Array[WeekChoiceData] = []
-		for entry in source_list:
-			var item: WeekChoiceData = entry as WeekChoiceData
-			if item == null or picked_ids.has(item.id):
-				continue
-			if t_idx == 0 and recent_set.has(item.id):
-				continue
-			if t_idx == 1 and last_set.has(item.id):
-				continue
-			candidates.append(item)
-		_fill_weighted(candidates, picked, picked_ids, CHOICES_PER_WEEK - picked.size(), stats, nutrition_quality)
+	# Pick first slot if not filled by the food guarantee.
+	if picked.is_empty():
+		var first_choice: WeekChoiceData = _pick_from_tiers(
+			[
+				_filter_pool(eligible, recent_set, picked_ids),
+				_filter_pool(eligible, last_set, picked_ids),
+				_filter_pool(eligible, {}, picked_ids),
+				_filter_pool(stage_pool, {}, picked_ids),
+				_filter_pool(db.all_choices, {}, picked_ids),
+			],
+			stats,
+			nutrition_quality
+		)
+		if first_choice != null:
+			picked.append(first_choice)
+			picked_ids[first_choice.id] = true
 
-	# Shuffle slots so food choices are mixed organically across the 2x5 grid.
-	for i in range(picked.size() - 1, 0, -1):
-		var j: int = _rng.randi_range(0, i)
-		var tmp: WeekChoiceData = picked[i]
-		picked[i] = picked[j]
-		picked[j] = tmp
+	# Pick second slot with ~68% chance to contrast category & dilemma axis.
+	var want_contrast: bool = _rng.randf() < CONTRAST_CHANCE
+	var first_item: WeekChoiceData = picked[0] if not picked.is_empty() else null
+	var second_tiers: Array[Array] = []
+	if want_contrast and first_item != null:
+		second_tiers.append(_filter_contrast(eligible, recent_set, picked_ids, first_item, true))
+		second_tiers.append(_filter_contrast(eligible, recent_set, picked_ids, first_item, false))
+		second_tiers.append(_filter_contrast(eligible, last_set, picked_ids, first_item, false))
+	second_tiers.append(_filter_pool(eligible, recent_set, picked_ids))
+	second_tiers.append(_filter_pool(eligible, last_set, picked_ids))
+	second_tiers.append(_filter_pool(eligible, {}, picked_ids))
+	second_tiers.append(_filter_pool(stage_pool, {}, picked_ids))
+	second_tiers.append(_filter_pool(db.all_choices, {}, picked_ids))
 
+	var second_choice: WeekChoiceData = _pick_from_tiers(second_tiers, stats, nutrition_quality)
+	if second_choice != null:
+		picked.append(second_choice)
+		picked_ids[second_choice.id] = true
+
+	# Randomize left/right order so guaranteed food doesn't always sit on the left.
+	if picked.size() == 2 and _rng.randf() < 0.5:
+		var tmp: WeekChoiceData = picked[0]
+		picked[0] = picked[1]
+		picked[1] = tmp
+
+	var saw_food: bool = false
 	var ids_this_week: Array[String] = []
 	for item in picked:
 		ids_this_week.append(item.id)
+		recent_choice_ids.append(item.id)
+		if item.is_food():
+			saw_food = true
+	weeks_since_food = 0 if saw_food else (weeks_since_food + 1)
+
 	last_week_ids = ids_this_week
-	recent_weeks_ids.append(ids_this_week.duplicate())
-	while recent_weeks_ids.size() > RECENT_WEEKS_MEMORY:
-		recent_weeks_ids.pop_front()
+	while recent_choice_ids.size() > RECENT_CHOICE_MEMORY:
+		recent_choice_ids.pop_front()
 
 	return picked
+
+
+func _filter_food_only(pool: Array[WeekChoiceData], exclude_set: Dictionary, picked_ids: Dictionary) -> Array[WeekChoiceData]:
+	var out: Array[WeekChoiceData] = []
+	for item in pool:
+		if item.is_food() and not picked_ids.has(item.id) and not exclude_set.has(item.id):
+			out.append(item)
+	return out
+
+
+func _filter_pool(pool: Array[WeekChoiceData], exclude_set: Dictionary, picked_ids: Dictionary) -> Array[WeekChoiceData]:
+	var out: Array[WeekChoiceData] = []
+	for item in pool:
+		if not picked_ids.has(item.id) and not exclude_set.has(item.id):
+			out.append(item)
+	return out
+
+
+func _filter_contrast(
+	pool: Array[WeekChoiceData],
+	exclude_set: Dictionary,
+	picked_ids: Dictionary,
+	anchor: WeekChoiceData,
+	strict_group: bool
+) -> Array[WeekChoiceData]:
+	var out: Array[WeekChoiceData] = []
+	var anchor_group: String = anchor.get_contrast_group()
+	for item in pool:
+		if picked_ids.has(item.id) or exclude_set.has(item.id):
+			continue
+		if strict_group:
+			if item.get_contrast_group() != anchor_group:
+				out.append(item)
+		else:
+			if item.category != anchor.category:
+				out.append(item)
+	return out
+
+
+func _pick_from_tiers(tiers: Array[Array], stats: Dictionary, nutrition_quality: float) -> WeekChoiceData:
+	for raw_tier in tiers:
+		if raw_tier.is_empty():
+			continue
+		var candidates: Array[WeekChoiceData] = []
+		for entry in raw_tier:
+			if entry is WeekChoiceData:
+				candidates.append(entry as WeekChoiceData)
+		if not candidates.is_empty():
+			return _weighted_pick(candidates, stats, nutrition_quality)
+	return null
 
 
 func _is_eligible(item: WeekChoiceData, age: int, stats: Dictionary, flags: Dictionary) -> bool:
@@ -166,53 +244,17 @@ func _compute_weight(item: WeekChoiceData, stats: Dictionary, nutrition_quality:
 	return w
 
 
-func _fill_weighted(
-	candidates: Array[WeekChoiceData],
-	picked: Array[WeekChoiceData],
-	picked_ids: Dictionary,
-	needed: int,
-	stats: Dictionary,
-	nutrition_quality: float
-) -> void:
-	if needed <= 0 or candidates.is_empty():
-		return
-	var pool: Array[WeekChoiceData] = candidates.duplicate()
-	var added: int = 0
-	while added < needed and not pool.is_empty():
-		var total_w: float = 0.0
-		for item in pool:
-			total_w += _compute_weight(item, stats, nutrition_quality)
-		var roll: float = _rng.randf() * total_w
-		var chosen_idx: int = pool.size() - 1
-		var acc: float = 0.0
-		for i in range(pool.size()):
-			acc += _compute_weight(pool[i], stats, nutrition_quality)
-			if roll <= acc:
-				chosen_idx = i
-				break
-		var chosen: WeekChoiceData = pool[chosen_idx]
-		pool.remove_at(chosen_idx)
-		if picked_ids.has(chosen.id):
-			continue
-		picked.append(chosen)
-		picked_ids[chosen.id] = true
-		added += 1
-
-
-func _count_food(items: Array[WeekChoiceData]) -> int:
-	var c: int = 0
-	for item in items:
-		if item.is_food():
-			c += 1
-	return c
-
-
-func _build_recent_set() -> Dictionary:
-	var s: Dictionary = {}
-	for week_arr in recent_weeks_ids:
-		for cid in week_arr:
-			s[str(cid)] = true
-	return s
+func _weighted_pick(candidates: Array[WeekChoiceData], stats: Dictionary, nutrition_quality: float) -> WeekChoiceData:
+	var total_w: float = 0.0
+	for item in candidates:
+		total_w += _compute_weight(item, stats, nutrition_quality)
+	var roll: float = _rng.randf() * total_w
+	var acc: float = 0.0
+	for item in candidates:
+		acc += _compute_weight(item, stats, nutrition_quality)
+		if roll <= acc:
+			return item
+	return candidates[candidates.size() - 1]
 
 
 func _array_to_set(arr: Array[String]) -> Dictionary:
@@ -223,32 +265,38 @@ func _array_to_set(arr: Array[String]) -> Dictionary:
 
 
 func export_state() -> Dictionary:
-	var hist_copy: Array = []
-	for week_arr in recent_weeks_ids:
-		hist_copy.append(week_arr.duplicate())
 	return {
-		"recent_weeks_ids": hist_copy,
+		"recent_choice_ids": recent_choice_ids.duplicate(),
 		"last_week_ids": last_week_ids.duplicate(),
+		"weeks_since_food": weeks_since_food,
 		"delayed_echoes": delayed_echoes.duplicate(true),
 	}
 
 
 func import_state(data: Dictionary) -> void:
-	recent_weeks_ids.clear()
-	var raw_recent: Variant = data.get("recent_weeks_ids", [])
-	if raw_recent is Array:
-		for week_entry in raw_recent:
-			if week_entry is Array:
-				var converted: Array[String] = []
-				for cid in week_entry:
-					converted.append(str(cid))
-				recent_weeks_ids.append(converted)
+	recent_choice_ids.clear()
+	var raw_recent: Variant = data.get("recent_choice_ids", [])
+	if raw_recent is Array and not (raw_recent as Array).is_empty():
+		for cid in raw_recent:
+			recent_choice_ids.append(str(cid))
+	else:
+		# Backward compatibility migration from v1.3.0 recent_weeks_ids nested array.
+		var raw_nested: Variant = data.get("recent_weeks_ids", [])
+		if raw_nested is Array:
+			for week_entry in raw_nested:
+				if week_entry is Array:
+					for cid in week_entry:
+						recent_choice_ids.append(str(cid))
+	while recent_choice_ids.size() > RECENT_CHOICE_MEMORY:
+		recent_choice_ids.pop_front()
 
 	last_week_ids.clear()
 	var raw_last: Variant = data.get("last_week_ids", [])
 	if raw_last is Array:
 		for cid in raw_last:
 			last_week_ids.append(str(cid))
+
+	weeks_since_food = maxi(0, int(data.get("weeks_since_food", 0)))
 
 	delayed_echoes.clear()
 	var raw_echoes: Variant = data.get("delayed_echoes", [])

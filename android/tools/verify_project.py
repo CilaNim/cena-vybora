@@ -205,16 +205,16 @@ def check_gdscript_and_metadata() -> None:
             assert not m, f"{label} in {gf}: {m.group(0)}"
 
     proj = open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()
-    assert 'config/version="1.3.0"' in proj and 'config/name="The Cost"' in proj
+    assert 'config/version="1.4.0"' in proj and 'config/name="The Cost"' in proj
     exp = open(os.path.join(ROOT, "export_presets.cfg"), encoding="utf-8").read()
-    assert 'version/code=4' in exp and 'version/name="1.3.0"' in exp and 'package/name="The Cost"' in exp
+    assert 'version/code=5' in exp and 'version/name="1.4.0"' in exp and 'package/name="The Cost"' in exp
     gs = open(os.path.join(ROOT, "scripts", "autoload", "game_state.gd"), encoding="utf-8").read()
-    assert 'APP_VERSION: String = "1.3.0"' in gs
+    assert 'APP_VERSION: String = "1.4.0"' in gs
     mm = open(os.path.join(ROOT, "scenes", "MainMenu.tscn"), encoding="utf-8").read()
-    assert 'text = "v1.3.0"' in mm and 'text = "THE COST"' in mm
+    assert 'text = "v1.4.0"' in mm and 'text = "THE COST"' in mm
     uc = open(os.path.join(ROOT, "systems", "UpdateChecker.gd"), encoding="utf-8").read()
     assert "https://api.github.com/repos/CilaNim/cena-vybora/releases/latest" in uc
-    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.3.0, title 'The Cost', and UpdateChecker URL verified")
+    print(f"PASS: {len(gd_files)} GDScript 2.0 files, version 1.4.0, title 'The Cost', and UpdateChecker URL verified")
 
 
 def main() -> None:

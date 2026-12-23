@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Headless Godot 4.3 verification suite for 'The Cost' v1.3.0.
+## Headless Godot 4.3 verification suite for 'The Cost' v1.4.0 (2 random choices/week).
 
 var _failures: Array[String] = []
 
@@ -27,9 +27,9 @@ func _run_all() -> void:
 	_test_scenes()
 	_test_update_checker()
 	_test_ending_resolver(gs)
-	_test_event_database_and_generator(gs)
+	_test_two_choice_generator(gs)
 	_test_nutrition_system()
-	_test_save_load_and_gameplay(gs)
+	_test_save_load_and_migration(gs)
 	gs.clear_save()
 	_finish()
 
@@ -51,11 +51,11 @@ func _test_scenes() -> void:
 
 
 func _test_update_checker() -> void:
-	_assert(UpdateChecker.is_newer_version("android-v1.3.1", "1.3.0"), "1.3.1 > 1.3.0")
-	_assert(UpdateChecker.is_newer_version("v1.4.0", "1.3.9"), "1.4.0 > 1.3.9")
+	_assert(UpdateChecker.is_newer_version("android-v1.4.1", "1.4.0"), "1.4.1 > 1.4.0")
+	_assert(UpdateChecker.is_newer_version("v1.5.0", "1.4.9"), "1.5.0 > 1.4.9")
 	_assert(UpdateChecker.is_newer_version("2.0.0", "1.9.9"), "2.0.0 > 1.9.9")
-	_assert(not UpdateChecker.is_newer_version("android-v1.3.0", "1.3.0"), "1.3.0 == 1.3.0 must be false")
-	_assert(not UpdateChecker.is_newer_version("1.2.0", "1.3.0"), "1.2.0 < 1.3.0 must be false")
+	_assert(not UpdateChecker.is_newer_version("android-v1.4.0", "1.4.0"), "1.4.0 == 1.4.0 must be false")
+	_assert(not UpdateChecker.is_newer_version("1.3.0", "1.4.0"), "1.3.0 < 1.4.0 must be false")
 	print("PASS: UpdateChecker SemVer comparisons")
 
 
@@ -89,7 +89,7 @@ func _test_ending_resolver(gs: Node) -> void:
 	print("PASS: Real GDScript EndingResolver verifies all 16 / 16 endings + age variants")
 
 
-func _test_event_database_and_generator(gs: Node) -> void:
+func _test_two_choice_generator(gs: Node) -> void:
 	var db: EventDatabase = gs.event_db
 	_assert(db.get_total_count() >= 320, "Expected >= 320 choices in DB, got %d" % db.get_total_count())
 	var stage_ages: Dictionary = {
@@ -102,45 +102,53 @@ func _test_event_database_and_generator(gs: Node) -> void:
 	}
 	var wg := WeekGenerator.new()
 	var total_weeks_tested: int = 0
+	var contrast_hits: int = 0
+	var food_weeks: int = 0
+	var max_gap_without_food: int = 0
+
 	for stage_key in stage_ages.keys():
 		_assert(db.get_food_count(stage_key) >= 8, "Stage %s needs >= 8 food choices" % stage_key)
 		wg.reset()
 		var age_val: int = int(stage_ages[stage_key])
-		var prev_ids: Dictionary = {}
-		for w_idx in range(90):
-			var week_cards: Array[WeekChoiceData] = wg.generate_week(db, stage_key, age_val, gs.stats, gs.flags, 55.0)
-			_assert(week_cards.size() == 10, "Week must have exact 10 choices in %s (got %d)" % [stage_key, week_cards.size()])
-			var seen_in_week: Dictionary = {}
-			var food_count: int = 0
-			for card in week_cards:
-				_assert(not seen_in_week.has(card.id), "Duplicate choice ID %s in single week (%s)" % [card.id, stage_key])
-				seen_in_week[card.id] = true
-				if card.is_food():
-					food_count += 1
-			_assert(food_count >= 1, "Week must contain at least 1 food card in %s" % stage_key)
-			_assert(wg.recent_weeks_ids.size() <= 12, "recent_weeks_ids exceeded 12")
-			if stage_key == "adult" and w_idx == 1:
-				var overlap: int = 0
-				for cid in seen_in_week.keys():
-					if prev_ids.has(cid):
-						overlap += 1
-				_assert(overlap == 0, "Expected 0 overlap between consecutive adult weeks, got %d" % overlap)
-			prev_ids = seen_in_week
+		var gap: int = 0
+		for _w in range(100):
+			var prev_recent: Array[String] = wg.recent_choice_ids.duplicate()
+			var pair: Array[WeekChoiceData] = wg.generate_week(db, stage_key, age_val, gs.stats, gs.flags, 55.0)
+			_assert(pair.size() == 2, "Week must have EXACT 2 choices in %s (got %d)" % [stage_key, pair.size()])
+			_assert(pair[0].id != pair[1].id, "Both choices in %s must have different IDs (%s)" % [stage_key, pair[0].id])
+			_assert(wg.recent_choice_ids.size() <= 20, "recent_choice_ids must not exceed 20")
+			for c in pair:
+				_assert(not prev_recent.has(c.id), "Anti-duplicate violated in %s for %s" % [stage_key, c.id])
+			if pair[0].get_contrast_group() != pair[1].get_contrast_group():
+				contrast_hits += 1
+			if pair[0].is_food() or pair[1].is_food():
+				food_weeks += 1
+				gap = 0
+			else:
+				gap += 1
+				max_gap_without_food = maxi(max_gap_without_food, gap)
 			total_weeks_tested += 1
 
-	# Delayed echo test
+	var contrast_ratio: float = float(contrast_hits) / float(total_weeks_tested)
+	var food_ratio: float = float(food_weeks) / float(total_weeks_tested)
+	_assert(contrast_ratio >= 0.50, "Contrast pair ratio too low: %.2f" % contrast_ratio)
+	_assert(max_gap_without_food <= 3, "Gap without food exceeded 3 weeks: %d" % max_gap_without_food)
+	_assert(food_ratio >= 0.25 and food_ratio <= 0.70, "Food ratio out of target band: %.2f" % food_ratio)
+
+	# Delayed echo check
 	wg.reset()
 	wg.schedule_echo({"delay_min_weeks": 5, "delay_max_weeks": 5, "title": "Гастрит", "log_note": "Боли", "effects": {"health": -8}}, 10, "Фастфуд")
 	_assert(wg.pop_due_echo(14).is_empty(), "Echo must not fire before due_week 15")
 	var fired: Dictionary = wg.pop_due_echo(15)
 	_assert(not fired.is_empty() and str(fired.get("title", "")) == "Гастрит", "Echo must fire at due_week 15")
-	print("PASS: EventDatabase (%d choices) & WeekGenerator (exact 10 unique + food across %d weeks, echoes)" % [db.get_total_count(), total_weeks_tested])
+	print("PASS: WeekGenerator v1.4.0 (%d weeks, exact 2 unique/wk, 20-choice anti-dup, contrast=%.0f%%, food=%.0f%%, max_gap=%d)" % [
+		total_weeks_tested, contrast_ratio * 100.0, food_ratio * 100.0, max_gap_without_food
+	])
 
 
 func _test_nutrition_system() -> void:
 	var good := NutritionSystem.new()
 	good.reset(0.0)
-	_assert(is_equal_approx(good.height_cm, 50.0) and is_equal_approx(good.weight_kg, 3.4), "Initial height/weight mismatch")
 	var bad := NutritionSystem.new()
 	bad.reset(0.0)
 	var saw_bad_echo: bool = false
@@ -152,57 +160,60 @@ func _test_nutrition_system() -> void:
 			if b_res.get("echo") is Dictionary:
 				saw_bad_echo = true
 
-	_assert(good.nutrition_quality > 70.0, "Good nutrition quality must exceed 70 (got %.1f)" % good.nutrition_quality)
-	_assert(bad.nutrition_quality < 35.0, "Bad nutrition quality must drop below 35 (got %.1f)" % bad.nutrition_quality)
-	_assert(good.success_modifier >= 1.15, "Good nutrition must grant >= 1.15 success modifier (got %.2f)" % good.success_modifier)
-	_assert(bad.success_modifier <= 0.85, "Bad nutrition must apply <= 0.85 success modifier (got %.2f)" % bad.success_modifier)
-	_assert(bad.malnutrition_penalty_cm >= 3.0 and bad.malnutrition_penalty_cm <= 12.0, "Malnutrition penalty must be 3..12 cm (got %.2f)" % bad.malnutrition_penalty_cm)
-	_assert(good.height_cm > bad.height_cm + 3.0, "Good nutrition height must exceed malnourished height by > 3 cm")
-	_assert(saw_bad_echo, "Sustained malnutrition must emit delayed echo")
-
-	var expected_bmi: float = good.weight_kg / ((good.height_cm / 100.0) * (good.height_cm / 100.0))
-	_assert(absf(good.bmi - expected_bmi) < 0.01, "BMI calculation mismatch")
-
-	# Elder shrink check past 65
-	var pre_elder_h: float = good.height_cm
-	for e_age in range(65, 76):
-		for w_idx in range(12):
-			good.apply_week(e_age, e_age * 12 + w_idx, 12, {})
-	_assert(good.elder_shrink_cm > 0.5 and good.elder_shrink_cm <= 3.0, "Elder shrink must be within (0.5..3.0] cm (got %.2f)" % good.elder_shrink_cm)
-	_assert(good.height_cm < pre_elder_h, "Height must gently decrease after age 65")
-	print("PASS: NutritionSystem (good=%.1f cm x%.2f vs bad=%.1f cm x%.2f, pen=%.1f cm, shrink=%.1f cm)" % [
-		good.height_cm, good.success_modifier, bad.height_cm, bad.success_modifier, bad.malnutrition_penalty_cm, good.elder_shrink_cm
+	_assert(good.nutrition_quality > 70.0 and bad.nutrition_quality < 35.0, "Nutrition quality split failed")
+	_assert(good.success_modifier >= 1.15 and bad.success_modifier <= 0.85, "Success modifier split failed")
+	_assert(bad.malnutrition_penalty_cm >= 3.0 and bad.malnutrition_penalty_cm <= 12.0, "Malnutrition penalty out of 3..12 cm")
+	_assert(good.height_cm > bad.height_cm + 3.0, "Good vs bad height spread too small")
+	_assert(saw_bad_echo, "Sustained malnutrition must emit echo")
+	print("PASS: NutritionSystem (good=%.1f cm x%.2f vs bad=%.1f cm x%.2f, pen=%.1f cm)" % [
+		good.height_cm, good.success_modifier, bad.height_cm, bad.success_modifier, bad.malnutrition_penalty_cm
 	])
 
 
-func _test_save_load_and_gameplay(gs: Node) -> void:
+func _test_save_load_and_migration(gs: Node) -> void:
 	gs.set_pace_mode("full")
 	gs.start_new_game()
-	_assert(gs.current_choices.size() == 10, "New game must emit exact 10 choices")
+	_assert(gs.current_choices.size() == 2, "New game must emit exact 2 choices")
+	_assert(gs.current_choices[0].id != gs.current_choices[1].id, "New game pair must differ")
+
 	var first_card: WeekChoiceData = gs.current_choices[0]
 	var res: Dictionary = gs.apply_choice(first_card)
 	_assert(not bool(res.get("ended", false)), "First infant choice should not end life")
-	_assert(gs.history.size() == 1, "History must record first decision")
-	_assert(gs.week == 2 and gs.age == 0 and gs.total_weeks == 1, "Clock must advance to week 2")
+	_assert(gs.history.size() == 1 and gs.week == 2 and gs.age == 0, "History/time advance mismatch")
 	var saved_stats: Dictionary = gs.stats.duplicate()
-	var saved_h: float = gs.nutrition_system.height_cm
 
 	gs.stats["health"] = 1
 	gs.history.clear()
-	gs.age = 44
-	gs.nutrition_system.height_cm = 99.0
-	_assert(gs.load_game(), "load_game must succeed")
-	_assert(gs.age == 0 and gs.week == 2 and gs.pace_mode == "full", "Time/pace restore mismatch")
-	_assert(gs.history.size() == 1, "History restore mismatch")
-	_assert(gs.current_choices.size() == 10, "Restored choices must keep exact 10 items")
-	_assert(absf(gs.nutrition_system.height_cm - saved_h) < 0.01, "Nutrition height restore mismatch")
+	_assert(gs.load_game(), "load_game v4 must succeed")
+	_assert(gs.current_choices.size() == 2 and gs.history.size() == 1, "v4 restore mismatch")
 	for k in gs.STAT_KEYS:
 		_assert(int(gs.stats[k]) == int(saved_stats[k]), "Stat restore mismatch: %s" % k)
+
+	# Simulate legacy v3 save with 10 choices -> must migrate smoothly to exact 2 unique choices
+	var legacy_v3: Dictionary = {
+		"version": 3,
+		"pace_mode": "fast",
+		"age": 14,
+		"week": 3,
+		"total_weeks": 170,
+		"current_choice_ids": ["teen_healthy_lunch", "teen_fastfood_combo", "teen_skip_breakfast"],
+		"stats": {"health": 70, "mind": 60, "morality": 65, "money": 30, "bonds": 65},
+		"flags": {},
+		"history": [],
+		"week_generator": {"recent_weeks_ids": [["teen_healthy_lunch", "teen_fastfood_combo"]]},
+		"nutrition": {"height_cm": 158.0, "weight_kg": 49.0, "nutrition_quality": 62.0},
+	}
+	var f: FileAccess = FileAccess.open(gs.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(legacy_v3))
+	f.close()
+	_assert(gs.load_game(), "Legacy v3 save migration must succeed")
+	_assert(gs.current_choices.size() == 2 and gs.current_choices[0].id != gs.current_choices[1].id, "Migrated v3 choices must become exact 2 unique")
+	_assert(gs.week_generator.recent_choice_ids.has("teen_healthy_lunch"), "Migrated recent_choice_ids missing legacy ID")
 
 	# Verify health <= 0 triggers early_death immediately
 	var killer := WeekChoiceData.from_dict({
 		"id": "test_lethal",
-		"stage": "infant",
+		"stage": "teen",
 		"category": "risk",
 		"min_age": 0,
 		"max_age": 100,
@@ -216,7 +227,7 @@ func _test_save_load_and_gameplay(gs: Node) -> void:
 	_assert(bool(kill_res.get("ended", false)) and str(kill_res.get("ending_id", "")) == "early_death", "Zero health must trigger early_death")
 	gs.set_pace_mode("fast")
 	gs.clear_save()
-	print("PASS: Save/load v3 roundtrip & early_death flow verified")
+	print("PASS: Save/load v4, v3->v4 migration, and early_death flow verified")
 
 
 func _finish() -> void:

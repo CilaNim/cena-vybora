@@ -20,7 +20,7 @@ func _ready() -> void:
 	_http.request_completed.connect(_on_request_completed)
 
 
-func check_for_updates(current_version: String = "1.3.0") -> void:
+func check_for_updates(current_version: String = "1.4.0") -> void:
 	if _is_checking or _http == null:
 		return
 	_is_checking = true

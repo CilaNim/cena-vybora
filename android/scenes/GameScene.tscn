@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_scene.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
@@ -26,16 +26,28 @@ border_width_bottom = 2
 border_color = Color(0.996078, 0.682353, 0.203922, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echo"]
-content_margin_left = 8.0
-content_margin_top = 3.0
-content_margin_right = 8.0
-content_margin_bottom = 3.0
-bg_color = Color(0.243137, 0.152941, 0.192157, 0.94)
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.243137, 0.152941, 0.192157, 0.97)
 border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.894118, 0.231373, 0.266667, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or_pill"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14902, 0.168627, 0.266667, 1)
+border_width_left = 1
 border_width_top = 1
 border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.894118, 0.231373, 0.266667, 1)
+border_width_bottom = 1
+border_color = Color(0.996078, 0.682353, 0.203922, 1)
 
 [node name="GameScene" type="Control"]
 layout_mode = 3
@@ -51,7 +63,7 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 52.0
-offset_bottom = 126.0
+offset_bottom = 142.0
 grow_horizontal = 2
 clip_contents = true
 mouse_filter = 2
@@ -65,16 +77,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_parallax")
-vertical_offset = -98.0
+vertical_offset = -92.0
 
 [node name="HeroSprite" type="Sprite2D" parent="StageLayer"]
 texture_filter = 1
-position = Vector2(96, 42)
-scale = Vector2(0.85, 0.85)
+position = Vector2(102, 54)
+scale = Vector2(0.95, 0.95)
 hframes = 4
 script = ExtResource("3_hero")
 
-[node name="EchoPanel" type="PanelContainer" parent="StageLayer"]
+[node name="DeltaToastLabel" type="Label" parent="StageLayer"]
 visible = false
 layout_mode = 1
 anchors_preset = 6
@@ -82,21 +94,17 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -390.0
-offset_top = -24.0
-offset_right = -10.0
-offset_bottom = 24.0
+offset_left = -420.0
+offset_top = -14.0
+offset_right = -14.0
+offset_bottom = 14.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_echo")
-
-[node name="EchoLabel" type="Label" parent="StageLayer/EchoPanel"]
-layout_mode = 2
 theme_override_colors/font_color = Color(0.996078, 0.905882, 0.380392, 1)
 theme_override_font_sizes/font_size = 16
-text = "Эхо прошлого"
-autowrap_mode = 3
+text = "+6 Здоровье"
+horizontal_alignment = 2
 
 [node name="HudSafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -141,7 +149,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 126.0
+offset_top = 142.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_bg")
@@ -149,14 +157,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_bg")
 [node name="DialogSafeArea" type="MarginContainer" parent="DialogPanel"]
 layout_mode = 2
 script = ExtResource("4_safe")
-base_left = 6
-base_top = 3
-base_right = 6
-base_bottom = 3
+base_left = 10
+base_top = 6
+base_right = 10
+base_bottom = 5
 
 [node name="VBox" type="VBoxContainer" parent="DialogPanel/DialogSafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 6
 
 [node name="HeaderRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
 layout_mode = 2
@@ -166,7 +174,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
 theme_override_font_sizes/font_size = 16
-text = "Выбери действие на неделю (1–9, 0)"
+text = "Дилемма недели: выбери один из двух шагов"
 
 [node name="EventMetaLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/HeaderRow"]
 layout_mode = 2
@@ -174,18 +182,111 @@ theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
 theme_override_font_sizes/font_size = 16
 text = "0 лет • Неделя 1"
 
-[node name="ChoicesScroll" type="ScrollContainer" parent="DialogPanel/DialogSafeArea/VBox"]
+[node name="ChoicesRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+theme_override_constants/separation = 12
 
-[node name="ChoicesGrid" type="GridContainer" parent="DialogPanel/DialogSafeArea/VBox/ChoicesScroll"]
+[node name="OrDivider" type="CenterContainer" parent="DialogPanel/DialogSafeArea/VBox/ChoicesRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="OrPill" type="PanelContainer" parent="DialogPanel/DialogSafeArea/VBox/ChoicesRow/OrDivider"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_or_pill")
+
+[node name="OrLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/ChoicesRow/OrDivider/OrPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "ИЛИ"
+horizontal_alignment = 1
+
+[node name="BottomRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LastLogLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 3
-columns = 2
+theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
+theme_override_font_sizes/font_size = 16
+text = "Лог: Начало жизни."
+text_overrun_behavior = 3
+
+[node name="BottomLogButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
+custom_minimum_size = Vector2(72, 22)
+layout_mode = 2
+focus_mode = 0
+text = "Лог"
+
+[node name="BottomMenuButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
+custom_minimum_size = Vector2(72, 22)
+layout_mode = 2
+focus_mode = 0
+text = "Меню"
+
+[node name="EchoOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="EchoOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 0.72)
+
+[node name="Center" type="CenterContainer" parent="EchoOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EchoCard" type="PanelContainer" parent="EchoOverlay/Center"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_echo")
+
+[node name="VBox" type="VBoxContainer" parent="EchoOverlay/Center/EchoCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EchoTitleLabel" type="Label" parent="EchoOverlay/Center/EchoCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "Эхо прошлого"
+
+[node name="EchoBodyLabel" type="Label" parent="EchoOverlay/Center/EchoCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.894118, 0.909804, 0.941176, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 3
+
+[node name="EchoDeltaLabel" type="Label" parent="EchoOverlay/Center/EchoCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.172549, 0.909804, 0.960784, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 3
+
+[node name="EchoOkButton" type="Button" parent="EchoOverlay/Center/EchoCard/VBox"]
+custom_minimum_size = Vector2(140, 28)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Дальше"
 
 [node name="StatTooltipPopup" type="Control" parent="."]
 visible = false
