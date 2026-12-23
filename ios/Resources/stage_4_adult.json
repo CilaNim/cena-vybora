@@ -1,0 +1,2521 @@
+[
+  {
+    "id": "adt_home_balanced",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Сбалансированный ужин дома",
+    "pro_text": "+Здоровье, +Успех, +Вес",
+    "con_text": "-Время на готовку",
+    "effects": {
+      "health": 6,
+      "mind": 4,
+      "money": 2
+    },
+    "nutrition": {
+      "quality_delta": 14,
+      "weight_delta_kg": -0.08,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.3,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Сбалансированный ужин дома",
+    "echo": null
+  },
+  {
+    "id": "adt_fish_greens",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Рыба, крупа и много зелени",
+    "pro_text": "+Сосуды, +Питание",
+    "con_text": "-Дороже полуфабрикатов",
+    "effects": {
+      "health": 7,
+      "mind": 3,
+      "money": -4
+    },
+    "nutrition": {
+      "quality_delta": 15,
+      "weight_delta_kg": -0.1,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.1,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Рыба, крупа и много зелени",
+    "echo": null
+  },
+  {
+    "id": "adt_work_canteen",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Обычный горячий обед в столовой",
+    "pro_text": "+Сытость, +Режим",
+    "con_text": "-Средняя трата",
+    "effects": {
+      "health": 4,
+      "mind": 2,
+      "money": -3
+    },
+    "nutrition": {
+      "quality_delta": 9,
+      "weight_delta_kg": 0.05,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.01
+    },
+    "weight": 1.2,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Обычный горячий обед в столовой",
+    "echo": null
+  },
+  {
+    "id": "adt_coffee_pastry",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Кофе и слойки вместо обеда",
+    "pro_text": "+Сэкономил время",
+    "con_text": "-Сахар, -Желудок",
+    "effects": {
+      "mind": 2,
+      "health": -5,
+      "money": -3
+    },
+    "nutrition": {
+      "quality_delta": -12,
+      "weight_delta_kg": 0.35,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.02
+    },
+    "weight": 1.1,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Кофе и слойки вместо обеда",
+    "echo": null
+  },
+  {
+    "id": "adt_night_fridge",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Переесть на ночь после стресса",
+    "pro_text": "+Успокоился на час",
+    "con_text": "-Вес, -Сон, -Здоровье",
+    "effects": {
+      "mind": 2,
+      "health": -6
+    },
+    "nutrition": {
+      "quality_delta": -14,
+      "weight_delta_kg": 0.6,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.02
+    },
+    "weight": 1.1,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Переесть на ночь после стресса",
+    "echo": {
+      "delay_min_weeks": 18,
+      "delay_max_weeks": 46,
+      "title": "Скачки сахара и давления",
+      "log_note": "Ночное переедание привело к тревожным анализам.",
+      "effects": {
+        "health": -12,
+        "money": -10
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_fastfood_rush",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Фастфуд в машине между встречами",
+    "pro_text": "+Успел на встречу",
+    "con_text": "-Вес, -Холестерин",
+    "effects": {
+      "money": 2,
+      "health": -6
+    },
+    "nutrition": {
+      "quality_delta": -15,
+      "weight_delta_kg": 0.55,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.02
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Фастфуд в машине между встречами",
+    "echo": {
+      "delay_min_weeks": 22,
+      "delay_max_weeks": 50,
+      "title": "Высокий холестерин и одышка",
+      "log_note": "Кардиолог велел срочно менять рацион.",
+      "effects": {
+        "health": -13,
+        "money": -12
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_strict_crash_diet",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Жёсткая голодная диета на неделю",
+    "pro_text": "+Быстро сбросил вес",
+    "con_text": "-Слабость, -Срыв, -Ум",
+    "effects": {
+      "health": -6,
+      "mind": -6
+    },
+    "nutrition": {
+      "quality_delta": -16,
+      "weight_delta_kg": -0.8,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.04
+    },
+    "weight": 0.9,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Жёсткая голодная диета на неделю",
+    "echo": null
+  },
+  {
+    "id": "adt_beer_weekend",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Выпить пива с жареной закуской",
+    "pro_text": "+Расслабил голову",
+    "con_text": "-Вес, -Печень, -Деньги",
+    "effects": {
+      "mind": 3,
+      "health": -6,
+      "money": -6
+    },
+    "nutrition": {
+      "quality_delta": -13,
+      "weight_delta_kg": 0.5,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.02
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Выпить пива с жареной закуской",
+    "echo": null
+  },
+  {
+    "id": "adt_soup_salads",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Овощной суп и отварное мясо",
+    "pro_text": "+Норма веса, +Энергия",
+    "con_text": "-Скучный рацион",
+    "effects": {
+      "health": 6,
+      "mind": 2,
+      "money": 1
+    },
+    "nutrition": {
+      "quality_delta": 12,
+      "weight_delta_kg": -0.2,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.02
+    },
+    "weight": 1.1,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Овощной суп и отварное мясо",
+    "echo": null
+  },
+  {
+    "id": "adt_family_dinner",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Собрать всех за домашним ужином",
+    "pro_text": "+Связи, +Питание",
+    "con_text": "-Продукты и готовка",
+    "effects": {
+      "bonds": 7,
+      "health": 4,
+      "money": -5
+    },
+    "nutrition": {
+      "quality_delta": 12,
+      "weight_delta_kg": 0.05,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.02
+    },
+    "weight": 1.1,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Собрать всех за домашним ужином",
+    "echo": null
+  },
+  {
+    "id": "adt_skip_water",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Весь день на одном крепком кофе",
+    "pro_text": "+Бодрость до вечера",
+    "con_text": "-Головная боль, -Сердце",
+    "effects": {
+      "health": -6,
+      "mind": -3
+    },
+    "nutrition": {
+      "quality_delta": -12,
+      "weight_delta_kg": 0.0,
+      "height_bonus_cm": 0.0,
+      "success_bonus": -0.03
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Весь день на одном крепком кофе",
+    "echo": null
+  },
+  {
+    "id": "adt_berry_nuts",
+    "stage": "adult",
+    "category": "food",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Кефир, орехи и яблоко на перекус",
+    "pro_text": "+Полезный перекус",
+    "con_text": "-Немного калорий",
+    "effects": {
+      "health": 4,
+      "mind": 2
+    },
+    "nutrition": {
+      "quality_delta": 10,
+      "weight_delta_kg": -0.05,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.02
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Кефир, орехи и яблоко на перекус",
+    "echo": null
+  },
+  {
+    "id": "adt_take_project",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Взять крупный рабочий проект",
+    "pro_text": "+Доход, +Карьера",
+    "con_text": "-Стресс, -Нет вечеров",
+    "effects": {
+      "money": 14,
+      "health": -4,
+      "bonds": -3
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": 0,
+      "height_bonus_cm": 0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.2,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Взять крупный рабочий проект",
+    "echo": null
+  },
+  {
+    "id": "adt_delegate_task",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 28,
+    "max_age": 59,
+    "title": "Передать рутину коллеге",
+    "pro_text": "+Время, +Рассудок",
+    "con_text": "-Риск чужой ошибки",
+    "effects": {
+      "mind": 5,
+      "health": 3,
+      "money": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Передать рутину коллеге",
+    "echo": null
+  },
+  {
+    "id": "adt_hide_report_err",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Скрыть ошибку в квартальном отчёте",
+    "pro_text": "+Спокойная неделя",
+    "con_text": "-Риск крупного скандала",
+    "effects": {
+      "morality": -10,
+      "money": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "lied_to_boss"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Скрыть ошибку в квартальном отчёте",
+    "echo": {
+      "delay_min_weeks": 10,
+      "delay_max_weeks": 30,
+      "title": "Аудит вскрыл ошибку в отчёте",
+      "log_note": "Пришлось отвечать за подлог, штраф и выговор.",
+      "effects": {
+        "money": -18,
+        "morality": -9,
+        "mind": -10
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_admit_mistake",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Признать рабочую ошибку сразу",
+    "pro_text": "+Доверие, +Мораль",
+    "con_text": "-Срезали премию",
+    "effects": {
+      "morality": 8,
+      "money": -6,
+      "bonds": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Признать рабочую ошибку сразу",
+    "echo": null
+  },
+  {
+    "id": "adt_change_career",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 28,
+    "max_age": 50,
+    "title": "Сменить профессию ради смысла",
+    "pro_text": "+Рассудок, +Рост позже",
+    "con_text": "-Просадка дохода",
+    "effects": {
+      "mind": 9,
+      "money": -12,
+      "health": 3
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": 0,
+      "height_bonus_cm": 0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Сменить профессию ради смысла",
+    "echo": null
+  },
+  {
+    "id": "adt_pay_mortgage",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Внести досрочный платёж по жилью",
+    "pro_text": "+Меньше долга",
+    "con_text": "-Пусто на счёте",
+    "effects": {
+      "money": -10,
+      "mind": 6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "has_mortgage"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Внести досрочный платёж по жилью",
+    "echo": null
+  },
+  {
+    "id": "adt_take_mortgage",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 48,
+    "title": "Оформить ипотеку на квартиру",
+    "pro_text": "+Своё жильё, +Стабильность",
+    "con_text": "-Долг на 15 лет",
+    "effects": {
+      "bonds": 7,
+      "mind": 4,
+      "money": -16
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [
+      "has_mortgage"
+    ],
+    "add_flags": [
+      "has_mortgage"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Оформить ипотеку на квартиру",
+    "echo": null
+  },
+  {
+    "id": "adt_start_business",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 55,
+    "title": "Открыть небольшое своё дело",
+    "pro_text": "+Шанс дохода",
+    "con_text": "-Большой риск потерь",
+    "effects": {
+      "money": -14,
+      "mind": 4,
+      "health": -4
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": 0,
+      "height_bonus_cm": 0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [
+      "owns_business"
+    ],
+    "add_flags": [
+      "owns_business"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Открыть небольшое своё дело",
+    "echo": null
+  },
+  {
+    "id": "adt_honest_close_biz",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 28,
+    "max_age": 59,
+    "title": "Честно закрыть убыточное дело",
+    "pro_text": "+Чистая совесть",
+    "con_text": "-Потеря вложений",
+    "effects": {
+      "morality": 9,
+      "money": -16,
+      "mind": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "owns_business"
+    ],
+    "forbid_flags": [],
+    "add_flags": [
+      "honest_bankruptcy"
+    ],
+    "remove_flags": [
+      "owns_business"
+    ],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Честно закрыть убыточное дело",
+    "echo": null
+  },
+  {
+    "id": "adt_shady_tender",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Подписать откат ради контракта",
+    "pro_text": "+Большие деньги",
+    "con_text": "-Мораль, -Риск тюрьмы",
+    "effects": {
+      "money": 22,
+      "morality": -15
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "took_shady_loan"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Подписать откат ради контракта",
+    "echo": {
+      "delay_min_weeks": 18,
+      "delay_max_weeks": 48,
+      "title": "Уголовная проверка по контракту",
+      "log_note": "Штрафы, арест счетов и удар по семье.",
+      "effects": {
+        "money": -28,
+        "morality": -12,
+        "bonds": -10,
+        "mind": -12
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_refuse_bribe",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Отказаться от взятки на сделке",
+    "pro_text": "+Уважение, +Мораль",
+    "con_text": "-Сорвался доход",
+    "effects": {
+      "morality": 10,
+      "money": -6,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отказаться от взятки на сделке",
+    "echo": null
+  },
+  {
+    "id": "adt_invest_index",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Отложить часть дохода в накопления",
+    "pro_text": "+Запас к старости",
+    "con_text": "-Нельзя тратить сейчас",
+    "effects": {
+      "money": 9,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отложить часть дохода в накопления",
+    "echo": null
+  },
+  {
+    "id": "adt_burnout_push",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Работать без отпуска третий квартал",
+    "pro_text": "+Прибавка и статус",
+    "con_text": "-Выгорание, -Сердце",
+    "effects": {
+      "money": 16,
+      "health": -11,
+      "mind": -8
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "burned_out"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Работать без отпуска третий квартал",
+    "echo": {
+      "delay_min_weeks": 14,
+      "delay_max_weeks": 36,
+      "title": "Тяжёлое выгорание и скачок давления",
+      "log_note": "Пришлось брать больничный и платить за лекарства.",
+      "effects": {
+        "health": -14,
+        "mind": -10,
+        "money": -10
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_take_vacation",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Уехать в настоящий отпуск на неделю",
+    "pro_text": "+Здоровье, +Рассудок",
+    "con_text": "-Деньги на поездку",
+    "effects": {
+      "health": 8,
+      "mind": 10,
+      "money": -10,
+      "bonds": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [
+      "burned_out"
+    ],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Уехать в настоящий отпуск на неделю",
+    "echo": null
+  },
+  {
+    "id": "adt_learn_new_tool",
+    "stage": "adult",
+    "category": "study",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Освоить новый рабочий инструмент",
+    "pro_text": "+Ценность, +Успех",
+    "con_text": "-Два свободных вечера",
+    "effects": {
+      "mind": 5,
+      "money": 5
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": 0,
+      "height_bonus_cm": 0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Освоить новый рабочий инструмент",
+    "echo": null
+  },
+  {
+    "id": "adt_salary_cut_survive",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Урезать траты в трудный сезон",
+    "pro_text": "+Удержал бюджет",
+    "con_text": "-Скромный быт",
+    "effects": {
+      "money": 7,
+      "mind": -3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Урезать траты в трудный сезон",
+    "echo": null
+  },
+  {
+    "id": "adt_lend_big_rel",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Одолжить крупную сумму родне",
+    "pro_text": "+Поддержал своих",
+    "con_text": "-Риск невозврата",
+    "effects": {
+      "bonds": 8,
+      "money": -12,
+      "morality": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Одолжить крупную сумму родне",
+    "echo": {
+      "delay_min_weeks": 20,
+      "delay_max_weeks": 48,
+      "title": "Старый долг вернули частично",
+      "log_note": "Потерял часть денег, но сохранил уважение семьи.",
+      "effects": {
+        "money": 6,
+        "bonds": 3
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_refuse_lend",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Отказать в крупном займе",
+    "pro_text": "+Целы сбережения",
+    "con_text": "-Холодок в общении",
+    "effects": {
+      "money": 3,
+      "bonds": -5,
+      "mind": 2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отказать в крупном займе",
+    "echo": null
+  },
+  {
+    "id": "adt_tax_evasion",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Скрыть часть дохода от налогов",
+    "pro_text": "+Лишняя прибыль",
+    "con_text": "-Штрафы и суд",
+    "effects": {
+      "money": 15,
+      "morality": -11
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Скрыть часть дохода от налогов",
+    "echo": {
+      "delay_min_weeks": 16,
+      "delay_max_weeks": 46,
+      "title": "Доначисление налогов и пени",
+      "log_note": "Списали крупную сумму со счёта.",
+      "effects": {
+        "money": -24,
+        "morality": -8,
+        "mind": -8
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_honest_taxes",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Оплатить налоги и счета вовремя",
+    "pro_text": "+Спокойный сон",
+    "con_text": "-Минус в кассе",
+    "effects": {
+      "money": -6,
+      "morality": 6,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Оплатить налоги и счета вовремя",
+    "echo": null
+  },
+  {
+    "id": "adt_side_consulting",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Взять консультацию вечером",
+    "pro_text": "+Прибавка денег",
+    "con_text": "-Усталость",
+    "effects": {
+      "money": 10,
+      "health": -3,
+      "mind": -1
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Взять консультацию вечером",
+    "echo": null
+  },
+  {
+    "id": "adt_sell_junk",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Продать ненужную технику дома",
+    "pro_text": "+Лишние деньги, +Порядок",
+    "con_text": "-Хлопоты с покупателями",
+    "effects": {
+      "money": 6,
+      "mind": 2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Продать ненужную технику дома",
+    "echo": null
+  },
+  {
+    "id": "adt_mentor_young",
+    "stage": "adult",
+    "category": "social",
+    "min_age": 30,
+    "max_age": 59,
+    "title": "Взять стажёра под крыло",
+    "pro_text": "+Связи, +Уважение",
+    "con_text": "-Время",
+    "effects": {
+      "bonds": 7,
+      "morality": 6,
+      "mind": 2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Взять стажёра под крыло",
+    "echo": null
+  },
+  {
+    "id": "adt_conflict_boss",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Прямо возразить начальству",
+    "pro_text": "+Самоуважение",
+    "con_text": "-Риск увольнения",
+    "effects": {
+      "mind": 4,
+      "morality": 5,
+      "money": -6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Прямо возразить начальству",
+    "echo": null
+  },
+  {
+    "id": "adt_quiet_obey",
+    "stage": "adult",
+    "category": "work",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Промолчать на нечестное задание",
+    "pro_text": "+Спокойная зарплата",
+    "con_text": "-Упал рассудок",
+    "effects": {
+      "money": 4,
+      "mind": -5,
+      "morality": -4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "lived_for_others"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Промолчать на нечестное задание",
+    "echo": null
+  },
+  {
+    "id": "adt_repair_home",
+    "stage": "adult",
+    "category": "daily",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Починить сантехнику и проводку",
+    "pro_text": "+Комфорт, +Безопасность",
+    "con_text": "-Трата на материалы",
+    "effects": {
+      "money": -7,
+      "mind": 4,
+      "health": 1
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Починить сантехнику и проводку",
+    "echo": null
+  },
+  {
+    "id": "adt_marry",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 48,
+    "title": "Оформить брак с близким человеком",
+    "pro_text": "+Семья, +Поддержка",
+    "con_text": "-Свадебные траты",
+    "effects": {
+      "bonds": 14,
+      "mind": 8,
+      "money": -14
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [
+      "married"
+    ],
+    "add_flags": [
+      "married"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Оформить брак с близким человеком",
+    "echo": null
+  },
+  {
+    "id": "adt_have_child",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 42,
+    "title": "Завести ребёнка в семье",
+    "pro_text": "+Смысл, +Связи",
+    "con_text": "-Деньги, -Недосып",
+    "effects": {
+      "bonds": 14,
+      "mind": 6,
+      "money": -14,
+      "health": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "married"
+    ],
+    "forbid_flags": [
+      "has_child"
+    ],
+    "add_flags": [
+      "has_child"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Завести ребёнка в семье",
+    "echo": null
+  },
+  {
+    "id": "adt_second_child",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 45,
+    "title": "Решиться на второго ребёнка",
+    "pro_text": "+Большая семья",
+    "con_text": "-Тяжёлый бюджет",
+    "effects": {
+      "bonds": 12,
+      "mind": 4,
+      "money": -16,
+      "health": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "has_child"
+    ],
+    "forbid_flags": [
+      "has_two_children"
+    ],
+    "add_flags": [
+      "has_two_children"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Решиться на второго ребёнка",
+    "echo": null
+  },
+  {
+    "id": "adt_kid_school_help",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 56,
+    "title": "Сделать уроки и поговорить с ребёнком",
+    "pro_text": "+Доверие, +Связи",
+    "con_text": "-Вечер без отдыха",
+    "effects": {
+      "bonds": 9,
+      "mind": 4,
+      "health": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "has_child"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Сделать уроки и поговорить с ребёнком",
+    "echo": null
+  },
+  {
+    "id": "adt_kid_sport",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 55,
+    "title": "Оплатить ребёнку секцию и форму",
+    "pro_text": "+Здоровье ребёнка",
+    "con_text": "-Заметная трата",
+    "effects": {
+      "bonds": 7,
+      "money": -8,
+      "morality": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "has_child"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Оплатить ребёнку секцию и форму",
+    "echo": null
+  },
+  {
+    "id": "adt_date_night",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Провести вечер вдвоём без дел",
+    "pro_text": "+Тёплый брак",
+    "con_text": "-Деньги на ужин",
+    "effects": {
+      "bonds": 9,
+      "mind": 7,
+      "money": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "married"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Провести вечер вдвоём без дел",
+    "echo": null
+  },
+  {
+    "id": "adt_cold_marriage",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Уйти в работу вместо разговора дома",
+    "pro_text": "+Успел дела",
+    "con_text": "-Отчуждение в браке",
+    "effects": {
+      "money": 5,
+      "bonds": -9,
+      "mind": -4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "married"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Уйти в работу вместо разговора дома",
+    "echo": null
+  },
+  {
+    "id": "adt_divorce_step",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 58,
+    "title": "Честно подать на развод",
+    "pro_text": "+Свобода и покой позже",
+    "con_text": "-Тяжёлый удар и раздел",
+    "effects": {
+      "mind": 4,
+      "bonds": -14,
+      "money": -14
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "married"
+    ],
+    "forbid_flags": [],
+    "add_flags": [
+      "divorced"
+    ],
+    "remove_flags": [
+      "married"
+    ],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Честно подать на развод",
+    "echo": null
+  },
+  {
+    "id": "adt_help_aging_mom",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 30,
+    "max_age": 59,
+    "title": "Отвезти родителей к врачу",
+    "pro_text": "+Совесть, +Близость",
+    "con_text": "-Рабочий день и траты",
+    "effects": {
+      "bonds": 9,
+      "morality": 7,
+      "money": -6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "stayed_for_family"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отвезти родителей к врачу",
+    "echo": null
+  },
+  {
+    "id": "adt_miss_parents_bday",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Пропустить день рождения родителей",
+    "pro_text": "+Успел дедлайн",
+    "con_text": "-Чувство вины",
+    "effects": {
+      "money": 4,
+      "bonds": -7,
+      "morality": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Пропустить день рождения родителей",
+    "echo": null
+  },
+  {
+    "id": "adt_fix_old_wrong",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 35,
+    "max_age": 59,
+    "title": "Извиниться за давнюю подлость",
+    "pro_text": "+Снял камень, +Мораль",
+    "con_text": "-Неловкость и гордость",
+    "effects": {
+      "morality": 12,
+      "bonds": 6,
+      "mind": 6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "betrayed_friend"
+    ],
+    "forbid_flags": [],
+    "add_flags": [
+      "fixed_old_wrong"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Извиниться за давнюю подлость",
+    "echo": null
+  },
+  {
+    "id": "adt_refuse_apology",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 35,
+    "max_age": 59,
+    "title": "Сделать вид, что прошлого не было",
+    "pro_text": "+Нет стыдного разговора",
+    "con_text": "-Мораль, -Одиночество",
+    "effects": {
+      "morality": -8,
+      "bonds": -6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "betrayed_friend"
+    ],
+    "forbid_flags": [],
+    "add_flags": [
+      "refused_to_apologize"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Сделать вид, что прошлого не было",
+    "echo": null
+  },
+  {
+    "id": "adt_old_friends_meet",
+    "stage": "adult",
+    "category": "social",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Собраться со старыми друзьями",
+    "pro_text": "+Тёплый вечер, +Связи",
+    "con_text": "-Счёт в кафе",
+    "effects": {
+      "bonds": 8,
+      "mind": 6,
+      "money": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Собраться со старыми друзьями",
+    "echo": null
+  },
+  {
+    "id": "adt_ghost_friend",
+    "stage": "adult",
+    "category": "social",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Не ответить на звонок старого друга",
+    "pro_text": "+Посидел в тишине",
+    "con_text": "-Ослабли связи",
+    "effects": {
+      "bonds": -6,
+      "mind": 1
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Не ответить на звонок старого друга",
+    "echo": null
+  },
+  {
+    "id": "adt_save_stranger",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Помочь незнакомцу в беде",
+    "pro_text": "+Совесть, +Смысл",
+    "con_text": "-Время и трата",
+    "effects": {
+      "morality": 10,
+      "money": -5,
+      "bonds": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "saved_stranger"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Помочь незнакомцу в беде",
+    "echo": null
+  },
+  {
+    "id": "adt_buy_gift_family",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Порадовать близких подарком",
+    "pro_text": "+Радость дома",
+    "con_text": "-Трата",
+    "effects": {
+      "bonds": 7,
+      "money": -6,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Порадовать близких подарком",
+    "echo": null
+  },
+  {
+    "id": "adt_volunteer_adt",
+    "stage": "adult",
+    "category": "morality",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Помочь приюту на выходных",
+    "pro_text": "+Чистая совесть",
+    "con_text": "-Физическая усталость",
+    "effects": {
+      "morality": 7,
+      "mind": 5,
+      "money": -3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Помочь приюту на выходных",
+    "echo": null
+  },
+  {
+    "id": "adt_neighbor_dispute",
+    "stage": "adult",
+    "category": "social",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Спокойно договориться с соседом",
+    "pro_text": "+Тишина в доме",
+    "con_text": "-Время на разговор",
+    "effects": {
+      "bonds": 4,
+      "mind": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Спокойно договориться с соседом",
+    "echo": null
+  },
+  {
+    "id": "adt_stay_for_relatives",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 55,
+    "title": "Отказаться от переезда ради семьи",
+    "pro_text": "+Рядом с близкими",
+    "con_text": "-Упустил карьерный рост",
+    "effects": {
+      "bonds": 10,
+      "money": -6,
+      "mind": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "stayed_for_family"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отказаться от переезда ради семьи",
+    "echo": null
+  },
+  {
+    "id": "adt_reconcile_sibling",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 28,
+    "max_age": 59,
+    "title": "Первым позвонить после долгой ссоры",
+    "pro_text": "+Мир в семье",
+    "con_text": "-Сложно переступить гордость",
+    "effects": {
+      "bonds": 9,
+      "morality": 6,
+      "mind": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Первым позвонить после долгой ссоры",
+    "echo": null
+  },
+  {
+    "id": "adt_host_holidays",
+    "stage": "adult",
+    "category": "family",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Накрыть стол для всей родни",
+    "pro_text": "+Тепло и единство",
+    "con_text": "-Траты и готовка",
+    "effects": {
+      "bonds": 10,
+      "money": -9,
+      "health": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Накрыть стол для всей родни",
+    "echo": null
+  },
+  {
+    "id": "adt_solo_weekend",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Провести выходной в полной тишине",
+    "pro_text": "+Восстановил нервы",
+    "con_text": "-Меньше общения",
+    "effects": {
+      "mind": 8,
+      "health": 4,
+      "bonds": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Провести выходной в полной тишине",
+    "echo": null
+  },
+  {
+    "id": "adt_full_checkup",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 30,
+    "max_age": 59,
+    "title": "Пройти полное медобследование",
+    "pro_text": "+Поймал проблему рано",
+    "con_text": "-Деньги и очереди",
+    "effects": {
+      "health": 10,
+      "money": -9,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Пройти полное медобследование",
+    "echo": null
+  },
+  {
+    "id": "adt_ignore_chest_pain",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 35,
+    "max_age": 59,
+    "title": "Перетерпеть боль в груди",
+    "pro_text": "+Не пошёл к врачу",
+    "con_text": "-Риск инфаркта",
+    "effects": {
+      "money": 3,
+      "health": -10
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.025,
+    "fatal_reason": "Острый сердечный приступ после игнора симптомов",
+    "log_note": "Перетерпеть боль в груди",
+    "echo": {
+      "delay_min_weeks": 8,
+      "delay_max_weeks": 22,
+      "title": "Гипертонический криз",
+      "log_note": "Скорая увезла в кардиологию, лечение дорогое.",
+      "effects": {
+        "health": -18,
+        "money": -18,
+        "mind": -10
+      },
+      "nutrition": null,
+      "add_flags": [],
+      "fatal_chance": 0.0,
+      "fatal_reason": ""
+    }
+  },
+  {
+    "id": "adt_cardio_week",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Быстрая ходьба каждый вечер",
+    "pro_text": "+Сердце, +Вес, +Сон",
+    "con_text": "-Меньше сериалов",
+    "effects": {
+      "health": 8,
+      "mind": 5
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": -0.25,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.02
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Быстрая ходьба каждый вечер",
+    "echo": null
+  },
+  {
+    "id": "adt_bad_back",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 30,
+    "max_age": 59,
+    "title": "Заняться спиной и массажем",
+    "pro_text": "+Меньше боли",
+    "con_text": "-Оплата сеансов",
+    "effects": {
+      "health": 8,
+      "money": -7,
+      "mind": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Заняться спиной и массажем",
+    "echo": null
+  },
+  {
+    "id": "adt_sleep_debt",
+    "stage": "adult",
+    "category": "daily",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Спать по 5 часов всю неделю",
+    "pro_text": "+Выкроил время на дела",
+    "con_text": "-Здоровье, -Рассудок",
+    "effects": {
+      "health": -7,
+      "mind": -6,
+      "money": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Спать по 5 часов всю неделю",
+    "echo": null
+  },
+  {
+    "id": "adt_quit_alcohol",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Отказаться от алкоголя полностью",
+    "pro_text": "+Ясность, +Здоровье, +Вес",
+    "con_text": "-Трудно в компаниях",
+    "effects": {
+      "health": 10,
+      "mind": 6,
+      "money": 5
+    },
+    "nutrition": {
+      "quality_delta": 4,
+      "weight_delta_kg": -0.3,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.03
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [
+      "drinking_habit"
+    ],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Отказаться от алкоголя полностью",
+    "echo": null
+  },
+  {
+    "id": "adt_drink_heavy",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Снять стресс крепким алкоголем",
+    "pro_text": "+Выключился на вечер",
+    "con_text": "-Сердце, -Печень, -Близкие",
+    "effects": {
+      "health": -10,
+      "mind": -7,
+      "bonds": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "drinking_habit"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Снять стресс крепким алкоголем",
+    "echo": null
+  },
+  {
+    "id": "adt_speeding_highway",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Гнать по трассе быстрее потока",
+    "pro_text": "+Приехал раньше",
+    "con_text": "-Риск тяжёлого ДТП",
+    "effects": {
+      "mind": 1,
+      "health": -3,
+      "morality": -4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.022,
+    "fatal_reason": "Дорожная авария из-за превышения скорости",
+    "log_note": "Гнать по трассе быстрее потока",
+    "echo": null
+  },
+  {
+    "id": "adt_drive_calm",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Ехать спокойно по правилам",
+    "pro_text": "+Безопасность",
+    "con_text": "-На полчаса дольше",
+    "effects": {
+      "health": 2,
+      "morality": 3,
+      "mind": 2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Ехать спокойно по правилам",
+    "echo": null
+  },
+  {
+    "id": "adt_dentist_adult",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Вылечить зубы и дёсны",
+    "pro_text": "+Нет боли",
+    "con_text": "-Ощутимая трата",
+    "effects": {
+      "health": 7,
+      "money": -9
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Вылечить зубы и дёсны",
+    "echo": null
+  },
+  {
+    "id": "adt_midlife_crisis_buy",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 40,
+    "max_age": 56,
+    "title": "Купить дорогую игрушку от тоски",
+    "pro_text": "+Эмоция на неделю",
+    "con_text": "-Дыра в бюджете",
+    "effects": {
+      "mind": 5,
+      "money": -18
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Купить дорогую игрушку от тоски",
+    "echo": null
+  },
+  {
+    "id": "adt_midlife_talk",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 40,
+    "max_age": 58,
+    "title": "Разобрать жизнь с психологом",
+    "pro_text": "+Собрал себя заново",
+    "con_text": "-Оплата сессий",
+    "effects": {
+      "mind": 11,
+      "money": -9,
+      "bonds": 3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Разобрать жизнь с психологом",
+    "echo": null
+  },
+  {
+    "id": "adt_walk_forest",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Уехать на день в лес/на природу",
+    "pro_text": "+Чистый воздух, +Силы",
+    "con_text": "-Деньги на дорогу",
+    "effects": {
+      "health": 7,
+      "mind": 8,
+      "money": -3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Уехать на день в лес/на природу",
+    "echo": null
+  },
+  {
+    "id": "adt_smoke_adult",
+    "stage": "adult",
+    "category": "risk",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Курить пачку в день от нервов",
+    "pro_text": "+Минутная пауза",
+    "con_text": "-Лёгкие и бюджет",
+    "effects": {
+      "health": -8,
+      "money": -6
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "tried_smoking"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Курить пачку в день от нервов",
+    "echo": null
+  },
+  {
+    "id": "adt_stop_smoke_adult",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Окончательно бросить сигареты",
+    "pro_text": "+Дыхание, +Долгая жизнь",
+    "con_text": "-Ломка неделю",
+    "effects": {
+      "health": 12,
+      "money": 7,
+      "mind": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "tried_smoking"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [
+      "tried_smoking"
+    ],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Окончательно бросить сигареты",
+    "echo": null
+  },
+  {
+    "id": "adt_swim_pool",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Плавать в бассейне раз в неделю",
+    "pro_text": "+Спина, +Выносливость",
+    "con_text": "-Абонемент",
+    "effects": {
+      "health": 8,
+      "mind": 5,
+      "money": -5
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": -0.25,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.01
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Плавать в бассейне раз в неделю",
+    "echo": null
+  },
+  {
+    "id": "adt_home_gym",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Зарядка и гантели дома",
+    "pro_text": "+Держит форму",
+    "con_text": "-Нужна сила воли",
+    "effects": {
+      "health": 6,
+      "mind": 4
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": -0.15,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.01
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Зарядка и гантели дома",
+    "echo": null
+  },
+  {
+    "id": "adt_blood_pressure",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 38,
+    "max_age": 59,
+    "title": "Измерить давление и пить курс",
+    "pro_text": "+Снизил риск криза",
+    "con_text": "-Таблетки",
+    "effects": {
+      "health": 8,
+      "money": -4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Измерить давление и пить курс",
+    "echo": null
+  },
+  {
+    "id": "adt_read_nonfiction",
+    "stage": "adult",
+    "category": "study",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Почитать книгу по финансам",
+    "pro_text": "+Грамотность",
+    "con_text": "-Вечер",
+    "effects": {
+      "mind": 5,
+      "money": 4
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": 0,
+      "height_bonus_cm": 0,
+      "success_bonus": 0.02
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Почитать книгу по финансам",
+    "echo": null
+  },
+  {
+    "id": "adt_hobby_workshop",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Починить или смастерить вещь",
+    "pro_text": "+Радость от результата",
+    "con_text": "-Расходники",
+    "effects": {
+      "mind": 6,
+      "money": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Починить или смастерить вещь",
+    "echo": null
+  },
+  {
+    "id": "adt_dog_adopt",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 55,
+    "title": "Завести собаку из приюта",
+    "pro_text": "+Движение, +Тепло",
+    "con_text": "-Выгулы и корм",
+    "effects": {
+      "bonds": 7,
+      "health": 4,
+      "mind": 7,
+      "money": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [
+      "has_pet"
+    ],
+    "add_flags": [
+      "has_pet"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Завести собаку из приюта",
+    "echo": null
+  },
+  {
+    "id": "adt_pet_walk_adt",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Долгая прогулка с собакой",
+    "pro_text": "+Шаги, +Спокойствие",
+    "con_text": "-Рано вставать",
+    "effects": {
+      "health": 5,
+      "mind": 5
+    },
+    "nutrition": {
+      "quality_delta": 0,
+      "weight_delta_kg": -0.15,
+      "height_bonus_cm": 0.0,
+      "success_bonus": 0.0
+    },
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [
+      "has_pet"
+    ],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Долгая прогулка с собакой",
+    "echo": null
+  },
+  {
+    "id": "adt_bad_news_scroll",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Читать тревожные новости весь вечер",
+    "pro_text": "+Узнал сводку",
+    "con_text": "-Бессонница, -Стресс",
+    "effects": {
+      "mind": -7,
+      "health": -3
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Читать тревожные новости весь вечер",
+    "echo": null
+  },
+  {
+    "id": "adt_digital_detox",
+    "stage": "adult",
+    "category": "mind",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Выключить телефон на весь день",
+    "pro_text": "+Ясный ум, +Отдых",
+    "con_text": "-Кто-то не дозвонился",
+    "effects": {
+      "mind": 8,
+      "health": 4,
+      "bonds": -2
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Выключить телефон на весь день",
+    "echo": null
+  },
+  {
+    "id": "adt_save_pension",
+    "stage": "adult",
+    "category": "money",
+    "min_age": 35,
+    "max_age": 59,
+    "title": "Перевести вклад на пенсию",
+    "pro_text": "+Опора в старости",
+    "con_text": "-Меньше наличных",
+    "effects": {
+      "money": 8,
+      "mind": 4
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [
+      "pension_fund"
+    ],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Перевести вклад на пенсию",
+    "echo": null
+  },
+  {
+    "id": "adt_clinic_flu",
+    "stage": "adult",
+    "category": "health",
+    "min_age": 26,
+    "max_age": 59,
+    "title": "Уйти на больничный с гриппом",
+    "pro_text": "+Вылечился чисто",
+    "con_text": "-Потерял часть оплаты",
+    "effects": {
+      "health": 8,
+      "money": -5
+    },
+    "nutrition": null,
+    "weight": 1.0,
+    "required_stats": {},
+    "required_flags": [],
+    "forbid_flags": [],
+    "add_flags": [],
+    "remove_flags": [],
+    "fatal_chance": 0.0,
+    "fatal_reason": "",
+    "log_note": "Уйти на больничный с гриппом",
+    "echo": null
+  }
+]

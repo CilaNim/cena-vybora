@@ -1,326 +1,590 @@
-// The Cost — Data Models, Palettes & State Schema (v1.2.0)
+// The Cost — Data Models, Palettes, Metadata & State Schema (v1.3.0)
 
+import Foundation
 import SwiftUI
 
 enum AppConstants {
     static let appName = "The Cost"
-    static let version = "1.2.0"
-    static let minMonth: Double = -9
-    static let maxMonth: Double = 936
-    static let prisonStart = 420
-    static let prisonEnd = 540
-    static let theftStart = 420
-    static let theftEnd = 444
-    static let autoAgingMonth = 600
-    static let retirementMonth = 780
-}
-
-struct RGBColor: Codable, Equatable {
-    let r: Double, g: Double, b: Double
-    init(hex: UInt32) {
-        r = Double((hex >> 16) & 0xFF) / 255.0
-        g = Double((hex >> 8) & 0xFF) / 255.0
-        b = Double(hex & 0xFF) / 255.0
-    }
-    init(r: Double, g: Double, b: Double) { self.r = r; self.g = g; self.b = b }
-    var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: 1.0) }
-    func opacity(_ a: Double) -> Color { Color(.sRGB, red: r, green: g, blue: b, opacity: a) }
-    static func lerp(_ a: RGBColor, _ b: RGBColor, t: Double) -> RGBColor {
-        let k = min(max(t, 0.0), 1.0)
-        return RGBColor(r: a.r + (b.r - a.r) * k, g: a.g + (b.g - a.g) * k, b: a.b + (b.b - a.b) * k)
-    }
+    static let version = "1.3.0"
+    static let repoLatestReleaseURL = "https://api.github.com/repos/CilaNim/cena-vybora/releases"
+    static let choicesPerWeek = 10
+    static let recentWeeksMemory = 12
+    static let hardCapAge = 95
+    static let nutritionWindow = 8
+    static let startHeightCm = 50.0
+    static let startWeightKg = 3.4
+    static let defaultGeneticCm = 176.0
+    static let maxMalnutritionPenaltyCm = 12.0
+    static let maxElderShrinkCm = 3.0
 }
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1.0) {
-        self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255.0, green: Double((hex >> 8) & 0xFF) / 255.0, blue: Double(hex & 0xFF) / 255.0, opacity: opacity)
+        let r = Double((hex >> 16) & 0xFF) / 255.0
+        let g = Double((hex >> 8) & 0xFF) / 255.0
+        let b = Double(hex & 0xFF) / 255.0
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: opacity)
     }
 }
 
 enum AppPalette {
-    static let skinHex: [UInt32] = [0xF7DFC4, 0xEBC39E, 0xD49E72, 0xA96F45, 0x6B4226]
-    static let skinNames = ["Светлый", "Тёплый", "Оливковый", "Смуглый", "Тёмный"]
-    static let hairHex: [UInt32] = [0x1F1D1A, 0x4A3525, 0x8C6239, 0xC69C6D, 0xA54B2A]
-    static let hairNames = ["Чёрные", "Каштановые", "Русые", "Светлые", "Рыжие"]
-    static let grayPartialHex: UInt32 = 0x9FA3A7, grayFullHex: UInt32 = 0xE2E5E7
-    static let bgWombChild = RGBColor(hex: 0xF4F1EA), bgYouthAdult = RGBColor(hex: 0xE8EEF2)
-    static let bgMiddle = RGBColor(hex: 0xEDE7DC), bgRetirement = RGBColor(hex: 0xE5D8CC)
-    static let bgPrison = RGBColor(hex: 0x2C3238)
-    static let prisonBarsHex: UInt32 = 0x181C20, glassesFrameHex: UInt32 = 0x22252A
-    static let strictParentHex: UInt32 = 0x3B424C, creativeAccentHex: UInt32 = 0xC85A32
-    static let theftOutfitHex: UInt32 = 0x22252A, prisonUniformHex: UInt32 = 0xD97724
-    static let groundHex: UInt32 = 0x5C636A, outlineHex: UInt32 = 0x22252A
-    static let casualPantsHex: UInt32 = 0x3A424D, childShirtHex: UInt32 = 0x6E8898
-    static let casualShirtMaleHex: UInt32 = 0x4E6E81, casualShirtFemaleHex: UInt32 = 0x8F5E6A
-    static let retirementWoodHex: UInt32 = 0x7A5438, sunDiskHex: UInt32 = 0xE3B27D, ringGoldHex: UInt32 = 0xD9B44A
+    static let night = Color(hex: 0x181425)
+    static let slate = Color(hex: 0x262B44)
+    static let steelDark = Color(hex: 0x3A4466)
+    static let coldGrey = Color(hex: 0x5A6988)
+    static let steelLight = Color(hex: 0x8B9BB4)
+    static let softWhite = Color(hex: 0xE4E8F0)
+    static let darkBrown = Color(hex: 0x3E2731)
+    static let brick = Color(hex: 0x733E39)
+    static let ochre = Color(hex: 0xB86F50)
+    static let skinLight = Color(hex: 0xE4A672)
+    static let amber = Color(hex: 0xFEAE34)
+    static let softYellow = Color(hex: 0xFEE761)
+    static let green = Color(hex: 0x63C74D)
+    static let darkGreen = Color(hex: 0x3E8948)
+    static let red = Color(hex: 0xE43B44)
+    static let cyan = Color(hex: 0x2CE8F5)
+    static let foodTint = Color(hex: 0x243331)
 }
 
-enum Gender: String, Codable, CaseIterable, Identifiable {
-    case male, female
-    var id: String { rawValue }
-    var title: String { self == .male ? "Мужчина" : "Женщина" }
-    var presetNames: [String] { self == .male ? ["Алексей", "Марк"] : ["Анна", "Елена"] }
-    var marryActionTitle: String { self == .male ? "Жениться" : "Выйти замуж" }
-    var singleLabel: String { self == .male ? "Холост" : "Не замужем" }
-    var adultHeight: Double { self == .male ? 162 : 152 }
-    var elderHeight: Double { self == .male ? 155 : 146 }
-}
+enum LifeStage: String, Codable, CaseIterable, Identifiable {
+    case infant
+    case child
+    case teen
+    case young
+    case adult
+    case elder
 
-enum Country: String, Codable, CaseIterable, Identifiable {
-    case easterneurope, usa, japan, germany, brazil, egypt
     var id: String { rawValue }
+
     var title: String {
         switch self {
-        case .easterneurope: "Восточная Европа"; case .usa: "США"; case .japan: "Япония"
-        case .germany: "Германия"; case .brazil: "Бразилия"; case .egypt: "Египет"
+        case .infant: return "Младенчество"
+        case .child: return "Детство"
+        case .teen: return "Школа и юность"
+        case .young: return "Старт пути"
+        case .adult: return "Взрослая жизнь"
+        case .elder: return "Старость"
+        }
+    }
+
+    var jsonResourceName: String {
+        switch self {
+        case .infant: return "stage_0_infant"
+        case .child: return "stage_1_child"
+        case .teen: return "stage_2_teen"
+        case .young: return "stage_3_young"
+        case .adult: return "stage_4_adult"
+        case .elder: return "stage_5_elder"
+        }
+    }
+
+    static func forAge(_ age: Int) -> LifeStage {
+        if age <= 2 { return .infant }
+        if age <= 6 { return .child }
+        if age <= 17 { return .teen }
+        if age <= 25 { return .young }
+        if age <= 59 { return .adult }
+        return .elder
+    }
+}
+
+enum StatKey: String, Codable, CaseIterable, Identifiable {
+    case health
+    case mind
+    case morality
+    case money
+    case bonds
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .health: return "Здоровье"
+        case .mind: return "Рассудок"
+        case .morality: return "Мораль"
+        case .money: return "Деньги"
+        case .bonds: return "Связи"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .health: return "heart.fill"
+        case .mind: return "brain.head.profile"
+        case .morality: return "scale.3d"
+        case .money: return "dollarsign.circle.fill"
+        case .bonds: return "person.2.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .health: return AppPalette.green
+        case .mind: return AppPalette.cyan
+        case .morality: return AppPalette.softWhite
+        case .money: return AppPalette.amber
+        case .bonds: return AppPalette.skinLight
+        }
+    }
+
+    var startValue: Int {
+        switch self {
+        case .health: return 78
+        case .mind: return 70
+        case .morality: return 62
+        case .money: return 28
+        case .bonds: return 72
+        }
+    }
+
+    func stageDescription(for stage: LifeStage) -> String {
+        switch (self, stage) {
+        case (.health, .infant): return "Иммунитет, сон и переносимость инфекций в первые годы. При 0 жизнь обрывается."
+        case (.health, .child): return "Запас сил для роста, игр и первых сезонов в детском саду."
+        case (.health, .teen): return "Выносливость в школе, спорте и устойчивость к переутомлению."
+        case (.health, .young): return "Восстановление после переработок, режима и питания."
+        case (.health, .adult): return "Ресурс сердца, сна и спины под нагрузками работы и быта."
+        case (.health, .elder): return "Способность двигаться без боли и выдерживать хронические болезни."
+
+        case (.mind, .infant): return "Чувство безопасности, спокойный сон и отсутствие постоянного стресса."
+        case (.mind, .child): return "Настроение, любознательность и устойчивость к детским страхам."
+        case (.mind, .teen): return "Концентрация, самооценка и защита от давления сверстников."
+        case (.mind, .young): return "Ясность головы на экзаменах, старте работы и в первых кризисах."
+        case (.mind, .adult): return "Стрессоустойчивость, интерес к делу и защита от выгорания."
+        case (.mind, .elder): return "Память, интерес к жизни и внутреннее спокойствие."
+
+        case (.morality, .infant): return "Базовое привыкание к границам и реакции на правила дома."
+        case (.morality, .child): return "Честность перед родителями и умение не обижать других."
+        case (.morality, .teen): return "Репутация в классе, выбор между подлостью и прямотой."
+        case (.morality, .young): return "Чистота договоров, отношение к чужой работе и закону."
+        case (.morality, .adult): return "Вес твоего слова в делах, семье и перед самим собой."
+        case (.morality, .elder): return "Ощущение, что прожитое не требует оправданий."
+
+        case (.money, .infant): return "Достаток семьи: смесь, врачи, одежда и спокойствие дома."
+        case (.money, .child): return "Возможности семьи на кружки, питание и быт."
+        case (.money, .teen): return "Карманные деньги, первые подработки и подготовка к старту."
+        case (.money, .young): return "Оплата жилья, учёбы и защита от долгов и дешёвых перекусов."
+        case (.money, .adult): return "Доход, ипотека, подушка безопасности и платная медицина."
+        case (.money, .elder): return "Пенсия, накопления на лекарства и независимость."
+
+        case (.bonds, .infant): return "Привязанность к родителям и отклик на плач и страх."
+        case (.bonds, .child): return "Друзья во дворе, доверие дома и первые примирения."
+        case (.bonds, .teen): return "Поддержка друзей, первые отношения и доверие с родителями."
+        case (.bonds, .young): return "Партнёр, круг общения и те, кто выручит в трудную неделю."
+        case (.bonds, .adult): return "Семья, дети, проверенные друзья и опора в кризисе."
+        case (.bonds, .elder): return "Живые звонки, внуки и люди рядом в старости."
         }
     }
 }
 
-enum ParentsType: String, Codable, CaseIterable, Identifiable {
-    case full, single, strict, creative
+enum PaceMode: String, Codable, CaseIterable, Identifiable {
+    case fast
+    case full
+
     var id: String { rawValue }
+
+    var weeksPerYear: Int {
+        self == .full ? 52 : 12
+    }
+
+    var shortLabel: String {
+        self == .full ? "52 нед./год" : "12 нед./год"
+    }
+
+    var title: String {
+        self == .full ? "Полный (52 нед./год)" : "Быстрый (12 нед./год)"
+    }
+}
+
+enum HistoryFilter: String, CaseIterable, Identifiable {
+    case all
+    case food
+    case heavy
+    case stage
+
+    var id: String { rawValue }
+
     var title: String {
         switch self {
-        case .full: "Полная семья"; case .single: "Один родитель"
-        case .strict: "Строгая семья"; case .creative: "Творческая семья"
+        case .all: return "Все"
+        case .food: return "Еда"
+        case .heavy: return "Эхо / Цена"
+        case .stage: return "По этапу"
         }
     }
 }
 
-enum Hobby: String, Codable, CaseIterable, Identifiable {
-    case sport, art, coding, reading, street
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .sport: "Спорт"; case .art: "Рисование / музыка"; case .coding: "Программирование"
-        case .reading: "Чтение / наука"; case .street: "Уличные тусовки"
-        }
+enum FlagDescriptions {
+    static let map: [String: String] = [
+        "backed_friend": "Прикрыл друга в сложный момент",
+        "betrayed_friend": "Подставил или предал друга",
+        "burned_out": "Накопил тяжёлое выгорание",
+        "clear_goal": "Выбрал понятную цель на годы вперёд",
+        "divorced": "Прошёл через развод",
+        "drinking_habit": "Закрепилась привычка к алкоголю",
+        "fixed_old_wrong": "Признал и исправил старую ошибку",
+        "has_career_start": "Закрепил устойчивый старт в карьере",
+        "has_child": "Есть ребёнок",
+        "has_debt": "Есть непогашенные долги",
+        "has_mortgage": "Взял ипотеку на жильё",
+        "has_partner": "В постоянных отношениях",
+        "has_pet": "Дома живёт питомец",
+        "has_two_children": "Воспитывает двоих детей",
+        "helped_parents": "Регулярно помогал родителям",
+        "honest_bankruptcy": "Честно закрыл дело без серых схем",
+        "left_home_early": "Рано уехал жить самостоятельно",
+        "lied_in_childhood": "Скрыл проступок ложью в детстве",
+        "lied_to_boss": "Скрыл ошибку перед руководством",
+        "lived_for_others": "Часто выбирал чужие ожидания",
+        "married": "Состоит или состоял в браке",
+        "owns_business": "Запустил собственное дело",
+        "pension_fund": "Сформировал запас на старость",
+        "refused_to_apologize": "Отказался признавать прошлую вину",
+        "saved_stranger": "Помог незнакомцу без выгоды",
+        "shady_past": "Есть эпизоды с законом или серыми схемами",
+        "skipped_vaccine": "Пропустил плановую прививку",
+        "stayed_for_family": "Остался рядом ради семьи",
+        "took_shady_loan": "Взял деньги на серых условиях",
+        "tried_smoking": "Курит или курил регулярно",
+        "untreated_tooth": "Отложил лечение зуба",
+        "vaccinated": "Прошёл плановую вакцинацию",
+        "was_bully": "Обижал слабых в школе",
+        "will_written": "Оформил завещание заранее",
+    ]
+}
+
+struct StatRangeRule: Codable, Equatable {
+    let min: Int?
+    let max: Int?
+}
+
+struct NutritionDelta: Codable, Equatable {
+    let qualityDelta: Double
+    let weightDeltaKg: Double
+    let heightBonusCm: Double
+    let successBonus: Double
+
+    enum CodingKeys: String, CodingKey {
+        case qualityDelta = "quality_delta"
+        case weightDeltaKg = "weight_delta_kg"
+        case heightBonusCm = "height_bonus_cm"
+        case successBonus = "success_bonus"
     }
-    var propHex: UInt32 {
-        switch self {
-        case .sport: 0xD96B27; case .art: 0x8A5A3B; case .coding: 0x2B303A
-        case .reading: 0x4A6FA5; case .street: 0x3A424D
-        }
+
+    init(qualityDelta: Double = 0, weightDeltaKg: Double = 0, heightBonusCm: Double = 0, successBonus: Double = 0) {
+        self.qualityDelta = qualityDelta
+        self.weightDeltaKg = weightDeltaKg
+        self.heightBonusCm = heightBonusCm
+        self.successBonus = successBonus
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        qualityDelta = try c.decodeIfPresent(Double.self, forKey: .qualityDelta) ?? 0
+        weightDeltaKg = try c.decodeIfPresent(Double.self, forKey: .weightDeltaKg) ?? 0
+        heightBonusCm = try c.decodeIfPresent(Double.self, forKey: .heightBonusCm) ?? 0
+        successBonus = try c.decodeIfPresent(Double.self, forKey: .successBonus) ?? 0
     }
 }
 
-enum University: String, Codable, CaseIterable, Identifiable {
-    case elite, tech, work, army
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .elite: "Престижный университет"; case .tech: "IT-колледж / Творческая академия"
-        case .work: "Без университета (ранняя работа)"; case .army: "Служба / Охрана порядка"
-        }
-    }
-    var availableJobs: [Job] {
-        switch self {
-        case .elite: [.doctor, .architect, .entrepreneur]; case .tech: [.programmer, .musician]
-        case .work: [.builder, .driver, .chef]; case .army: [.police, .teacher]
-        }
-    }
-}
-
-enum JobBranch: String, Codable, CaseIterable, Identifiable {
-    case branchA, branchB
-    var id: String { rawValue }
-}
-
-struct JobMeta {
+struct EchoTemplate: Codable, Equatable {
+    let delayMinWeeks: Int
+    let delayMaxWeeks: Int
     let title: String
-    let outfit: UInt32
-    let secondary: UInt32
-    let branchA: String
-    let branchB: String
-    let accentA: UInt32
-    let accentB: UInt32
-    let glassesA: Bool
-    let glassesB: Bool
+    let logNote: String
+    let effects: [String: Int]
+    let nutrition: NutritionDelta?
+    let addFlags: [String]
+    let fatalChance: Double
+    let fatalReason: String
+
+    enum CodingKeys: String, CodingKey {
+        case delayMinWeeks = "delay_min_weeks"
+        case delayMaxWeeks = "delay_max_weeks"
+        case title
+        case logNote = "log_note"
+        case effects
+        case nutrition
+        case addFlags = "add_flags"
+        case fatalChance = "fatal_chance"
+        case fatalReason = "fatal_reason"
+    }
+
+    init(
+        delayMinWeeks: Int,
+        delayMaxWeeks: Int,
+        title: String,
+        logNote: String,
+        effects: [String: Int],
+        nutrition: NutritionDelta? = nil,
+        addFlags: [String] = [],
+        fatalChance: Double = 0,
+        fatalReason: String = ""
+    ) {
+        self.delayMinWeeks = delayMinWeeks
+        self.delayMaxWeeks = delayMaxWeeks
+        self.title = title
+        self.logNote = logNote
+        self.effects = effects
+        self.nutrition = nutrition
+        self.addFlags = addFlags
+        self.fatalChance = fatalChance
+        self.fatalReason = fatalReason
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        delayMinWeeks = try c.decodeIfPresent(Int.self, forKey: .delayMinWeeks) ?? 6
+        delayMaxWeeks = try c.decodeIfPresent(Int.self, forKey: .delayMaxWeeks) ?? 18
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? "Отголосок прошлого"
+        logNote = try c.decodeIfPresent(String.self, forKey: .logNote) ?? title
+        effects = try c.decodeIfPresent([String: Int].self, forKey: .effects) ?? [:]
+        nutrition = try c.decodeIfPresent(NutritionDelta.self, forKey: .nutrition)
+        addFlags = try c.decodeIfPresent([String].self, forKey: .addFlags) ?? []
+        fatalChance = try c.decodeIfPresent(Double.self, forKey: .fatalChance) ?? 0
+        fatalReason = try c.decodeIfPresent(String.self, forKey: .fatalReason) ?? ""
+    }
 }
 
-enum Job: String, Codable, CaseIterable, Identifiable {
-    case doctor, programmer, architect, chef, teacher, builder, entrepreneur, musician, police, driver
-    var id: String { rawValue }
+struct WeekChoice: Codable, Identifiable, Equatable {
+    let id: String
+    let stage: String
+    let category: String
+    let minAge: Int
+    let maxAge: Int
+    let title: String
+    let proText: String
+    let conText: String
+    let effects: [String: Int]
+    let nutrition: NutritionDelta?
+    let weight: Double
+    let requiredStats: [String: StatRangeRule]
+    let requiredFlags: [String]
+    let forbidFlags: [String]
+    let addFlags: [String]
+    let removeFlags: [String]
+    let fatalChance: Double
+    let fatalReason: String
+    let logNote: String
+    let echo: EchoTemplate?
 
-    var meta: JobMeta {
-        switch self {
-        case .doctor: JobMeta(title: "Врач", outfit: 0xF7F9FA, secondary: 0x2C2C2C, branchA: "Хирург", branchB: "Главврач", accentA: 0x2E7D87, accentB: 0x1F2933, glassesA: false, glassesB: false)
-        case .programmer: JobMeta(title: "Программист", outfit: 0x3D4C5A, secondary: 0x8A95A5, branchA: "Тимлид", branchB: "Инди-разработчик", accentA: 0x3D4C5A, accentB: 0x2B6E63, glassesA: true, glassesB: false)
-        case .architect: JobMeta(title: "Архитектор", outfit: 0x4E4A46, secondary: 0xD9D2C5, branchA: "Урбанист", branchB: "Главный архитектор", accentA: 0x4E4A46, accentB: 0x4E4A46, glassesA: false, glassesB: false)
-        case .chef: JobMeta(title: "Повар", outfit: 0xFFFFFF, secondary: 0x2C2C2C, branchA: "Шеф-повар", branchB: "Владелец кафе", accentA: 0xFFFFFF, accentB: 0x8A4F2B, glassesA: false, glassesB: false)
-        case .teacher: JobMeta(title: "Учитель", outfit: 0x6B5B4B, secondary: 0x3C5E8A, branchA: "Завуч / Директор", branchB: "Автор учебников", accentA: 0x6B5B4B, accentB: 0x6B5B4B, glassesA: true, glassesB: false)
-        case .builder: JobMeta(title: "Строитель", outfit: 0xE07A22, secondary: 0xF2C12E, branchA: "Прораб", branchB: "Подрядчик", accentA: 0xE07A22, accentB: 0xE07A22, glassesA: false, glassesB: false)
-        case .entrepreneur: JobMeta(title: "Предприниматель", outfit: 0x1F2933, secondary: 0x11151A, branchA: "Основатель сети", branchB: "Инвестор", accentA: 0x9E2A2B, accentB: 0x1F2933, glassesA: false, glassesB: true)
-        case .musician: JobMeta(title: "Музыкант", outfit: 0x5E3A43, secondary: 0xB57A45, branchA: "Продюсер", branchB: "Преподаватель музыки", accentA: 0x5E3A43, accentB: 0x5E3A43, glassesA: false, glassesB: false)
-        case .police: JobMeta(title: "Полицейский", outfit: 0x243447, secondary: 0x2C2C2C, branchA: "Детектив", branchB: "Командир отдела", accentA: 0x4A4A4A, accentB: 0x243447, glassesA: false, glassesB: false)
-        case .driver: JobMeta(title: "Водитель", outfit: 0x4A5568, secondary: 0x2C2C2C, branchA: "Дальнобойщик", branchB: "Владелец автопарка", accentA: 0x2D3748, accentB: 0x4A5568, glassesA: false, glassesB: false)
+    enum CodingKeys: String, CodingKey {
+        case id, stage, category
+        case minAge = "min_age"
+        case maxAge = "max_age"
+        case title
+        case proText = "pro_text"
+        case conText = "con_text"
+        case effects, nutrition, weight
+        case requiredStats = "required_stats"
+        case requiredFlags = "required_flags"
+        case forbidFlags = "forbid_flags"
+        case addFlags = "add_flags"
+        case removeFlags = "remove_flags"
+        case fatalChance = "fatal_chance"
+        case fatalReason = "fatal_reason"
+        case logNote = "log_note"
+        case echo
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        stage = try c.decode(String.self, forKey: .stage)
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? "daily"
+        minAge = try c.decodeIfPresent(Int.self, forKey: .minAge) ?? 0
+        maxAge = try c.decodeIfPresent(Int.self, forKey: .maxAge) ?? 100
+        title = try c.decode(String.self, forKey: .title)
+        proText = try c.decodeIfPresent(String.self, forKey: .proText) ?? ""
+        conText = try c.decodeIfPresent(String.self, forKey: .conText) ?? ""
+        effects = try c.decodeIfPresent([String: Int].self, forKey: .effects) ?? [:]
+        nutrition = try c.decodeIfPresent(NutritionDelta.self, forKey: .nutrition)
+        weight = max(0.1, try c.decodeIfPresent(Double.self, forKey: .weight) ?? 1.0)
+        requiredStats = try c.decodeIfPresent([String: StatRangeRule].self, forKey: .requiredStats) ?? [:]
+        requiredFlags = try c.decodeIfPresent([String].self, forKey: .requiredFlags) ?? []
+        forbidFlags = try c.decodeIfPresent([String].self, forKey: .forbidFlags) ?? []
+        addFlags = try c.decodeIfPresent([String].self, forKey: .addFlags) ?? []
+        removeFlags = try c.decodeIfPresent([String].self, forKey: .removeFlags) ?? []
+        fatalChance = min(max(try c.decodeIfPresent(Double.self, forKey: .fatalChance) ?? 0.0, 0.0), 1.0)
+        fatalReason = try c.decodeIfPresent(String.self, forKey: .fatalReason) ?? ""
+        logNote = try c.decodeIfPresent(String.self, forKey: .logNote) ?? title
+        echo = try c.decodeIfPresent(EchoTemplate.self, forKey: .echo)
+    }
+
+    var isFood: Bool { category == "food" }
+    var isHeavy: Bool { echo != nil || fatalChance > 0.0 || category == "risk" || !addFlags.isEmpty }
+
+    var affectedStatKeys: [StatKey] {
+        StatKey.allCases.filter { (effects[$0.rawValue] ?? 0) != 0 }
+    }
+}
+
+struct ScheduledEcho: Codable, Equatable {
+    let dueWeek: Int
+    let source: String
+    let title: String
+    let logNote: String
+    let effects: [String: Int]
+    let nutrition: NutritionDelta?
+    let addFlags: [String]
+    let fatalChance: Double
+    let fatalReason: String
+}
+
+struct NutritionState: Codable, Equatable {
+    var heightCm: Double = AppConstants.startHeightCm
+    var weightKg: Double = AppConstants.startWeightKg
+    var bmi: Double = 13.6
+    var geneticPotentialCm: Double = AppConstants.defaultGeneticCm
+    var growthEndAge: Int = 20
+    var malnutritionPenaltyCm: Double = 0.0
+    var nutritionHeightBonusCm: Double = 0.0
+    var elderShrinkCm: Double = 0.0
+    var successBonusAccum: Double = 0.0
+    var nutritionHistory: [Double] = [65.0, 65.0, 65.0, 65.0]
+    var nutritionQuality: Double = 65.0
+    var successModifier: Double = 1.0
+    var lowNutritionStreak: Int = 0
+    var lastEchoWeek: Int = -100
+
+    func bmiLabel(age: Int) -> String {
+        if age < 14 { return "Рост по возрасту" }
+        if bmi < 18.5 { return "Дефицит веса" }
+        if bmi <= 24.9 { return "Норма" }
+        if bmi <= 29.9 { return "Лишний вес" }
+        return "Ожирение"
+    }
+
+    var summaryLine: String {
+        String(
+            format: "Рост: %d см | Вес: %.1f кг | Питание: %d%% | Успех: x%.2f",
+            Int(heightCm.rounded()),
+            weightKg,
+            Int(nutritionQuality.rounded()),
+            successModifier
+        )
+    }
+}
+
+struct EndingItem: Codable, Identifiable, Equatable {
+    let id: String
+    let order: Int
+    let title: String
+    let subtitle: String
+    let text: String
+    let textChildhood: String?
+    let textYouth: String?
+    let textAdult: String?
+    let hint: String
+    let tone: String
+    let bg: String
+    let sfx: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, order, title, subtitle, text
+        case textChildhood = "text_childhood"
+        case textYouth = "text_youth"
+        case textAdult = "text_adult"
+        case hint, tone, bg, sfx
+    }
+
+    var isGood: Bool { tone == "good" }
+
+    func resolvedText(for age: Int) -> String {
+        if id == "early_death" {
+            if age < 12, let t = textChildhood { return t }
+            if age < 18, let t = textYouth { return t }
+            if let t = textAdult { return t }
         }
-    }
-
-    var title: String { meta.title }
-    var outfitHex: UInt32 { meta.outfit }
-    func branchTitle(_ branch: JobBranch) -> String { branch == .branchA ? meta.branchA : meta.branchB }
-    func branchAccentHex(_ branch: JobBranch) -> UInt32 { branch == .branchA ? meta.accentA : meta.accentB }
-    func branchGrantsGlasses(_ branch: JobBranch) -> Bool { branch == .branchA ? meta.glassesA : meta.glassesB }
-}
-
-struct SpouseOption: Identifiable, Equatable {
-    let id: String, name: String, description: String, colorHex: UInt32, trait: String, partnerGender: Gender
-
-    static let femaleCandidates: [SpouseOption] = [
-        SpouseOption(id: "sofia", name: "София", description: "Заботливая и спокойная", colorHex: 0x6D8B74, trait: "Гармония", partnerGender: .female),
-        SpouseOption(id: "victoria", name: "Виктория", description: "Амбициозная и яркая", colorHex: 0xA64253, trait: "Карьера", partnerGender: .female),
-        SpouseOption(id: "daria", name: "Дарья", description: "Творческая и спонтанная", colorHex: 0xD98C45, trait: "Свобода", partnerGender: .female)
-    ]
-    static let maleCandidates: [SpouseOption] = [
-        SpouseOption(id: "dmitry", name: "Дмитрий", description: "Надёжный и рассудительный", colorHex: 0x3E5C76, trait: "Опора", partnerGender: .male),
-        SpouseOption(id: "artem", name: "Артём", description: "Амбициозный и решительный", colorHex: 0x2F3640, trait: "Лидер", partnerGender: .male),
-        SpouseOption(id: "ilya", name: "Илья", description: "Творческий и лёгкий", colorHex: 0x8D6E63, trait: "Творчество", partnerGender: .male)
-    ]
-    static func candidates(for gender: Gender) -> [SpouseOption] { gender == .male ? femaleCandidates : maleCandidates }
-}
-
-enum ChildNamePresets {
-    static func options(forChildIndex index: Int) -> [String] { index == 0 ? ["Максим", "Мария"] : ["Лев", "Алиса"] }
-}
-
-enum CrimePath: String, Codable, CaseIterable, Identifiable {
-    case honest, theft, major
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .honest: "Честный путь"
-        case .theft: "Кража / Мошенничество"
-        case .major: "Тяжкое преступление"
-        }
-    }
-    var subtitle: String {
-        switch self {
-        case .honest: "Стандартный путь до пенсии"
-        case .theft: "Штраф, 2 года без работы и восстановление"
-        case .major: "Заключение на 10 лет"
-        }
+        return text
     }
 }
 
-struct ChapterDot: Identifiable, Equatable {
-    let month: Double, title: String
-    var id: Double { month }
-    static let all: [ChapterDot] = [
-        .init(month: -9, title: "Старт"), .init(month: 120, title: "10 л."), .init(month: 216, title: "18 л."),
-        .init(month: 264, title: "22 г."), .init(month: 324, title: "27 л."), .init(month: 360, title: "30 л."),
-        .init(month: 384, title: "32 г."), .init(month: 420, title: "35 л."), .init(month: 600, title: "50 л."),
-        .init(month: 780, title: "65 л."), .init(month: 936, title: "78 л.")
-    ]
-}
+struct DecisionLogEntry: Codable, Identifiable, Equatable {
+    let id: UUID
+    let age: Int
+    let week: Int
+    let stage: LifeStage
+    let title: String
+    let category: String
+    let isHeavy: Bool
+    let isEcho: Bool
+    let delta: [String: Int]
+    let qualityDelta: Double
+    let weightDeltaKg: Double
+    let setFlags: [String]
+    let consequenceNote: String
 
-enum ChoicePrompt: Equatable {
-    case start, hobby, university, job, marriage, marriageCandidate, childrenCount
-    case childNaming(index: Int, total: Int)
-    case jobBranch, moral
-}
-
-struct DecisionRecord: Codable, Identifiable, Equatable {
-    let id: UUID, month: Int, stageTitle: String, value: String
-    init(id: UUID = UUID(), month: Int, stageTitle: String, value: String) {
-        self.id = id; self.month = month; self.stageTitle = stageTitle; self.value = value
+    init(
+        id: UUID = UUID(),
+        age: Int,
+        week: Int,
+        stage: LifeStage,
+        title: String,
+        category: String,
+        isHeavy: Bool,
+        isEcho: Bool,
+        delta: [String: Int],
+        qualityDelta: Double,
+        weightDeltaKg: Double,
+        setFlags: [String],
+        consequenceNote: String
+    ) {
+        self.id = id
+        self.age = age
+        self.week = week
+        self.stage = stage
+        self.title = title
+        self.category = category
+        self.isHeavy = isHeavy
+        self.isEcho = isEcho
+        self.delta = delta
+        self.qualityDelta = qualityDelta
+        self.weightDeltaKg = weightDeltaKg
+        self.setFlags = setFlags
+        self.consequenceNote = consequenceNote
     }
-    var ageBadge: String { month <= 0 ? "СРОК \(month + 9) М." : "\(month / 12) Л. \(month % 12) М." }
 }
 
 struct GameState: Codable, Equatable {
-    var version = AppConstants.version, month: Double = AppConstants.minMonth
-    var gender: Gender = .male, playerName = "Алексей"
-    var skinIndex = 1, hairIndex = 1, hairStyle = 0, hasBeard = false
-    var country: Country = .easterneurope, parents: ParentsType = .full
-    var hobby: Hobby = .reading, university: University = .tech
-    var job: Job? = nil, jobBranch: JobBranch? = nil
-    var married = false, spouseId: String? = nil, spouseName: String? = nil, spouseTrait: String? = nil
-    var spouseColorHex: UInt32 = 0x6D8B74
-    var childrenCount = 0, childrenNames: [String] = []
-    var crimePath: CrimePath = .honest
-    var inPrison = false, exPrisoner = false, inTheftRecovery = false, hasRecoveredFromTheft = false
-    var hasAutoAging50 = false, wearsGlasses = false
-    var pathCode = "V1.2-0001"
-    var completedMilestones: [Int] = [], history: [DecisionRecord] = []
+    var age: Int = 0
+    var week: Int = 1
+    var totalWeeks: Int = 0
+    var paceMode: PaceMode = .fast
+    var stage: LifeStage = .infant
+    var stats: [String: Int] = Dictionary(uniqueKeysWithValues: StatKey.allCases.map { ($0.rawValue, $0.startValue) })
+    var flags: Set<String> = []
+    var nutrition: NutritionState = NutritionState()
+    var history: [DecisionLogEntry] = []
+    var currentChoiceIDs: [String] = []
+    var recentWeeksIDs: [[String]] = []
+    var lastWeekIDs: [String] = []
+    var delayedEchoes: [ScheduledEcho] = []
+    var isGameOver: Bool = false
+    var currentEndingID: String = ""
+    var deathCause: String = ""
+    var deathCauseText: String = ""
 
-    var effectiveGlasses: Bool {
-        wearsGlasses || hasAutoAging50 || month >= Double(AppConstants.autoAgingMonth)
-            || (job.flatMap { j in jobBranch.map { j.branchGrantsGlasses($0) } } == true && month >= 384)
+    func statValue(_ key: StatKey) -> Int {
+        stats[key.rawValue] ?? 0
     }
+}
 
-    var grayLevel: Double {
-        month < Double(AppConstants.autoAgingMonth) ? 0.0 : (month < 780 ? 0.45 : 1.0)
-    }
+struct TooltipContext: Identifiable, Equatable {
+    let id: String
+    let iconSystemName: String
+    let title: String
+    let valueText: String
+    let valueColorHex: UInt32
+    let subtitle: String
+    let descriptionText: String
+    let effectText: String
+}
 
-    var targetBgRGB: RGBColor {
-        if inPrison { return AppPalette.bgPrison }
-        if month <= 120 { return AppPalette.bgWombChild }
-        if month <= 479 { return AppPalette.bgYouthAdult }
-        if month <= 719 { return AppPalette.bgMiddle }
-        return AppPalette.bgRetirement
-    }
-
-    var counterText: String {
-        let m = Int(month.rounded(.down))
-        if m <= 0 { return "СРОК: \(max(0, m + 9)) МЕС." }
-        if inPrison {
-            let s = max(0, min(120, m - AppConstants.prisonStart))
-            return "ЗАКЛЮЧЕНИЕ: \(s / 12) ЛЕТ \(s % 12) МЕС."
-        }
-        return String(format: "ВОЗРАСТ: %02d ЛЕТ %02d МЕС.", m / 12, m % 12)
-    }
-
-    var jobDisplayText: String {
-        if inPrison { return "Заключение" }
-        if inTheftRecovery { return "Восстановление" }
-        if exPrisoner { return "На свободе (после срока)" }
-        if hasRecoveredFromTheft {
-            return job.flatMap { j in jobBranch.map { "\(j.branchTitle($0)) (после восстановления)" } } ?? "Восстановление"
-        }
-        if let job {
-            return jobBranch.flatMap { month >= 384 ? "\(job.title) / \(job.branchTitle($0))" : nil } ?? job.title
-        }
-        if month < 216 { return month <= 0 ? "До рождения" : (month < 120 ? "Детство" : "Школа") }
-        return university.title
-    }
-
-    var primaryStatusLine: String { "\(playerName) · \(jobDisplayText) · \(country.title)" }
-
-    var familyStatusLine: String {
-        let marriage = (married && spouseName != nil && spouseTrait != nil)
-            ? "В браке с \(spouseName!) (\(spouseTrait!))"
-            : gender.singleLabel
-        let kids = childrenNames.isEmpty ? "Дети: нет" : "Дети: \(childrenNames.joined(separator: ", "))"
-        return "\(marriage) · \(kids)"
-    }
-
-    var currentSkinRGB: RGBColor { RGBColor(hex: AppPalette.skinHex[max(0, min(AppPalette.skinHex.count - 1, skinIndex))]) }
-
-    var currentHairRGB: RGBColor {
-        let base = RGBColor(hex: AppPalette.hairHex[max(0, min(AppPalette.hairHex.count - 1, hairIndex))])
-        if grayLevel <= 0 { return base }
-        return grayLevel < 1.0 ? RGBColor.lerp(base, RGBColor(hex: AppPalette.grayPartialHex), t: grayLevel) : RGBColor(hex: AppPalette.grayFullHex)
-    }
-
-    // Keep chef coat white (#FFFFFF) and entrepreneur suit dark (#1F2933); branch colors apply to apron/tie separately.
-    var activeOutfitHex: UInt32 {
-        if inPrison { return AppPalette.prisonUniformHex }
-        if inTheftRecovery { return AppPalette.theftOutfitHex }
-        if month < 264 || job == nil {
-            if month < 120 { return AppPalette.childShirtHex }
-            return gender == .male ? AppPalette.casualShirtMaleHex : AppPalette.casualShirtFemaleHex
-        }
-        guard let job else { return AppPalette.casualShirtMaleHex }
-        if job == .chef || job == .entrepreneur { return job.outfitHex }
-        if let branch = jobBranch, month >= 384 {
-            if job == .doctor || (job == .programmer && branch == .branchB) || (job == .police && branch == .branchA) {
-                return job.branchAccentHex(branch)
-            }
-        }
-        return job.outfitHex
-    }
-
-    static func generatePathCode(seed: Int) -> String { "V1.2-\(abs(seed) % 9000 + 1000)" }
+struct UpdateInfo: Identifiable, Equatable {
+    let id: String
+    let version: String
+    let changelog: String
+    let downloadURL: String
 }

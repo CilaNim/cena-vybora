@@ -1,4 +1,4 @@
-// The Cost — iOS 17+ Native SwiftUI Entry Point (v1.2.0)
+// The Cost — iOS 17+ Native SwiftUI Entry Point (v1.3.0)
 
 import SwiftUI
 import UIKit
@@ -20,7 +20,7 @@ struct TheCostApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(engine: engine)
-                .preferredColorScheme(engine.state.inPrison ? .dark : .light)
+                .preferredColorScheme(.dark)
                 .statusBarHidden(false)
         }
     }

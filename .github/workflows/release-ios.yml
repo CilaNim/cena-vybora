@@ -28,10 +28,13 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Verify iOS sources and naming
+      - name: Verify iOS sources, resources and naming
         run: |
           for f in TheCostApp.swift Models.swift GameEngine.swift SceneRenderer.swift ContentView.swift; do
             test -f "ios/$f"
+          done
+          for j in endings stage_0_infant stage_1_child stage_2_teen stage_3_young stage_4_adult stage_5_elder; do
+            test -f "ios/Resources/$j.json"
           done
           if grep -rnE 'Симулятор жизни|LifeSim|LifeSimApp|WKWebView' ios/; then
             echo "Forbidden name or API found in ios/"
@@ -60,6 +63,10 @@ jobs:
                   excludes:
                     - project.yml
                     - build
+                    - Resources
+                - path: Resources
+                  type: folder
+                  buildPhase: resources
               settings:
                 base:
                   PRODUCT_NAME: TheCost
@@ -92,6 +99,8 @@ jobs:
         working-directory: ios
         run: |
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/TheCost.app"
+          test -f "$APP_PATH/Resources/endings.json" || test -f "$APP_PATH/endings.json"
+          test -f "$APP_PATH/Resources/stage_0_infant.json" || test -f "$APP_PATH/stage_0_infant.json"
           OUT_DIR="build/release"
           rm -rf "$OUT_DIR" && mkdir -p "$OUT_DIR/Payload"
           cp -R "$APP_PATH" "$OUT_DIR/Payload/TheCost.app"
@@ -104,8 +113,15 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: "The Cost — iOS v${{ steps.meta.outputs.version }}"
           body: |
-            Native iOS (SwiftUI + Canvas) release of **The Cost v${{ steps.meta.outputs.version }}**.
-            Platform: **iOS 17+** (iOS-only artifacts).
+            Native iOS 17+ (SwiftUI + Canvas) release of **The Cost v${{ steps.meta.outputs.version }}**.
+            Platform: **iOS 17+** (iOS-only unsigned `.ipa` + `.zip` artifacts for sideloading via AltStore / Sideloadly / Xcode).
+
+            ### Highlights (v1.3.0)
+            - **10 уникальных выборов на каждую неделю** (2×5 компактная сетка, анти-дубль на 12 недель, гарантия еды).
+            - **6 модульных JSON-пулов событий** (`353` выбора, `62` о еде, `38` отложенных «Эхо»-последствий).
+            - **Сквозная система питания (`NutritionSystem`)**: рост (штраф недоедания −3..12 см), вес, ИМТ, скользящее качество питания (8 нед.) и множитель успеха (`±15%`).
+            - **Нативная сцена SwiftUI `Canvas`**: пропорции героя меняются по реальному росту, ИМТ, возрасту и настроению.
+            - **16 уникальных концовок**, лог с фильтрами (`Все` / `Еда` / `Эхо и Цена` / `По этапу`) и автопроверка обновлений `ios-v*`.
           files: |
             ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.ipa
             ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.zip
