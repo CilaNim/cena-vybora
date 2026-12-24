@@ -1,6 +1,6 @@
 extends Control
 
-## Main menu for 'The Cost' v1.4.0: Normal/Fast mode toggle, meta progress summary, GalleryScreen link, and UpdateChecker.
+## Main menu for 'The Cost' v1.5.0: Normal/Fast mode toggle, meta progress summary, GalleryScreen link, and UpdateChecker.
 
 @onready var parallax_stage: ParallaxStage = $StageLayer/ParallaxStage
 @onready var hero_sprite: HeroSprite = $StageLayer/HeroSprite

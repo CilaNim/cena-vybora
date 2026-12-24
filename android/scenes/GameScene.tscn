@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_scene.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/world/parallax_stage.gd" id="2_parallax"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud_bar.gd" id="5_hud"]
 [ext_resource type="Script" path="res://scripts/ui/stat_tooltip_popup.gd" id="6_tooltip"]
 [ext_resource type="Script" path="res://scripts/ui/history_popup.gd" id="7_history"]
+[ext_resource type="Script" path="res://scripts/AtmosphereController.gd" id="8_atmosphere"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog_bg"]
 bg_color = Color(0.0941176, 0.0784314, 0.145098, 0.98)
@@ -49,6 +50,30 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.996078, 0.682353, 0.203922, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_relic_overflow"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14902, 0.168627, 0.266667, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.172549, 0.909804, 0.960784, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.14902, 0.168627, 0.266667, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.996078, 0.682353, 0.203922, 1)
+
 [node name="GameScene" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -86,25 +111,43 @@ scale = Vector2(0.95, 0.95)
 hframes = 4
 script = ExtResource("3_hero")
 
+[node name="RelicBar" type="HBoxContainer" parent="StageLayer"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -152.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 38.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 2
+
 [node name="DeltaToastLabel" type="Label" parent="StageLayer"]
 visible = false
 layout_mode = 1
-anchors_preset = 6
+anchors_preset = 3
 anchor_left = 1.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
+anchor_bottom = 1.0
 offset_left = -430.0
-offset_top = -14.0
-offset_right = -12.0
-offset_bottom = 14.0
+offset_top = -34.0
+offset_right = -10.0
+offset_bottom = -6.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.996078, 0.905882, 0.380392, 1)
+theme_override_colors/font_shadow_color = Color(0.0941176, 0.0784314, 0.145098, 0.92)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 16
 text = "+6 Здоровье"
 horizontal_alignment = 2
+vertical_alignment = 2
 
 [node name="HudSafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -130,9 +173,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -190.0
-offset_top = 66.0
-offset_right = 190.0
-offset_bottom = 94.0
+offset_top = 64.0
+offset_right = 150.0
+offset_bottom = 92.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
@@ -143,6 +186,7 @@ theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
 theme_override_font_sizes/font_size = 16
 text = "Младенчество · 0 лет"
 horizontal_alignment = 1
+text_overrun_behavior = 3
 
 [node name="DialogPanel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -158,16 +202,17 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog_bg")
 layout_mode = 2
 script = ExtResource("4_safe")
 base_left = 10
-base_top = 6
+base_top = 5
 base_right = 10
-base_bottom = 5
+base_bottom = 4
 
 [node name="VBox" type="VBoxContainer" parent="DialogPanel/DialogSafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="HeaderRow" type="HBoxContainer" parent="DialogPanel/DialogSafeArea/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="EventTitleLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/HeaderRow"]
 layout_mode = 2
@@ -175,9 +220,13 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
 theme_override_font_sizes/font_size = 16
 text = "Дилемма недели: выбери один из двух шагов"
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3
 
 [node name="EventMetaLabel" type="Label" parent="DialogPanel/DialogSafeArea/VBox/HeaderRow"]
 layout_mode = 2
+size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
 theme_override_font_sizes/font_size = 16
 text = "Обычный · 0 лет, Н.1"
@@ -234,10 +283,26 @@ focus_mode = 0
 text = "Лог"
 
 [node name="BottomMenuButton" type="Button" parent="DialogPanel/DialogSafeArea/VBox/BottomRow"]
-custom_minimum_size = Vector2(60, 22)
+custom_minimum_size = Vector2(64, 22)
 layout_mode = 2
 focus_mode = 0
-text = "Меню"
+text = "Пауза"
+
+[node name="GhostLabelOverlay" type="Label" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.894118, 0.909804, 0.941176, 1)
+theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
+theme_override_colors/font_shadow_color = Color(0.0941176, 0.0784314, 0.145098, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "А что, если бы?.."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="EchoOverlay" type="Control" parent="."]
 visible = false
@@ -300,6 +365,164 @@ layout_mode = 2
 size_flags_horizontal = 8
 text = "Дальше"
 
+[node name="RelicOverflowOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="RelicOverflowOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 0.80)
+
+[node name="Center" type="CenterContainer" parent="RelicOverflowOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OverflowCard" type="PanelContainer" parent="RelicOverflowOverlay/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_relic_overflow")
+
+[node name="VBox" type="VBoxContainer" parent="RelicOverflowOverlay/Center/OverflowCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OverflowTitle" type="Label" parent="RelicOverflowOverlay/Center/OverflowCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "Оставить 4 вещи"
+horizontal_alignment = 1
+
+[node name="NewRelicRow" type="HBoxContainer" parent="RelicOverflowOverlay/Center/OverflowCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NewRelicIcon" type="TextureRect" parent="RelicOverflowOverlay/Center/OverflowCard/VBox/NewRelicRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NewRelicInfo" type="VBoxContainer" parent="RelicOverflowOverlay/Center/OverflowCard/VBox/NewRelicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="NewRelicName" type="Label" parent="RelicOverflowOverlay/Center/OverflowCard/VBox/NewRelicRow/NewRelicInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.172549, 0.909804, 0.960784, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+
+[node name="NewRelicPassive" type="Label" parent="RelicOverflowOverlay/Center/OverflowCard/VBox/NewRelicRow/NewRelicInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.388235, 0.780392, 0.301961, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 3
+
+[node name="OverflowHint" type="Label" parent="RelicOverflowOverlay/Center/OverflowCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
+theme_override_font_sizes/font_size = 16
+text = "Выберите слот для замены или откажитесь:"
+
+[node name="SlotsGrid" type="GridContainer" parent="RelicOverflowOverlay/Center/OverflowCard/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="DeclineButton" type="Button" parent="RelicOverflowOverlay/Center/OverflowCard/VBox"]
+custom_minimum_size = Vector2(200, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Отказаться от новой"
+
+[node name="PauseOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 0.78)
+
+[node name="Center" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseCard" type="PanelContainer" parent="PauseOverlay/Center"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_card")
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Center/PauseCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PauseTitleLabel" type="Label" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
+theme_override_font_sizes/font_size = 16
+text = "ПАУЗА · v1.5.0"
+horizontal_alignment = 1
+
+[node name="PauseModeButton" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "Обычный (+1 нед.)"
+
+[node name="PauseGrainButton" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "Зернистость: ВКЛ"
+
+[node name="PauseSoundButton" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "Звук: ВКЛ"
+
+[node name="PauseResumeButton" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "Продолжить"
+
+[node name="PauseMenuButton" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "В главное меню"
+
 [node name="StatTooltipPopup" type="Control" parent="."]
 visible = false
 layout_mode = 1
@@ -319,3 +542,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("7_history")
+
+[node name="AtmosphereController" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("8_atmosphere")

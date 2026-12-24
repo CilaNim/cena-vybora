@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all palette-locked pixel art PNGs (including 15 aging BMI avatars), Cyrillic font import, and WAV SFX for 'The Cost' v1.4.0."""
+"""Generate all palette-locked pixel art PNGs (including 15 aging BMI avatars & 12 relic icons), Cyrillic font import, and WAV SFX/ambient music for 'The Cost' v1.5.0."""
 
 import math
 import os
@@ -13,7 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES_DIR = os.path.join(ROOT, "assets", "sprites")
 BG_DIR = os.path.join(ROOT, "assets", "backgrounds")
 AVATARS_DIR = os.path.join(ROOT, "assets", "pixel_art", "avatars")
+RELICS_DIR = os.path.join(ROOT, "assets", "pixel_art", "relics")
 AUDIO_DIR = os.path.join(ROOT, "assets", "audio")
+SFX_SUBDIR = os.path.join(AUDIO_DIR, "sfx")
 FONTS_DIR = os.path.join(ROOT, "assets", "fonts")
 ARTIFACT_SCRATCH = (
     "/home/antigravity/.gemini/jetski/brain/"
@@ -62,7 +64,7 @@ W, H = 640, 200
 
 
 def ensure_dirs() -> None:
-    for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR, AUDIO_DIR, FONTS_DIR, ARTIFACT_SCRATCH):
+    for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR, RELICS_DIR, AUDIO_DIR, SFX_SUBDIR, FONTS_DIR, ARTIFACT_SCRATCH):
         os.makedirs(d, exist_ok=True)
 
 
@@ -1210,6 +1212,70 @@ def generate_audio() -> None:
     write_wav(os.path.join(AUDIO_DIR, "sfx_ending_bad.wav"), bad)
 
 
+def generate_crisis_sfx() -> None:
+    """Generate sfx_crisis_hit.wav: ~0.55s sub-bass impact drop (110->36 Hz) + dissonant metallic hit."""
+    rng = random.Random(1501)
+    dur = 0.55
+    n = int(SAMPLE_RATE * dur)
+    samples: list[float] = []
+    phase = 0.0
+    lp_noise = 0.0
+    partials = (233.08, 311.13, 466.16, 619.20, 882.40)
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        u = t / dur
+        # Phase-integrated pitch drop from 110 Hz down to 36 Hz
+        freq = 36.0 + 74.0 * math.exp(-t * 7.5)
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        attack = min(1.0, t / 0.005)
+        sub_env = math.exp(-t * 4.4) * attack
+        sub = 0.72 * sub_env * math.sin(phase)
+        # Dissonant metallic ring with quick decay
+        metal_env = math.exp(-t * 10.5) * attack
+        metal = 0.0
+        for idx, pf in enumerate(partials):
+            metal += (0.11 / (idx * 0.5 + 1.0)) * math.sin(2.0 * math.pi * pf * t + idx * 0.7)
+        metal *= metal_env
+        # Brief low-passed transient crunch
+        raw = rng.random() * 2.0 - 1.0
+        lp_noise = lp_noise * 0.68 + raw * 0.32
+        noise = lp_noise * 0.30 * math.exp(-t * 28.0) * attack
+        tail_fade = 1.0 if u < 0.90 else (1.0 - u) / 0.10
+        samples.append((sub + metal + noise) * tail_fade)
+    write_wav(os.path.join(SFX_SUBDIR, "sfx_crisis_hit.wav"), samples)
+
+
+def generate_ambient_music() -> None:
+    """Generate music_ambient.wav: 6.0s seamless looping warm minor pad for Music bus LPF/Reverb."""
+    dur = 6.0
+    n = int(SAMPLE_RATE * dur)
+    # Frequencies snapped to exact integer cycles per 6.0s for a click-free seamless loop.
+    # A minor add9 / sus warmth spanning 110 Hz - 1320 Hz so bus LPF sweeps clearly color it.
+    voices = [
+        (110.0, 0.22, 0.0, 1.0, 0.0),          # A2 (660 cycles)
+        (165.0, 0.15, 0.8, 2.0, 0.3),          # E3 (990 cycles)
+        (196.0, 0.10, 1.7, 1.0, 1.1),          # G3 (1176 cycles)
+        (220.0, 0.13, 2.2, 2.0, 2.0),          # A3 (1320 cycles)
+        (261.0, 0.11, 0.5, 3.0, 0.6),          # C4 (1566 cycles)
+        (247.0, 0.07, 3.1, 1.0, 2.4),          # B3 (1482 cycles)
+        (330.0, 0.08, 1.4, 2.0, 1.5),          # E4 (1980 cycles)
+    ]
+    samples: list[float] = []
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        val = 0.0
+        for freq, amp, ph, lfo_cycles, lfo_ph in voices:
+            lfo = 0.72 + 0.28 * math.sin(2.0 * math.pi * (lfo_cycles / dur) * t + lfo_ph)
+            w = math.sin(2.0 * math.pi * freq * t + ph)
+            w += 0.22 * math.sin(2.0 * math.pi * (freq * 2.0) * t + ph * 0.5)
+            w += 0.09 * math.sin(2.0 * math.pi * (freq * 3.0) * t + ph * 0.25)
+            val += amp * lfo * w
+        # Subtle slow master breath (1 exact cycle over loop duration)
+        breath = 0.86 + 0.14 * math.sin(2.0 * math.pi * (1.0 / dur) * t)
+        samples.append(val * breath * 0.52)
+    write_wav(os.path.join(AUDIO_DIR, "music_ambient.wav"), samples)
+
+
 # =============================================================================
 # 6. CONTACT SHEET PREVIEW
 # =============================================================================
@@ -1400,6 +1466,334 @@ def generate_avatars() -> None:
             save_png(img, os.path.join(AVATARS_DIR, f"avatar_{st}_{bname}.png"))
 
 
+def relic_from_grid(rows: list[str], legend: dict[str, tuple[int, int, int, int]]) -> Image.Image:
+    h = len(rows)
+    assert h == 22 and all(len(r) == 22 for r in rows), f"Relic grid must be 22x22, got {[len(r) for r in rows]}"
+    img = Image.new("RGBA", (24, 24), TRANSPARENT)
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch not in (".", " "):
+                px[x + 1, y + 1] = legend[ch]
+    return add_outline(img, C["night"])
+
+
+def generate_relic_icons() -> None:
+    """Generate 12 distinct crisp 24x24 palette-locked pixel-art relic icons with #181425 1px outlines."""
+    lg = {
+        "N": C["night"], "S": C["slate"], "B": C["blue_grey"], "C": C["cold_grey"],
+        "L": C["steel"], "W": C["white"], "D": C["dark_brown"], "K": C["brick"],
+        "O": C["ochre"], "P": C["skin"], "A": C["amber"], "Y": C["yellow"],
+        "G": C["green"], "g": C["dark_green"], "R": C["red"], "Z": C["cyan"],
+    }
+
+    relics: dict[str, list[str]] = {
+        # 1. Old faded polaroid/framed photograph
+        "old_photo": [
+            "......................",
+            "......................",
+            "..WWWWWWWWWWWWWWWWWW..",
+            "..WLLLLLLLLLLLLLLLLW..",
+            "..WLSSSSSSSSSSSSSSLW..",
+            "..WLSZZLLLLLLYYPPSSL..",
+            "..WLSZLLWWLLLYYPPSSL..",
+            "..WLSPPPPPAAAYYPPSSL..",
+            "..WLSPOOOOOAAOOOPSSL..",
+            "..WLSOOODDDDOOOODSSL..",
+            "..WLSKKDDDDDDOOODSSL..",
+            "..WLSKKDDNDDKOOODSSL..",
+            "..WLSKKDDDDDKDDKDSSL..",
+            "..WLSKKKDDDDKKKKDSSL..",
+            "..WLSSSSSSSSSSSSSSLW..",
+            "..WLLLLLLLLLLLLLLLLW..",
+            "..WWWWWWPWWWWWWWWWWW..",
+            "..WWLLLLPPLLLLLLLLLW..",
+            "..WWWWWWWWWWWWWWWWWW..",
+            "...LLLLLLLLLLLLLLLL...",
+            "......................",
+            "......................",
+        ],
+        # 2. Scratched pocket watch with crown & cracked crystal
+        "scratched_watch": [
+            "......................",
+            ".........AAAA.........",
+            "........AO..OA........",
+            ".........AAAA.........",
+            "........OOAAOO........",
+            "......LLLLWWLLLL......",
+            "....LLWWWWWWLLLLLL....",
+            "...LLWWBBBBBBBBWWLL...",
+            "..LLWWBWWWWWWWCWWBLL..",
+            "..LLWBBWWWNWWWWBWWLL..",
+            "..LLWBBWWWNWWLWBWWLL..",
+            "..LLWBBWWWNWLWWBWWLL..",
+            "..LLWBBWWWNNWWWBWWLL..",
+            "..LLWBBWWLWWNNWBWWLL..",
+            "..LLWBBWLWWWWWWBWWLL..",
+            "...LLWBBBBBBBBBBWLL...",
+            "...LLLCCCCCCCCCCLLL...",
+            "....LLLLCCCCCCLLLL....",
+            "......LLLLLLLLLL......",
+            "........BBBBBB........",
+            "......................",
+            "......................",
+        ],
+        # 3. Worn leather diary with brass clasp & yellow ribbon
+        "worn_diary": [
+            "......................",
+            "....DDDDKKKKKKKKKK....",
+            "...DDOODKKKKKKKKKKK...",
+            "...DDOODKKKKKKKKKKW...",
+            "...DDKKDKKOOOOOOOKWW..",
+            "...DDOODKKOAAAAOOKWW..",
+            "...DDKKDKKKKKKKKKKWW..",
+            "...DDOODKKKKKKKKKKAA..",
+            "...DDKKDKKKKKKKKKKYA..",
+            "...DDOODKKKKKKKKKKAA..",
+            "...DDKKDKKKKKKKKKKWW..",
+            "...DDOODKKKKKKKKKKWW..",
+            "...DDKKDKKKKKKKKKKWW..",
+            "...DDOODKKKOOOOOOKWW..",
+            "...DDKKDKKKKKKKKKKWW..",
+            "...DDOODKKKKKKKKKKWW..",
+            "...DDKKDKKKKKKKKKKW...",
+            "...DDDDDKKKKKKKKKKP...",
+            "....DDDDWWWWWWWWWWP...",
+            ".....DDDDLLLLLYYLL....",
+            "..............YY......",
+            "..............Y.Y.....",
+        ],
+        # 4. Gold wedding ring with glowing highlight
+        "gold_ring": [
+            "......................",
+            "......................",
+            "..............Y.......",
+            ".............YWY......",
+            "..............Y.......",
+            ".......AAYYYYAA.......",
+            ".....AAYYWWWWYYAA.....",
+            "....AAYYAAOOOOYYAA....",
+            "...AAYYO........OAA...",
+            "..AAYYO..........OAA..",
+            "..AYYO............OA..",
+            "..AYYO............OA..",
+            "..AAOO............OA..",
+            "...AOO..........OOA...",
+            "...OOOAA......AAOOO...",
+            "....OOOOAAAAAAOOOO....",
+            ".....OOODDDDDDOOO.....",
+            ".......DDDDDDDD.......",
+            "......................",
+            "......................",
+            "......................",
+            "......................",
+        ],
+        # 5. Broken protective talisman split down the middle
+        "broken_charm": [
+            "......................",
+            ".........LLLL.........",
+            "........LL..LL........",
+            ".........LLLL.........",
+            "..........RR..........",
+            ".......AAAO.AAA.......",
+            ".....AAZZZA.AZZAA.....",
+            "....AAZWWZA.AZZZAA....",
+            "...AAZWWZBB.BBZZZAA...",
+            "...AAZZZBBN.NBBZZAA...",
+            "...AAZZBBBN..BBZZAA...",
+            "...AAZZBBB..NBBZZAA...",
+            "....AAZZBB.NBBZZAA....",
+            ".....AAZBB.NBBZAA.....",
+            "......AAOB.NBOAA......",
+            ".......AAO.NOOA.......",
+            "........AO..OA........",
+            "..........RR..........",
+            ".........RRRR.........",
+            ".........R..R.........",
+            "......................",
+            "......................",
+        ],
+        # 6. Ornate copper key
+        "copper_key": [
+            "......................",
+            "........OOOOOO........",
+            "......OOPPAAAPPO......",
+            ".....OOPA......PO.....",
+            ".....OOPA..AA..PO.....",
+            ".....OOPA.OOOO.PO.....",
+            ".....OOPA......PO.....",
+            "......OOKPPPPPPO......",
+            ".......KKOOAAKK.......",
+            ".........OPPK.........",
+            ".........OPAK.........",
+            ".........OPAK.........",
+            ".........OPAK.........",
+            ".........OPAKAAAA.....",
+            ".........OPAKOAAO.....",
+            ".........OPAK.........",
+            ".........OPAKAA.......",
+            ".........OPAKAAA......",
+            ".........OPAKAAO......",
+            ".........OPKK.........",
+            "..........KK..........",
+            "......................",
+        ],
+        # 7. Unaddressed letter with red wax seal
+        "unaddressed_letter": [
+            "......................",
+            "......................",
+            "......................",
+            "......................",
+            ".WWWWWWWWWWWWWWWWWWWW.",
+            ".WWLLLLLLLLLLLLLLLLWW.",
+            ".WLWWLLLLLLLLLLLLWWLW.",
+            ".WLLWWLLLLLLLLLLWWLLW.",
+            ".WLLLWWLLLLLLLLWWLLLW.",
+            ".WLLLLWWLLRRLLWWLLLLW.",
+            ".WLLLLLWWPRRRWWLLLLLW.",
+            ".WLLLLLLRRRRRRLLLLLLW.",
+            ".WLLLLLLRRRRKKLLLLLLW.",
+            ".WLLLLLLWKKKKWLLLLLLW.",
+            ".WLLLLWWLLLLLLWWLLLLW.",
+            ".WLLLWWLLLLLLLLWWLLLW.",
+            ".WLLWWLLLLLLLLLLWWLLW.",
+            ".WPPLLLLLLLLLLLLLLPPW.",
+            ".WWWWWWWWWWWWWWWWWWWW.",
+            "......................",
+            "......................",
+            "......................",
+        ],
+        # 8. Glass marble with warm inner swirl
+        "glass_marble": [
+            "......................",
+            "......................",
+            "........ZZZZZZ........",
+            "......ZZZWWWWZZZ......",
+            ".....ZZWWZZZZZZZZ.....",
+            "....ZZWWZZZYYZZZZZ....",
+            "...ZZWWZZZYYYYZZZZB...",
+            "...ZZZZZZYYAARZZZBB...",
+            "..ZZZZZZYYAARZZZBBBB..",
+            "..ZZZZZYYAARZZZBBBBB..",
+            "..ZZZZZYAARRZZBBBBBB..",
+            "..ZZBZZYARRZZBBBBBSB..",
+            "..ZZBBZZARZZBBBBBSSB..",
+            "...ZBBBZZZZBBBBBBSS...",
+            "...ZZBBBZZBBBBBBSSS...",
+            "....ZZBBBBBBBBBSSS....",
+            ".....ZZBBBBBBBSSS.....",
+            "......ZZSSSSSSSZ......",
+            "........SSSSSS........",
+            "......................",
+            "......................",
+            "......................",
+        ],
+        # 9. Diagonal silver spoon
+        "silver_spoon": [
+            "......................",
+            ".............WWWWWW...",
+            "............WWLLLLWW..",
+            "...........WWLWWWLLLW.",
+            "...........WLWWWWLLLW.",
+            "...........WLWLLLLCCW.",
+            "...........WLLCCCCLCW.",
+            "............WLLCCCCW..",
+            "............WWLCCCW...",
+            "...........WWLCCWW....",
+            "..........WWLCCW......",
+            ".........WWLCCW.......",
+            "........WWLCCW........",
+            ".......WWLCCW.........",
+            "......WWLCCW..........",
+            ".....WWLCCW...........",
+            "....WWLCCW............",
+            "...WWLCCW.............",
+            "..WWLAAW..............",
+            "..WWAYAW..............",
+            "...WWWW...............",
+            "......................",
+        ],
+        # 10. Brass pocket compass
+        "pocket_compass": [
+            "......................",
+            ".........AAAA.........",
+            "........AA..AA........",
+            ".........AAAA.........",
+            ".......OOYYYYOO.......",
+            ".....OOYYWWWWYYOO.....",
+            "....OYWWWNWWWNWWYO....",
+            "...OYWWWWWWWWWWWWYO...",
+            "...OYWWWWWWRWWWWWYO...",
+            "..OYWWWWWWWRWWWWWWYO..",
+            "..OYWWNWWWRRRWWWNWYO..",
+            "..OYWWWWWWLALWWWWKYO..",
+            "..OYWWWWWWBBBWWWWKYO..",
+            "...OKWWWWWWBWWWWKKO...",
+            "...OKWWWWWWBWWWWKKO...",
+            "....OKWWWNWWWNWKKO....",
+            ".....OOKKWWWWKKOO.....",
+            ".......OODDDDOO.......",
+            ".........DDDD.........",
+            "......................",
+            "......................",
+            "......................",
+        ],
+        # 11. Perforated old train ticket
+        "old_ticket": [
+            "......................",
+            "......................",
+            "......................",
+            "......................",
+            "..PPPPPPPPPPPPPPPPPP..",
+            "..PAAAAAAAAAAAAAAAAAP.",
+            ".PPPKKKKKKKKKKKKKKPPP.",
+            ".PPKPPWWPPPPPPRRRPKPP.",
+            ".PPKPPNNPPPPPPRWRPKPP.",
+            "..PKPPPPPPPPPPPPP.KP..",
+            "...KPPNNNPPPPPPP..K...",
+            "..PKPPPPPPWWPPPPPPKP..",
+            ".PPKPPNNNPPPNNNPPPKPP.",
+            ".PPKPPPPPPNNPPPPPPKPP.",
+            ".PPPKKKKKKKKKKKKKKPPP.",
+            "..PAAAAAAAAAAAAAAAAAP.",
+            "..POOOOOOOOOOOOOOOOO..",
+            "......................",
+            "......................",
+            "......................",
+            "......................",
+            "......................",
+        ],
+        # 12. Coiled wool scarf with fringe
+        "wool_scarf": [
+            "......................",
+            "......................",
+            ".....RRRRRRRRRRRR.....",
+            "...RRRRWWRRRRRWWRRR...",
+            "..RRRRWWWRRRRWWWRRRR..",
+            "..RRKKKKKAAAAKKKKKRR..",
+            "..RRRKKKAAAAAAKKKRRR..",
+            "...RRRRRRRRRRRRRRRR...",
+            "....KKRRRRRRRRRRKK....",
+            ".....KKKRRWWRRKKK.....",
+            ".....RRRRRWWKRRRR.....",
+            "....RRRRAAKKRRRRRR....",
+            "...RRRRAAKKKKRRRRRR...",
+            "...RRWWKKKKKKRRWWRR...",
+            "...RRWWKK..KKRRWWRR...",
+            "...RRRRKK..KKRRRRRR...",
+            "...RRAAKK..KKRRAARR...",
+            "...RRAAKK..KKRRAARR...",
+            "...KKKKKK..KKKKKKKK...",
+            "...K.K.K....K.K.K.K...",
+            "......................",
+            "......................",
+        ],
+    }
+
+    for relic_id, grid in relics.items():
+        save_png(relic_from_grid(grid, lg), os.path.join(RELICS_DIR, f"{relic_id}.png"))
+
+
 def generate_preview() -> None:
     canvas = Image.new("RGBA", (1024, 920), C["night"])
     draw = ImageDraw.Draw(canvas)
@@ -1428,7 +1822,7 @@ def generate_preview() -> None:
 
     app_ic = Image.open(os.path.join(SPRITES_DIR, "icon_app.png")).convert("RGBA")
     canvas.alpha_composite(app_ic, (600, 184))
-    draw.text((674, 206), "The Cost v1.4.0", fill=C["amber"])
+    draw.text((674, 206), "The Cost v1.5.0", fill=C["amber"])
 
     bgs = [
         ("bg_nursery", "hero_baby"),
@@ -1451,7 +1845,16 @@ def generate_preview() -> None:
         canvas.alpha_composite(thumb, (x, y))
         draw.text((x + 4, y + 154), f"{bg} ({hero_name})", fill=C["white"])
 
-    out = os.path.join(ARTIFACT_SCRATCH, "assets_preview_v140.png")
+    relic_names = sorted(fn[:-4] for fn in os.listdir(RELICS_DIR) if fn.endswith(".png"))
+    for i, rname in enumerate(relic_names):
+        ic = Image.open(os.path.join(RELICS_DIR, f"{rname}.png")).convert("RGBA").resize((48, 48), Image.NEAREST)
+        x = 32 + i * 80
+        y = 840
+        draw.rectangle([x - 2, y - 2, x + 50, y + 50], fill=C["slate"], outline=C["steel"])
+        canvas.alpha_composite(ic, (x, y))
+        draw.text((x - 2, y + 52), rname[:10], fill=C["white"])
+
+    out = os.path.join(ARTIFACT_SCRATCH, "assets_preview_v150.png")
     canvas.save(out, "PNG")
     print(f"Preview saved: {out}")
 
@@ -1461,6 +1864,7 @@ def main() -> None:
     generate_heroes()
     generate_icons()
     generate_avatars()
+    generate_relic_icons()
     generate_bg_nursery()
     generate_bg_schoolyard()
     generate_bg_city_day()
@@ -1469,11 +1873,19 @@ def main() -> None:
     generate_bg_finale_sunset()
     setup_font()
     generate_audio()
+    generate_crisis_sfx()
+    generate_ambient_music()
     generate_preview()
 
-    png_count = sum(1 for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR) for fn in os.listdir(d) if fn.endswith(".png"))
-    wav_count = sum(1 for fn in os.listdir(AUDIO_DIR) if fn.endswith(".wav"))
-    print(f"Generated {png_count} palette-locked PNGs, {wav_count} WAV SFX, and verified pixel_cyrillic.otf.")
+    png_count = sum(
+        1 for d in (SPRITES_DIR, BG_DIR, AVATARS_DIR, RELICS_DIR) for fn in os.listdir(d) if fn.endswith(".png")
+    )
+    relic_count = sum(1 for fn in os.listdir(RELICS_DIR) if fn.endswith(".png"))
+    wav_count = sum(1 for d in (AUDIO_DIR, SFX_SUBDIR) for fn in os.listdir(d) if fn.endswith(".wav"))
+    print(
+        f"Generated {png_count} palette-locked PNGs ({relic_count} relics), "
+        f"{wav_count} WAV audio files, and verified pixel_cyrillic.otf."
+    )
 
 
 if __name__ == "__main__":

@@ -65,7 +65,9 @@ func _build_ui() -> void:
 	_icon_rect = TextureRect.new()
 	_icon_rect.custom_minimum_size = Vector2(16, 16)
 	_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_icon_rect)
 
 	_title_label = Label.new()
@@ -105,26 +107,66 @@ func _build_ui() -> void:
 func show_stat(stat_key: String) -> void:
 	var info: Dictionary = GameState.get_stat_tooltip(stat_key)
 	var val: int = int(info.get("value", 0))
+	_icon_rect.custom_minimum_size = Vector2(16, 16)
 	_icon_rect.texture = STAT_ICONS.get(stat_key, null)
+	_icon_rect.visible = (_icon_rect.texture != null)
 	_title_label.text = str(info.get("label", stat_key))
 	_val_label.text = "%d / 100" % val
 	_val_label.add_theme_color_override("font_color", Color("#e43b44") if val < 30 else (Color("#63c74d") if val > 70 else Color("#e4e8f0")))
 	_stage_label.text = "Этап: %s" % str(info.get("stage_name", ""))
+	_stage_label.add_theme_color_override("font_color", Color("#8b9bb4"))
 	_desc_label.text = str(info.get("desc", ""))
 	_effect_label.text = str(info.get("effect", ""))
+	_effect_label.add_theme_color_override("font_color", Color("#e4a672"))
+	_effect_label.visible = true
 	visible = true
 
 
 func show_nutrition() -> void:
 	var info: Dictionary = GameState.get_nutrition_tooltip()
+	_icon_rect.custom_minimum_size = Vector2(16, 16)
 	_icon_rect.texture = STAT_ICONS.get("nutrition", null)
+	_icon_rect.visible = (_icon_rect.texture != null)
 	_title_label.text = str(info.get("title", "Тело и питание"))
 	_val_label.text = str(info.get("value", ""))
 	var nq: float = GameState.nutrition_system.nutrition_quality
 	_val_label.add_theme_color_override("font_color", Color("#e43b44") if nq < 35.0 else (Color("#63c74d") if nq > 70.0 else Color("#e4e8f0")))
 	_stage_label.text = str(info.get("stage_name", ""))
+	_stage_label.add_theme_color_override("font_color", Color("#8b9bb4"))
 	_desc_label.text = str(info.get("desc", ""))
 	_effect_label.text = str(info.get("effect", ""))
+	_effect_label.add_theme_color_override("font_color", Color("#e4a672"))
+	_effect_label.visible = true
+	visible = true
+
+
+func show_relic(slot_entry: Dictionary) -> void:
+	if GameState.relic_inventory == null:
+		return
+	var info: Dictionary = GameState.relic_inventory.format_tooltip(slot_entry)
+	var icon_path: String = str(info.get("icon", ""))
+	_icon_rect.custom_minimum_size = Vector2(24, 24)
+	_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+		_icon_rect.texture = load(icon_path) as Texture2D
+	else:
+		_icon_rect.texture = null
+	_icon_rect.visible = (_icon_rect.texture != null)
+
+	var is_inherited: bool = bool(info.get("inherited", false))
+	_title_label.text = str(info.get("name", ""))
+	_val_label.text = "Наследие" if is_inherited else "Реликвия"
+	_val_label.add_theme_color_override("font_color", Color("#feae34") if is_inherited else Color("#2ce8f5"))
+
+	_stage_label.text = str(info.get("passive_text", ""))
+	_stage_label.add_theme_color_override("font_color", Color("#63c74d"))
+
+	_desc_label.text = str(info.get("description", ""))
+
+	var lineage_text: String = str(info.get("lineage_text", ""))
+	_effect_label.text = lineage_text
+	_effect_label.add_theme_color_override("font_color", Color("#feae34"))
+	_effect_label.visible = not lineage_text.is_empty()
 	visible = true
 
 

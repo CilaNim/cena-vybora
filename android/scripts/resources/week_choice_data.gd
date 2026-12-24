@@ -15,6 +15,7 @@ const CATEGORY_LABELS: Dictionary = {
 	"morality": "Мораль",
 	"mind": "Рассудок",
 	"risk": "Риск",
+	"crisis": "Кризис",
 	"daily": "Быт",
 }
 
@@ -38,6 +39,9 @@ const CATEGORY_LABELS: Dictionary = {
 @export var fatal_chance: float = 0.0
 @export var fatal_reason: String = ""
 @export var log_note: String = ""
+@export var alt_outcome: String = ""
+@export var shadow_delta: float = 0.0
+@export var grant_relic: String = ""
 @export var echo: Dictionary = {}
 
 
@@ -74,6 +78,9 @@ static func from_dict(raw: Dictionary) -> WeekChoiceData:
 	item.fatal_chance = clampf(float(raw.get("fatal_chance", 0.0)), 0.0, 1.0)
 	item.fatal_reason = str(raw.get("fatal_reason", ""))
 	item.log_note = str(raw.get("log_note", item.title))
+	item.alt_outcome = str(raw.get("alt_outcome", ""))
+	item.shadow_delta = float(raw.get("shadow_delta", 0.0))
+	item.grant_relic = str(raw.get("grant_relic", ""))
 
 	var raw_echo: Variant = raw.get("echo", null)
 	if raw_echo is Dictionary:

@@ -19,6 +19,7 @@ var malnutrition_penalty_cm: float = 0.0
 var nutrition_height_bonus_cm: float = 0.0
 var elder_shrink_cm: float = 0.0
 var success_bonus_accum: float = 0.0
+var relic_success_bonus: float = 0.0
 var nutrition_history: Array[float] = []
 var nutrition_quality: float = 65.0
 var success_modifier: float = 1.0
@@ -43,12 +44,18 @@ func reset_with_potential(potential_cm: float) -> void:
 	nutrition_height_bonus_cm = 0.0
 	elder_shrink_cm = 0.0
 	success_bonus_accum = 0.0
+	relic_success_bonus = 0.0
 	nutrition_history.clear()
 	for _i in range(4):
 		nutrition_history.append(65.0)
 	nutrition_quality = 65.0
 	low_nutrition_streak = 0
 	last_echo_week = -100
+	_recompute_metrics()
+
+
+func set_relic_success_bonus(bonus: float) -> void:
+	relic_success_bonus = clampf(bonus, -0.25, 0.35)
 	_recompute_metrics()
 
 
@@ -250,7 +257,7 @@ func _recompute_metrics() -> void:
 	var h_m: float = maxf(0.5, height_cm / 100.0)
 	bmi = weight_kg / (h_m * h_m)
 
-	var mod: float = 1.0 + success_bonus_accum
+	var mod: float = 1.0 + success_bonus_accum + relic_success_bonus
 	if nutrition_quality > 70.0:
 		mod += 0.15
 	elif nutrition_quality < 35.0:
@@ -263,7 +270,7 @@ func _recompute_metrics() -> void:
 	elif bmi >= 25.0 or bmi < 18.5:
 		mod -= 0.03
 
-	success_modifier = clampf(mod, 0.70, 1.45)
+	success_modifier = clampf(mod, 0.70, 1.60)
 
 
 func _build_malnutrition_echo(age: int) -> Dictionary:
@@ -379,6 +386,7 @@ func export_state() -> Dictionary:
 		"nutrition_height_bonus_cm": nutrition_height_bonus_cm,
 		"elder_shrink_cm": elder_shrink_cm,
 		"success_bonus_accum": success_bonus_accum,
+		"relic_success_bonus": relic_success_bonus,
 		"nutrition_history": nutrition_history.duplicate(),
 		"nutrition_quality": nutrition_quality,
 		"success_modifier": success_modifier,
@@ -396,6 +404,7 @@ func import_state(data: Dictionary) -> void:
 	nutrition_height_bonus_cm = clampf(float(data.get("nutrition_height_bonus_cm", 0.0)), 0.0, 6.0)
 	elder_shrink_cm = clampf(float(data.get("elder_shrink_cm", 0.0)), 0.0, MAX_ELDER_SHRINK_CM)
 	success_bonus_accum = clampf(float(data.get("success_bonus_accum", 0.0)), -0.18, 0.18)
+	relic_success_bonus = clampf(float(data.get("relic_success_bonus", 0.0)), -0.25, 0.35)
 	low_nutrition_streak = maxi(0, int(data.get("low_nutrition_streak", 0)))
 	last_echo_week = int(data.get("last_echo_week", -100))
 	nutrition_history.clear()

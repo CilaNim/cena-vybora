@@ -1,8 +1,9 @@
 extends Node
 
-## Authoritative run state for 'The Cost' v1.4.0:
+## Authoritative run state for 'The Cost' v1.5.0:
 ## 10-in-memory -> 2-on-screen generator, Fast (yearly) mode, Skip/Auto-Play,
-## NG+ generations, MetaProgress (16 endings + 14 achievements), and yearly life graph history.
+## NG+ generations, MetaProgress (16 endings + 14 achievements), yearly life graph history,
+## missed branches, hidden shadow score, dreams, crises, and relics.
 
 signal stats_changed(stats: Dictionary)
 signal nutrition_changed(snapshot: Dictionary)
@@ -16,10 +17,17 @@ signal mode_changed(is_fast: bool)
 signal skip_stopped(weeks_skipped: int, reason: String)
 signal achievement_unlocked(achievement: Dictionary)
 signal ending_triggered(ending: Dictionary)
+signal dream_triggered(dream: Dictionary)
+signal dream_resolved(dream_id: String, side: String, log_entry: Dictionary)
+signal crisis_triggered(crisis: Dictionary)
+signal crisis_resolved(crisis_id: String, side: String, log_entry: Dictionary)
+signal relics_changed(equipped: Array[Dictionary])
+signal relic_overflow_requested(pending_relic_id: String, equipped: Array[Dictionary])
+signal relic_acquired(relic_id: String, relic_def: Dictionary)
 
-const APP_VERSION: String = "1.4.0"
+const APP_VERSION: String = "1.5.0"
 const SAVE_PATH: String = "user://save.json"
-const SAVE_VERSION: int = 5
+const SAVE_VERSION: int = 6
 const HARD_CAP_AGE: int = 95
 const NORMAL_WEEKS_PER_YEAR: int = 52
 
@@ -171,13 +179,20 @@ var week_generator: WeekGenerator = null
 var nutrition_system: NutritionSystem = null
 var ending_resolver: EndingResolver = null
 var meta_progress: MetaProgress = null
+var shadow_dream_system: ShadowDreamSystem = null
+var relic_inventory: RelicInventory = null
+var crisis_system: CrisisEventSystem = null
 
 var stats: Dictionary = {}
 var flags: Dictionary = {}
 var history: Array[Dictionary] = []
 var yearly_history: Array[Dictionary] = []
+var missed_turns: Array[Dictionary] = []
 var unlocked_endings: Array[String] = []
 var current_choices: Array[WeekChoiceData] = []
+var active_dream: Dictionary = {}
+var pending_dream: Dictionary = {}
+var active_crisis: Dictionary = {}
 
 var age: int = 0
 var week: int = 1
@@ -191,6 +206,7 @@ var death_cause: String = ""
 var death_cause_text: String = ""
 var echoes_survived_run: int = 0
 var high_nutrition_years_streak: int = 0
+var shadow_score: float = 0.0
 var gallery_return_scene: String = "res://scenes/MainMenu.tscn"
 
 var _rng := RandomNumberGenerator.new()
@@ -203,8 +219,108 @@ func _ready() -> void:
 	nutrition_system = NutritionSystem.new()
 	ending_resolver = EndingResolver.new()
 	meta_progress = MetaProgress.new()
+	shadow_dream_system = ShadowDreamSystem.new()
+	relic_inventory = RelicInventory.new()
+	crisis_system = CrisisEventSystem.new()
 	_sync_meta_state()
 	_reset_state_fields()
+
+
+static func normalize_stat_key(raw_key: String) -> String:
+	if raw_key == "reputation" or raw_key == "integrity":
+		return "morality"
+	if raw_key == "wealth":
+		return "money"
+	return raw_key
+
+
+func _normalize_effects_dict(raw_effects: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if not (raw_effects is Dictionary):
+		return out
+	var eff: Dictionary = raw_effects as Dictionary
+	for raw_k in eff.keys():
+		var norm_k: String = normalize_stat_key(str(raw_k))
+		if norm_k in STAT_KEYS:
+			out[norm_k] = int(out.get(norm_k, 0)) + int(eff[raw_k])
+	return out
+
+
+func _scale_stat_delta(key: String, dv: int, category: String, apply_nutrition_scale: bool = true) -> int:
+	if dv == 0:
+		return 0
+	if dv > 0:
+		return nutrition_system.scale_positive_effect(dv, category) if apply_nutrition_scale else dv
+	if key == "mind" and relic_inventory != null:
+		var mult: float = relic_inventory.get_mind_loss_mult()
+		return mini(-1, int(round(float(dv) * mult)))
+	return dv
+
+
+func _apply_branch_flags(branch: Dictionary) -> Array[String]:
+	var added_flags: Array[String] = []
+	var single_flag: String = str(branch.get("add_flag", ""))
+	if not single_flag.is_empty():
+		if not bool(flags.get(single_flag, false)):
+			added_flags.append(single_flag)
+		flags[single_flag] = true
+		flag_set.emit(single_flag)
+	var raw_flags: Variant = branch.get("add_flags", [])
+	if raw_flags is Array:
+		for fl in raw_flags:
+			var fs: String = str(fl)
+			if not fs.is_empty():
+				if not bool(flags.get(fs, false)) and not (fs in added_flags):
+					added_flags.append(fs)
+				flags[fs] = true
+				flag_set.emit(fs)
+	return added_flags
+
+
+func apply_shadow_delta(delta: float) -> void:
+	if is_zero_approx(delta):
+		return
+	var adj: float = delta
+	if delta > 0.0 and relic_inventory != null:
+		adj = delta * relic_inventory.get_shadow_gain_mult()
+	shadow_score = clampf(shadow_score + adj, 0.0, 100.0)
+
+
+func _sync_relic_bonuses() -> void:
+	if nutrition_system != null and relic_inventory != null:
+		nutrition_system.set_relic_success_bonus(relic_inventory.get_total_success_bonus())
+
+
+func grant_relic(relic_id: String, silent: bool = false) -> String:
+	if relic_inventory == null or relic_id.is_empty():
+		return "invalid"
+	var result: String = relic_inventory.try_add_relic(relic_id)
+	if result == "added":
+		_sync_relic_bonuses()
+		if not silent:
+			relic_acquired.emit(relic_id, relic_inventory.get_relic_def(relic_id))
+			relics_changed.emit(relic_inventory.equipped.duplicate(true))
+			nutrition_changed.emit(get_nutrition_snapshot())
+	elif result == "overflow":
+		if not silent:
+			relic_overflow_requested.emit(relic_id, relic_inventory.equipped.duplicate(true))
+	return result
+
+
+func resolve_relic_overflow(slot_index: int) -> void:
+	if relic_inventory == null:
+		return
+	var pending_id: String = relic_inventory.pending_relic_id
+	if slot_index < 0:
+		relic_inventory.decline_pending()
+		save_game()
+		return
+	if relic_inventory.replace_slot_with_pending(slot_index):
+		_sync_relic_bonuses()
+		relic_acquired.emit(pending_id, relic_inventory.get_relic_def(pending_id))
+		relics_changed.emit(relic_inventory.equipped.duplicate(true))
+		nutrition_changed.emit(get_nutrition_snapshot())
+	save_game()
 
 
 func _sync_meta_state() -> void:
@@ -300,7 +416,11 @@ func _reset_state_fields() -> void:
 		flags[fl] = false
 	history.clear()
 	yearly_history.clear()
+	missed_turns.clear()
 	current_choices.clear()
+	active_dream = {}
+	pending_dream = {}
+	active_crisis = {}
 	age = 0
 	week = 1
 	total_weeks = 0
@@ -312,10 +432,18 @@ func _reset_state_fields() -> void:
 	death_cause_text = ""
 	echoes_survived_run = 0
 	high_nutrition_years_streak = 0
+	shadow_score = 0.0
 	if week_generator != null:
 		week_generator.reset()
 	if nutrition_system != null:
 		nutrition_system.reset(_rng.randf_range(-4.0, 5.0))
+	if shadow_dream_system != null:
+		shadow_dream_system.reset()
+	if relic_inventory != null:
+		relic_inventory.reset()
+	if crisis_system != null:
+		crisis_system.reset()
+	_sync_relic_bonuses()
 
 
 func _record_yearly_point() -> void:
@@ -370,6 +498,10 @@ func start_child_generation() -> void:
 	stats["money"] = inherited_money
 	stats["morality"] = inherited_morality
 	nutrition_system.reset_with_potential(child_potential)
+	if relic_inventory != null and meta_progress != null:
+		relic_inventory.load_inherited(meta_progress.get_lineage_relics())
+		_sync_relic_bonuses()
+		relics_changed.emit(relic_inventory.equipped.duplicate(true))
 	meta_progress.increment_runs()
 	meta_progress.record_generation(generation)
 	_check_live_achievements()
@@ -440,31 +572,63 @@ func continue_saved_game() -> bool:
 	if is_game_over and not current_ending_id.is_empty():
 		ending_triggered.emit(get_current_ending_payload())
 		return true
-	if current_choices.size() == WeekGenerator.VISIBLE_PAIR_SIZE:
+	if not active_crisis.is_empty():
+		crisis_triggered.emit(active_crisis.duplicate(true))
+	elif not active_dream.is_empty():
+		dream_triggered.emit(active_dream.duplicate(true))
+	elif current_choices.size() == WeekGenerator.VISIBLE_PAIR_SIZE:
 		week_choices_changed.emit(current_choices)
 	else:
 		_generate_and_emit_choices()
+	if relic_inventory != null and not relic_inventory.pending_relic_id.is_empty():
+		relic_overflow_requested.emit(relic_inventory.pending_relic_id, relic_inventory.equipped.duplicate(true))
 	return true
 
 
-func apply_choice(choice: WeekChoiceData) -> Dictionary:
-	return _resolve_step(choice, is_fast_mode, false)
+func apply_choice(choice: WeekChoiceData, rejected_choice: WeekChoiceData = null) -> Dictionary:
+	var inferred_rejected: WeekChoiceData = rejected_choice
+	if inferred_rejected == null and choice != null:
+		for candidate in current_choices:
+			if candidate != null and candidate.id != choice.id:
+				inferred_rejected = candidate
+				break
+	return _resolve_step(choice, is_fast_mode, false, inferred_rejected)
 
 
-func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> Dictionary:
+func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool, rejected_choice: WeekChoiceData = null) -> Dictionary:
 	if is_game_over or choice == null:
-		return {"ended": is_game_over, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": []}
+		return {
+			"ended": is_game_over,
+			"ending_id": current_ending_id,
+			"stage_changed": false,
+			"echo": {},
+			"echoes": [],
+			"crisis": {},
+			"dream": {},
+		}
+
+	if not silent and rejected_choice != null:
+		var missed_rec: Dictionary = MissedBranchTracker.build_record(
+			age,
+			choice.title,
+			MissedBranchTracker.card_to_dict(rejected_choice)
+		)
+		if not missed_rec.is_empty():
+			missed_turns.append(missed_rec)
 
 	var applied_delta: Dictionary = {}
 	var mult: float = 2.2 if yearly_step else 1.0
+	var normalized_effects: Dictionary = _normalize_effects_dict(choice.effects)
 	for key in STAT_KEYS:
-		var raw_dv: int = int(choice.effects.get(key, 0))
+		var raw_dv: int = int(normalized_effects.get(key, 0))
 		if yearly_step and raw_dv != 0:
 			raw_dv = clampi(int(round(float(raw_dv) * mult)), mini(-28, raw_dv), maxi(28, raw_dv))
-		var final_dv: int = nutrition_system.scale_positive_effect(raw_dv, choice.category) if raw_dv > 0 else raw_dv
+		var final_dv: int = _scale_stat_delta(key, raw_dv, choice.category, true)
 		if final_dv != 0:
 			applied_delta[key] = final_dv
 			stats[key] = clampi(int(stats.get(key, 0)) + final_dv, 0, 100)
+
+	apply_shadow_delta(choice.shadow_delta)
 
 	var newly_set_flags: Array[String] = []
 	for fl in choice.add_flags:
@@ -523,14 +687,17 @@ func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> D
 	# 1. Check health == 0
 	if int(stats["health"]) <= 0:
 		_finish_life("health_zero", "Истощение здоровья и накопленная нагрузка")
-		return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": []}
+		return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": [], "crisis": {}, "dream": {}}
 
 	# 2. Check fatal risk roll
 	var fatal_p: float = clampf(choice.fatal_chance * (1.8 if yearly_step else 1.0), 0.0, 0.45)
 	if choice.fatal_chance > 0.0 and _rng.randf() < fatal_p:
 		var reason: String = choice.fatal_reason if not choice.fatal_reason.is_empty() else "Роковой исход опасного решения"
 		_finish_life("fatal", reason)
-		return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": []}
+		return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": [], "crisis": {}, "dream": {}}
+
+	if not choice.grant_relic.is_empty():
+		grant_relic(choice.grant_relic, silent)
 
 	# 3. Advance clock
 	var prev_stage: String = current_stage
@@ -563,13 +730,13 @@ func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> D
 	if age >= 65:
 		if age >= HARD_CAP_AGE:
 			_finish_life("old_age", "Предел возраста (%d лет)" % age)
-			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": []}
+			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": [], "crisis": {}, "dream": {}}
 		var health_factor: float = clampf((100.0 - float(stats["health"])) / 100.0, 0.15, 1.0)
 		var base_annual: float = 0.015 + maxf(0.0, float(age - 65)) * 0.0085
 		var prob: float = (base_annual * health_factor) if yearly_step else ((base_annual * health_factor) / float(NORMAL_WEEKS_PER_YEAR))
 		if _rng.randf() < prob:
 			_finish_life("old_age", "Естественная старость (%d лет)" % age)
-			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": []}
+			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": {}, "echoes": [], "crisis": {}, "dream": {}}
 
 	# 5. Pop due echoes (single in normal mode, all matured in fast yearly mode)
 	var fired_echoes: Array[Dictionary] = []
@@ -585,11 +752,26 @@ func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> D
 		var echo_result: Dictionary = _apply_echo(fe, false)
 		last_echo = fe
 		if bool(echo_result.get("ended", false)):
-			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": last_echo, "echoes": fired_echoes}
+			return {"ended": true, "ending_id": current_ending_id, "stage_changed": false, "echo": last_echo, "echoes": fired_echoes, "crisis": {}, "dream": {}}
 
 	var did_stage_change: bool = current_stage != prev_stage
 	if did_stage_change and not silent:
 		stage_changed.emit(current_stage, get_stage_name(current_stage), age)
+
+	# 6. Yearly crisis and dream checks
+	if year_rolled:
+		var crisis_hit: Dictionary = {}
+		var dream_hit: Dictionary = {}
+		if crisis_system != null and active_crisis.is_empty():
+			crisis_hit = crisis_system.check_yearly_crisis(age)
+		if shadow_dream_system != null and active_dream.is_empty() and pending_dream.is_empty():
+			dream_hit = shadow_dream_system.check_dream_trigger(prev_age, age, shadow_score)
+		if not crisis_hit.is_empty():
+			active_crisis = crisis_hit
+			if not dream_hit.is_empty():
+				pending_dream = dream_hit
+		elif not dream_hit.is_empty():
+			active_dream = dream_hit
 
 	current_choices = week_generator.generate_week(
 		event_db,
@@ -601,7 +783,12 @@ func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> D
 		is_fast_mode
 	)
 	if not silent:
-		week_choices_changed.emit(current_choices)
+		if not active_crisis.is_empty():
+			crisis_triggered.emit(active_crisis.duplicate(true))
+		elif not active_dream.is_empty():
+			dream_triggered.emit(active_dream.duplicate(true))
+		else:
+			week_choices_changed.emit(current_choices)
 		save_game()
 
 	return {
@@ -610,12 +797,173 @@ func _resolve_step(choice: WeekChoiceData, yearly_step: bool, silent: bool) -> D
 		"stage_changed": did_stage_change,
 		"echo": last_echo,
 		"echoes": fired_echoes,
+		"crisis": active_crisis.duplicate(true),
+		"dream": active_dream.duplicate(true),
 	}
+
+
+func apply_dream_choice(side: String) -> Dictionary:
+	if is_game_over or active_dream.is_empty():
+		return {}
+	var chosen_side: String = "left" if side == "left" else "right"
+	var raw_branch: Variant = active_dream.get(chosen_side, {})
+	var branch: Dictionary = raw_branch if raw_branch is Dictionary else {}
+	var dream_id: String = str(active_dream.get("id", "dream"))
+	var log_text: String = str(branch.get("log_text", branch.get("text", "Сон")))
+
+	var applied_delta: Dictionary = {}
+	var normalized_effects: Dictionary = _normalize_effects_dict(branch.get("effects", {}))
+	for key in STAT_KEYS:
+		var raw_dv: int = int(normalized_effects.get(key, 0))
+		var final_dv: int = _scale_stat_delta(key, raw_dv, "dream", false)
+		if final_dv != 0:
+			applied_delta[key] = final_dv
+			stats[key] = clampi(int(stats.get(key, 0)) + final_dv, 0, 100)
+
+	apply_shadow_delta(float(branch.get("shadow_delta", 0.0)))
+
+	var added_flags: Array[String] = _apply_branch_flags(branch)
+	var relic_id: String = str(branch.get("grant_relic", ""))
+
+	var log_entry: Dictionary = {
+		"age": age,
+		"week": week,
+		"stage": current_stage,
+		"stage_name": get_stage_name(current_stage),
+		"choice_id": dream_id,
+		"title": log_text,
+		"choice_label": str(branch.get("text", "")),
+		"category": "dream",
+		"is_heavy": true,
+		"is_echo": false,
+		"is_dream": true,
+		"delta": applied_delta,
+		"nutrition_delta": {},
+		"set_flags": added_flags,
+		"consequence_note": log_text,
+	}
+	history.append(log_entry)
+	active_dream = {}
+
+	stats_changed.emit(stats.duplicate())
+	choice_resolved.emit(applied_delta.duplicate(), {})
+	dream_resolved.emit(dream_id, chosen_side, log_entry)
+
+	if int(stats["health"]) <= 0:
+		_finish_life("health_zero", "Истощение сил после ночного срыва")
+		return log_entry
+
+	if not relic_id.is_empty():
+		grant_relic(relic_id, false)
+
+	_check_live_achievements()
+	if current_choices.size() != WeekGenerator.VISIBLE_PAIR_SIZE:
+		_generate_and_emit_choices()
+	else:
+		week_choices_changed.emit(current_choices)
+	save_game()
+	return log_entry
+
+
+func apply_crisis_choice(side: String) -> Dictionary:
+	if is_game_over or active_crisis.is_empty():
+		return {}
+	var chosen_side: String = "left" if side == "left" else "right"
+	var other_side: String = "right" if chosen_side == "left" else "left"
+	var raw_branch: Variant = active_crisis.get(chosen_side, {})
+	var branch: Dictionary = raw_branch if raw_branch is Dictionary else {}
+	var raw_rejected: Variant = active_crisis.get(other_side, {})
+	var rejected: Dictionary = raw_rejected if raw_rejected is Dictionary else {}
+
+	var crisis_id: String = str(active_crisis.get("id", "crisis"))
+	var chosen_title: String = str(branch.get("title", active_crisis.get("title", "Кризис")))
+	var log_note: String = str(branch.get("log_note", chosen_title))
+
+	if not rejected.is_empty():
+		var rej_eff_raw: Variant = rejected.get("effects", {})
+		var rej_card: Dictionary = {
+			"id": str(rejected.get("id", "%s_%s" % [crisis_id, other_side])),
+			"title": str(rejected.get("title", active_crisis.get("title", "Кризис"))),
+			"category": "crisis",
+			"important": true,
+			"weight": 2.0,
+			"effects": (rej_eff_raw as Dictionary).duplicate(true) if rej_eff_raw is Dictionary else {},
+			"alt_outcome": str(rejected.get("alt_outcome", "")),
+		}
+		var missed_rec: Dictionary = MissedBranchTracker.build_record(age, chosen_title, rej_card)
+		if not missed_rec.is_empty():
+			missed_turns.append(missed_rec)
+
+	var applied_delta: Dictionary = {}
+	var normalized_effects: Dictionary = _normalize_effects_dict(branch.get("effects", {}))
+	for key in STAT_KEYS:
+		var raw_dv: int = int(normalized_effects.get(key, 0))
+		var final_dv: int = _scale_stat_delta(key, raw_dv, "crisis", false)
+		if final_dv != 0:
+			applied_delta[key] = final_dv
+			stats[key] = clampi(int(stats.get(key, 0)) + final_dv, 0, 100)
+
+	apply_shadow_delta(float(branch.get("shadow_delta", 0.0)))
+
+	var added_flags: Array[String] = _apply_branch_flags(branch)
+	var relic_id: String = str(branch.get("grant_relic", ""))
+
+	var log_entry: Dictionary = {
+		"age": age,
+		"week": week,
+		"stage": current_stage,
+		"stage_name": get_stage_name(current_stage),
+		"choice_id": crisis_id,
+		"title": log_note,
+		"choice_label": chosen_title,
+		"category": "crisis",
+		"is_heavy": true,
+		"is_echo": false,
+		"is_dream": false,
+		"delta": applied_delta,
+		"nutrition_delta": {},
+		"set_flags": added_flags,
+		"consequence_note": log_note,
+	}
+	history.append(log_entry)
+	active_crisis = {}
+
+	stats_changed.emit(stats.duplicate())
+	choice_resolved.emit(applied_delta.duplicate(), {})
+	crisis_resolved.emit(crisis_id, chosen_side, log_entry)
+
+	if int(stats["health"]) <= 0:
+		_finish_life("health_zero", "Критический исход кризиса: %s" % log_note)
+		return log_entry
+
+	if not relic_id.is_empty():
+		grant_relic(relic_id, false)
+
+	_check_live_achievements()
+	if not pending_dream.is_empty():
+		active_dream = pending_dream
+		pending_dream = {}
+		dream_triggered.emit(active_dream.duplicate(true))
+	elif current_choices.size() != WeekGenerator.VISIBLE_PAIR_SIZE:
+		_generate_and_emit_choices()
+	else:
+		week_choices_changed.emit(current_choices)
+	save_game()
+	return log_entry
 
 
 func skip_until_event(max_weeks: int = 52) -> Dictionary:
 	if is_fast_mode or is_game_over:
-		return {"weeks_skipped": 0, "reason": "недоступно в быстром режиме", "ended": is_game_over, "echo": {}}
+		return {"weeks_skipped": 0, "reason": "недоступно в быстром режиме", "ended": is_game_over, "echo": {}, "crisis": {}, "dream": {}}
+	if not active_crisis.is_empty():
+		crisis_triggered.emit(active_crisis.duplicate(true))
+		return {"weeks_skipped": 0, "reason": "кризис", "ended": false, "echo": {}, "crisis": active_crisis.duplicate(true), "dream": {}}
+	if not active_dream.is_empty():
+		dream_triggered.emit(active_dream.duplicate(true))
+		return {"weeks_skipped": 0, "reason": "сон", "ended": false, "echo": {}, "crisis": {}, "dream": active_dream.duplicate(true)}
+	if relic_inventory != null and not relic_inventory.pending_relic_id.is_empty():
+		relic_overflow_requested.emit(relic_inventory.pending_relic_id, relic_inventory.equipped.duplicate(true))
+		return {"weeks_skipped": 0, "reason": "найдена реликвия", "ended": false, "echo": {}, "crisis": {}, "dream": {}}
 
 	var skipped: int = 0
 	var reason: String = "пропущен год без событий"
@@ -631,7 +979,16 @@ func skip_until_event(max_weeks: int = 52) -> Dictionary:
 		if bool(step_res.get("ended", false)):
 			reason = "финал жизни"
 			skip_stopped.emit(skipped, reason)
-			return {"weeks_skipped": skipped, "reason": reason, "ended": true, "echo": {}}
+			return {"weeks_skipped": skipped, "reason": reason, "ended": true, "echo": {}, "crisis": {}, "dream": {}}
+		if not active_crisis.is_empty():
+			reason = "кризис"
+			break
+		if not active_dream.is_empty():
+			reason = "сон"
+			break
+		if relic_inventory != null and not relic_inventory.pending_relic_id.is_empty():
+			reason = "найдена реликвия"
+			break
 		var fe: Dictionary = step_res.get("echo", {})
 		if not fe.is_empty():
 			last_echo = fe
@@ -669,10 +1026,24 @@ func skip_until_event(max_weeks: int = 52) -> Dictionary:
 	})
 
 	_emit_full_ui_refresh()
-	week_choices_changed.emit(current_choices)
+	if not active_crisis.is_empty():
+		crisis_triggered.emit(active_crisis.duplicate(true))
+	elif not active_dream.is_empty():
+		dream_triggered.emit(active_dream.duplicate(true))
+	else:
+		week_choices_changed.emit(current_choices)
+	if relic_inventory != null and not relic_inventory.pending_relic_id.is_empty():
+		relic_overflow_requested.emit(relic_inventory.pending_relic_id, relic_inventory.equipped.duplicate(true))
 	save_game()
 	skip_stopped.emit(skipped, reason)
-	return {"weeks_skipped": skipped, "reason": reason, "ended": false, "echo": last_echo}
+	return {
+		"weeks_skipped": skipped,
+		"reason": reason,
+		"ended": false,
+		"echo": last_echo,
+		"crisis": active_crisis.duplicate(true),
+		"dream": active_dream.duplicate(true),
+	}
 
 
 func _find_critical_stat() -> String:
@@ -698,13 +1069,30 @@ func _pair_has_important() -> bool:
 
 func _apply_echo(echo_entry: Dictionary, silent: bool = false) -> Dictionary:
 	var applied: Dictionary = {}
-	var eff: Variant = echo_entry.get("effects", {})
-	if eff is Dictionary:
-		for key in STAT_KEYS:
-			var dv: int = int((eff as Dictionary).get(key, 0))
-			if dv != 0:
-				applied[key] = dv
-				stats[key] = clampi(int(stats.get(key, 0)) + dv, 0, 100)
+	var normalized_eff: Dictionary = _normalize_effects_dict(echo_entry.get("effects", {}))
+	var has_negative: bool = false
+	for key in STAT_KEYS:
+		if int(normalized_eff.get(key, 0)) < 0:
+			has_negative = true
+			break
+
+	var softened_by_relic: bool = false
+	var good_bonus: float = relic_inventory.get_good_echo_chance_bonus() if relic_inventory != null else 0.0
+	if has_negative and good_bonus > 0.0 and _rng.randf() < good_bonus:
+		softened_by_relic = true
+
+	for key in STAT_KEYS:
+		var dv: int = int(normalized_eff.get(key, 0))
+		if dv == 0:
+			continue
+		if dv < 0 and softened_by_relic:
+			dv = mini(-1, int(round(float(dv) * 0.70)))
+		dv = _scale_stat_delta(key, dv, "echo", false)
+		applied[key] = dv
+		stats[key] = clampi(int(stats.get(key, 0)) + dv, 0, 100)
+
+	if echo_entry.has("shadow_delta"):
+		apply_shadow_delta(float(echo_entry.get("shadow_delta", 0.0)))
 
 	var nut_raw: Variant = echo_entry.get("nutrition", {})
 	if nut_raw is Dictionary and not (nut_raw as Dictionary).is_empty():
@@ -724,6 +1112,10 @@ func _apply_echo(echo_entry: Dictionary, silent: bool = false) -> Dictionary:
 				if not silent:
 					flag_set.emit(fs)
 
+	var note_text: String = str(echo_entry.get("log_note", ""))
+	if softened_by_relic:
+		note_text = ("%s (смягчено реликвией)" % note_text).strip_edges()
+
 	echoes_survived_run += 1
 	var echo_log: Dictionary = {
 		"age": age,
@@ -736,10 +1128,11 @@ func _apply_echo(echo_entry: Dictionary, silent: bool = false) -> Dictionary:
 		"category": "echo",
 		"is_heavy": true,
 		"is_echo": true,
+		"softened_by_relic": softened_by_relic,
 		"delta": applied,
 		"nutrition_delta": {},
 		"set_flags": added_flags,
-		"consequence_note": str(echo_entry.get("log_note", "")),
+		"consequence_note": note_text,
 	}
 	history.append(echo_log)
 	if not silent:
@@ -800,6 +1193,9 @@ func _finish_life(cause_code: String, cause_label: String) -> void:
 	death_cause_text = cause_label
 	_record_yearly_point()
 	_check_finale_achievements()
+	if relic_inventory != null and meta_progress != null:
+		var inherited_pack: Array[Dictionary] = relic_inventory.build_lineage_inheritance(generation, age)
+		meta_progress.save_lineage_relics(inherited_pack, generation, age)
 	var eid: String = ending_resolver.resolve_ending_id(
 		stats,
 		flags,
@@ -816,6 +1212,8 @@ func _emit_full_ui_refresh() -> void:
 	stats_changed.emit(stats.duplicate())
 	nutrition_changed.emit(get_nutrition_snapshot())
 	time_changed.emit(age, week, current_stage)
+	if relic_inventory != null:
+		relics_changed.emit(relic_inventory.equipped.duplicate(true))
 
 
 func _generate_and_emit_choices() -> void:
@@ -861,6 +1259,7 @@ func get_key_history_items(max_items: int = 8) -> Array[Dictionary]:
 
 func get_current_ending_payload() -> Dictionary:
 	var payload: Dictionary = ending_resolver.get_ending_payload(current_ending_id, age, death_cause_text)
+	var top_missed: Dictionary = MissedBranchTracker.pick_top_missed_turn(missed_turns)
 	payload["death_cause"] = death_cause
 	payload["death_cause_text"] = death_cause_text
 	payload["total_weeks"] = total_weeks
@@ -868,6 +1267,8 @@ func get_current_ending_payload() -> Dictionary:
 	payload["generation"] = generation
 	payload["nutrition"] = get_nutrition_snapshot()
 	payload["yearly_history"] = yearly_history.duplicate(true)
+	payload["top_missed_turn"] = top_missed
+	payload["missed_turn_text"] = MissedBranchTracker.format_ending_text(top_missed)
 	return payload
 
 
@@ -907,10 +1308,18 @@ func save_game() -> bool:
 		"flags": flags.duplicate(),
 		"history": history.duplicate(true),
 		"yearly_history": yearly_history.duplicate(true),
+		"missed_turns": missed_turns.duplicate(true),
+		"shadow_score": shadow_score,
+		"active_dream": active_dream.duplicate(true),
+		"pending_dream": pending_dream.duplicate(true),
+		"active_crisis": active_crisis.duplicate(true),
 		"echoes_survived_run": echoes_survived_run,
 		"high_nutrition_years_streak": high_nutrition_years_streak,
 		"week_generator": week_generator.export_state(),
 		"nutrition": nutrition_system.export_state(),
+		"shadow_dream_system": shadow_dream_system.export_state() if shadow_dream_system != null else {},
+		"relic_inventory": relic_inventory.export_state() if relic_inventory != null else {},
+		"crisis_system": crisis_system.export_state() if crisis_system != null else {},
 		"is_game_over": is_game_over,
 		"current_ending_id": current_ending_id,
 		"death_cause": death_cause,
@@ -949,6 +1358,7 @@ func load_game() -> bool:
 	death_cause_text = str(data.get("death_cause_text", ""))
 	echoes_survived_run = maxi(0, int(data.get("echoes_survived_run", 0)))
 	high_nutrition_years_streak = maxi(0, int(data.get("high_nutrition_years_streak", 0)))
+	shadow_score = clampf(float(data.get("shadow_score", 0.0)), 0.0, 100.0)
 
 	var saved_stats: Variant = data.get("stats", {})
 	if saved_stats is Dictionary:
@@ -975,6 +1385,20 @@ func load_game() -> bool:
 	if yearly_history.is_empty():
 		_record_yearly_point()
 
+	missed_turns.clear()
+	var saved_missed: Variant = data.get("missed_turns", [])
+	if saved_missed is Array:
+		for mt in saved_missed:
+			if mt is Dictionary:
+				missed_turns.append((mt as Dictionary).duplicate(true))
+
+	var saved_active_dream: Variant = data.get("active_dream", {})
+	active_dream = (saved_active_dream as Dictionary).duplicate(true) if saved_active_dream is Dictionary else {}
+	var saved_pending_dream: Variant = data.get("pending_dream", {})
+	pending_dream = (saved_pending_dream as Dictionary).duplicate(true) if saved_pending_dream is Dictionary else {}
+	var saved_active_crisis: Variant = data.get("active_crisis", {})
+	active_crisis = (saved_active_crisis as Dictionary).duplicate(true) if saved_active_crisis is Dictionary else {}
+
 	var wg_state: Variant = data.get("week_generator", {})
 	if wg_state is Dictionary:
 		week_generator.import_state(wg_state, event_db)
@@ -982,6 +1406,20 @@ func load_game() -> bool:
 	var nut_state: Variant = data.get("nutrition", {})
 	if nut_state is Dictionary:
 		nutrition_system.import_state(nut_state)
+
+	var dream_state: Variant = data.get("shadow_dream_system", {})
+	if shadow_dream_system != null and dream_state is Dictionary:
+		shadow_dream_system.import_state(dream_state)
+
+	var relic_state: Variant = data.get("relic_inventory", {})
+	if relic_inventory != null and relic_state is Dictionary:
+		relic_inventory.import_state(relic_state)
+
+	var crisis_state: Variant = data.get("crisis_system", {})
+	if crisis_system != null and crisis_state is Dictionary:
+		crisis_system.import_state(crisis_state)
+
+	_sync_relic_bonuses()
 
 	current_choices.clear()
 	var saved_cids: Variant = data.get("current_choice_ids", [])
@@ -1007,7 +1445,7 @@ func load_game() -> bool:
 			is_fast_mode
 		)
 	if week_generator.current_week_pool.size() < WeekGenerator.BUFFER_POOL_SIZE:
-		week_generator.current_week_pool = week_generator._build_week_pool(
+		week_generator.current_week_pool = week_generator.build_week_pool_10(
 			event_db,
 			current_stage,
 			age,

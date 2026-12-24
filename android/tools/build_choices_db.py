@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build 6 grounded Russian choice pools (353 unique choices, 62 food, 32+ echoes) for 'The Cost' v1.3.0."""
+"""Build 6 grounded Russian choice pools (353 unique choices, 62 food, 32+ echoes) for 'The Cost' v1.5.0."""
 
 import json
 import os
@@ -29,6 +29,10 @@ def mk(
     fatal_reason: str = "",
     log_note: str = "",
     echo: dict | None = None,
+    important: bool = False,
+    alt_outcome: str = "",
+    shadow_delta: float = 0.0,
+    grant_relic: str = "",
 ) -> dict:
     return {
         "id": cid,
@@ -51,6 +55,10 @@ def mk(
         "fatal_reason": fatal_reason,
         "log_note": log_note or title,
         "echo": echo,
+        "important": important,
+        "alt_outcome": alt_outcome,
+        "shadow_delta": shadow_delta,
+        "grant_relic": grant_relic,
     }
 
 
@@ -531,6 +539,415 @@ def build_elder() -> list[dict]:
     ]
 
 
+V15_ENRICHMENTS: dict[str, dict] = {
+    # --- INFANT (10 important + relics + shadow) ---
+    "inf_breast_milk": {
+        "important": True,
+        "alt_outcome": "Регулярное грудное кормление заметно укрепило бы иммунитет и спокойный сон в первый год.",
+    },
+    "inf_quality_formula": {
+        "important": True,
+        "alt_outcome": "Качественная смесь дала бы ровный набор веса и избавила бы от лишних походов к педиатру.",
+    },
+    "inf_cheap_formula": {
+        "important": True,
+        "alt_outcome": "Экономия на смеси сохранила бы немного денег, но обернулась бы коликами и расходами на врача.",
+    },
+    "inf_vaccine_plan": {
+        "important": True,
+        "alt_outcome": "Защита организма сформировалась бы заранее, и сезонные инфекции не застали бы семью врасплох.",
+    },
+    "inf_skip_vaccine": {
+        "important": True,
+        "alt_outcome": "Отказ от прививки избавил бы от пары тревожных вечеров, но оставил бы тяжёлый риск осложнений.",
+    },
+    "inf_share_rattle": {
+        "important": True,
+        "shadow_delta": -2.0,
+        "alt_outcome": "Первая уступка помогла бы быстрее освоить доверие и спокойный контакт с другими детьми.",
+    },
+    "inf_bite_sibling": {
+        "important": True,
+        "shadow_delta": 3.0,
+        "alt_outcome": "Силой удалось бы удержать игрушку, но привычка брать своё обидой закрепилась бы с пелёнок.",
+    },
+    "inf_touch_socket": {
+        "important": True,
+        "alt_outcome": "Любопытство у розетки могло закончиться сильным испугом и опасной травмой в раннем доме.",
+    },
+    "inf_swallow_button": {
+        "important": True,
+        "alt_outcome": "Мелкая деталь в руках привела бы к скорой помощи и долгой тревоге родителей.",
+    },
+    "inf_parents_argue": {
+        "important": True,
+        "alt_outcome": "Громкие ссоры на кухне рано научили бы прятаться от напряжения и чужого тона.",
+    },
+    "inf_grandma_visit": {
+        "grant_relic": "silver_spoon",
+        "shadow_delta": -1.0,
+    },
+    # --- CHILD (10 important + relics + shadow) ---
+    "chd_kindergarten_friend": {
+        "important": True,
+        "grant_relic": "glass_marble",
+        "alt_outcome": "Дружба в песочнице дала бы лёгкую адаптацию к саду и тёплое воспоминание о дворе.",
+    },
+    "chd_fight_shovel": {
+        "important": True,
+        "shadow_delta": 4.0,
+        "alt_outcome": "Драка защитила бы игрушку на минуту, но приучила бы решать споры кулаками.",
+    },
+    "chd_return_toy": {
+        "important": True,
+        "shadow_delta": -3.0,
+        "alt_outcome": "Возврат чужой вещи укрепил бы доверие взрослых и спокойную совесть.",
+    },
+    "chd_hide_toy": {
+        "important": True,
+        "shadow_delta": 5.0,
+        "alt_outcome": "Спрятанный мяч остался бы у тебя ненадолго, но страх разоблачения тяготил бы каждую встречу.",
+    },
+    "chd_pool_section": {
+        "important": True,
+        "alt_outcome": "Занятия в бассейне укрепили бы осанку и дали бы хороший запас здоровья к школе.",
+    },
+    "chd_skip_tooth_brush": {
+        "important": True,
+        "alt_outcome": "Пропущенная чистка сберегла бы пять минут сна, но приблизила бы ночную зубную боль.",
+    },
+    "chd_lie_broken_vase": {
+        "important": True,
+        "shadow_delta": 6.0,
+        "alt_outcome": "Ложь избавила бы от наказания на вечер, но научила бы прятаться от правды.",
+    },
+    "chd_confess_vase": {
+        "important": True,
+        "shadow_delta": -4.0,
+        "alt_outcome": "Честное признание стоило бы пары обидных запретов, но оставило бы уважение семьи.",
+    },
+    "chd_climb_tree": {
+        "important": True,
+        "alt_outcome": "Высокая ветка подарила бы чувство смелости, но грозила бы серьёзным падением.",
+    },
+    "chd_grandpa_chess": {
+        "important": True,
+        "alt_outcome": "Вечера за шашками с дедом научили бы думать на шаг вперёд и ценить тихие разговоры.",
+    },
+    "chd_keep_coins": {"shadow_delta": 3.0},
+    "chd_pick_up_coins": {"shadow_delta": -3.0},
+    "chd_help_dishes": {"shadow_delta": -2.0},
+    "chd_feed_birds": {"shadow_delta": -2.0},
+    "chd_share_cookie": {"shadow_delta": -2.0},
+    "chd_tantrum_store": {"shadow_delta": 2.0},
+    # --- TEEN (12 important + relics + shadow) ---
+    "teen_defend_classmate": {
+        "important": True,
+        "shadow_delta": -5.0,
+        "grant_relic": "broken_charm",
+        "alt_outcome": "Защита слабого стоила бы синяка, но навсегда закрепила бы чувство собственного достоинства.",
+    },
+    "teen_ignore_bully": {
+        "important": True,
+        "shadow_delta": 4.0,
+        "alt_outcome": "Молчание в коридоре уберегло бы от драки, но оставило бы долгий стыд за равнодушие.",
+    },
+    "teen_join_bully": {
+        "important": True,
+        "shadow_delta": 8.0,
+        "alt_outcome": "Насмешки над слабым дали бы место в громкой компании, но оставили бы тяжёлый след в прошлом.",
+    },
+    "teen_tell_teacher": {
+        "shadow_delta": -2.0,
+    },
+    "teen_choose_uni_early": {
+        "important": True,
+        "alt_outcome": "Ранний выбор профессии дал бы ясный маршрут и сэкономил бы годы метаний.",
+    },
+    "teen_wander_no_plan": {
+        "important": True,
+        "alt_outcome": "Отложенный выбор подарил бы спокойный месяц, но усилил бы панику перед экзаменами.",
+    },
+    "teen_shady_resell": {
+        "important": True,
+        "shadow_delta": 7.0,
+        "alt_outcome": "Серая перепродажа принесла бы быстрые деньги, но притянула бы конфликты и риск закона.",
+    },
+    "teen_try_smoke": {
+        "important": True,
+        "shadow_delta": 3.0,
+        "alt_outcome": "Первая сигарета сблизила бы с компанией за гаражами, но запустила бы дорогую и вредную привычку.",
+    },
+    "teen_refuse_smoke": {
+        "important": True,
+        "shadow_delta": -2.0,
+        "alt_outcome": "Твёрдый отказ сохранил бы дыхание и уверенность в том, что тебя не купить насмешками.",
+    },
+    "teen_honest_exam": {
+        "important": True,
+        "shadow_delta": -3.0,
+        "alt_outcome": "Честная сдача оставила бы чистую голову и привычку опираться на собственные силы.",
+    },
+    "teen_fail_exam_cheat": {
+        "important": True,
+        "shadow_delta": 5.0,
+        "alt_outcome": "Шпаргалка дала бы шанс проскочить без подготовки, но грозила бы позором и пересдачей.",
+    },
+    "teen_steal_snack": {
+        "important": True,
+        "shadow_delta": 6.0,
+        "alt_outcome": "Мелкая кража принесла бы копеечную выгоду, но сломала бы доверие дома и в школе.",
+    },
+    "teen_help_parents": {
+        "important": True,
+        "shadow_delta": -3.0,
+        "alt_outcome": "Помощь родителям с ремонтом превратилась бы в крепкую опору в будущие трудные годы.",
+    },
+    "teen_copy_homework": {"shadow_delta": 2.0},
+    "teen_street_fight": {"shadow_delta": 5.0},
+    "teen_calm_conflict": {"shadow_delta": -3.0},
+    "teen_keep_secret": {"shadow_delta": -2.0, "grant_relic": "worn_diary"},
+    "teen_gossip_spread": {"shadow_delta": 5.0},
+    "teen_volunteer_clean": {"shadow_delta": -2.0},
+    "teen_summer_camp": {"grant_relic": "old_ticket"},
+    "teen_read_book": {"grant_relic": "worn_diary"},
+    "teen_grandma_care": {"shadow_delta": -3.0},
+    # --- YOUNG (12 important + relics + shadow) ---
+    "yng_move_city": {
+        "important": True,
+        "grant_relic": "pocket_compass",
+        "alt_outcome": "Переезд в большой город открыл бы больше шансов для работы и самостоятельной жизни.",
+    },
+    "yng_first_intern": {
+        "important": True,
+        "grant_relic": "scratched_watch",
+        "alt_outcome": "Скромная стажировка быстро дала бы опыт и открыла бы дорогу к устойчивой профессии.",
+    },
+    "yng_betray_friend_job": {
+        "important": True,
+        "shadow_delta": 10.0,
+        "alt_outcome": "Чужая идея дала бы скорое повышение, но навсегда разрушила бы дружбу и спокойную совесть.",
+    },
+    "yng_back_friend": {
+        "important": True,
+        "shadow_delta": -4.0,
+        "alt_outcome": "Поддержка друга стоила бы выговора, но подарила бы человека, на которого можно положиться.",
+    },
+    "yng_grey_cash": {
+        "important": True,
+        "shadow_delta": 8.0,
+        "alt_outcome": "Серая подработка быстро закрыла бы расходы, но оставила бы опасный хвост на годы.",
+    },
+    "yng_honest_refusal": {
+        "important": True,
+        "shadow_delta": -4.0,
+        "alt_outcome": "Отказ от сомнительных денег уберёг бы от проверок и сохранил бы чистое имя.",
+    },
+    "yng_first_serious": {
+        "important": True,
+        "alt_outcome": "Серьёзные отношения принесли бы тепло и опору на пороге взрослой жизни.",
+    },
+    "yng_open_micro_biz": {
+        "important": True,
+        "alt_outcome": "Ранний онлайн-проект закалил бы характер и мог бы вырасти в независимый доход.",
+    },
+    "yng_drunk_drive": {
+        "important": True,
+        "shadow_delta": 6.0,
+        "alt_outcome": "Отказ ждать такси сэкономил бы пару минут ценой смертельного риска на ночной дороге.",
+    },
+    "yng_fast_loan": {
+        "important": True,
+        "shadow_delta": 4.0,
+        "alt_outcome": "Микрозайм заткнул бы дыру на неделю, но раскрутил бы тяжёлый ком процентов.",
+    },
+    "yng_bottle_stress": {
+        "important": True,
+        "shadow_delta": 5.0,
+        "alt_outcome": "Алкоголь притупил бы тревогу вечером, но постепенно стал бы главной проблемой здоровья.",
+    },
+    "yng_credit_phone": {
+        "important": True,
+        "alt_outcome": "Статусный телефон в кредит радовал бы пару недель, а затем давил бы ежемесячным долгом.",
+    },
+    "yng_buy_coursework": {"shadow_delta": 4.0},
+    "yng_quit_bad_job": {"grant_relic": "broken_charm"},
+    "yng_ignore_debt_friend": {"shadow_delta": 5.0},
+    "yng_repay_debt": {"shadow_delta": -3.0},
+    "yng_volunteer_yng": {"shadow_delta": -3.0},
+    "yng_help_neighbor": {"shadow_delta": -2.0},
+    "yng_help_junior": {"shadow_delta": -2.0},
+    "yng_street_scam": {"shadow_delta": 4.0},
+    # --- ADULT (16 important + relics + shadow) ---
+    "adt_marry": {
+        "important": True,
+        "grant_relic": "gold_ring",
+        "alt_outcome": "Брак стал бы опорой и домом на десятилетия, разделив и расходы, и радости.",
+    },
+    "adt_have_child": {
+        "important": True,
+        "alt_outcome": "Рождение ребёнка перевернуло бы весь порядок дней и дало бы живой смысл всем усилиям.",
+    },
+    "adt_second_child": {
+        "important": True,
+        "alt_outcome": "Второй ребёнок усложнил бы бюджет, но сделал бы дом по-настоящему большим.",
+    },
+    "adt_start_business": {
+        "important": True,
+        "grant_relic": "copper_key",
+        "alt_outcome": "Собственное дело дало бы шанс выйти на независимость ценой нервов и большого риска.",
+    },
+    "adt_honest_close_biz": {
+        "important": True,
+        "shadow_delta": -5.0,
+        "alt_outcome": "Честное закрытие убытков обошлось бы дорого, но позволило бы спать без страха перед судом.",
+    },
+    "adt_take_mortgage": {
+        "important": True,
+        "grant_relic": "copper_key",
+        "alt_outcome": "Своя квартира дала бы прочный угол семье, даже с тяжёлыми платежами на годы вперёд.",
+    },
+    "adt_shady_tender": {
+        "important": True,
+        "shadow_delta": 10.0,
+        "alt_outcome": "Откат принёс бы быстрый капитал, но подвесил бы над семьёй угрозу уголовной проверки.",
+    },
+    "adt_refuse_bribe": {
+        "important": True,
+        "shadow_delta": -5.0,
+        "alt_outcome": "Отказ от взятки стоил бы выгодного контракта, но уберёг бы от грязи и шантажа.",
+    },
+    "adt_burnout_push": {
+        "important": True,
+        "alt_outcome": "Работа без отпуска принесла бы премию, но оставила бы сердце и нервы на пределе.",
+    },
+    "adt_change_career": {
+        "important": True,
+        "alt_outcome": "Смена профессии просадила бы доход на год, но вернула бы смысл и вкус к работе.",
+    },
+    "adt_fix_old_wrong": {
+        "important": True,
+        "shadow_delta": -6.0,
+        "alt_outcome": "Старое извинение сняло бы многолетний груз и могло бы вернуть потерянного друга.",
+    },
+    "adt_refuse_apology": {
+        "important": True,
+        "shadow_delta": 7.0,
+        "alt_outcome": "Упрямое молчание сберегло бы гордость, но окончательно отдалило бы людей из прошлого.",
+    },
+    "adt_stay_for_relatives": {
+        "important": True,
+        "shadow_delta": -2.0,
+        "alt_outcome": "Отказ от переезда замедлил бы карьеру, зато позволил бы быть рядом в нужные годы.",
+    },
+    "adt_divorce_step": {
+        "important": True,
+        "alt_outcome": "Честный развод принёс бы тяжёлый раздел и боль, но открыл бы дорогу к спокойной жизни.",
+    },
+    "adt_ignore_chest_pain": {
+        "important": True,
+        "alt_outcome": "Проигнорированная боль в груди сберегла бы день на работе, но могла обернуться инфарктом.",
+    },
+    "adt_tax_evasion": {
+        "important": True,
+        "shadow_delta": 8.0,
+        "alt_outcome": "Уход от налогов увеличил бы прибыль сейчас, но грозил бы жёсткими штрафами и арестами.",
+    },
+    "adt_hide_report_err": {"shadow_delta": 6.0},
+    "adt_admit_mistake": {"shadow_delta": -4.0},
+    "adt_honest_taxes": {"shadow_delta": -3.0},
+    "adt_quiet_obey": {"shadow_delta": 3.0},
+    "adt_help_aging_mom": {"shadow_delta": -3.0},
+    "adt_miss_parents_bday": {"shadow_delta": 3.0},
+    "adt_save_stranger": {"shadow_delta": -5.0},
+    "adt_volunteer_adt": {"shadow_delta": -3.0, "grant_relic": "unaddressed_letter"},
+    "adt_reconcile_sibling": {"shadow_delta": -3.0},
+    "adt_host_holidays": {"grant_relic": "old_photo"},
+    "adt_drink_heavy": {"shadow_delta": 6.0},
+    "adt_speeding_highway": {"shadow_delta": 3.0},
+    "adt_quit_alcohol": {"shadow_delta": -2.0},
+    "adt_smoke_adult": {"shadow_delta": 2.0},
+    # --- ELDER (12 important + relics + shadow) ---
+    "eld_write_will": {
+        "important": True,
+        "shadow_delta": -4.0,
+        "alt_outcome": "Оформленное завещание уберегло бы родных от ссор и оставило бы порядок после тебя.",
+    },
+    "eld_leave_to_dispute": {
+        "important": True,
+        "shadow_delta": 4.0,
+        "alt_outcome": "Отложенные бумаги избавили бы от тяжёлого разговора, но оставили бы детям повод для распри.",
+    },
+    "eld_forgive_enemy": {
+        "important": True,
+        "shadow_delta": -6.0,
+        "alt_outcome": "Прощение старой обиды освободило бы сердце и вернуло бы спокойный сон в старости.",
+    },
+    "eld_hold_grudge": {
+        "important": True,
+        "shadow_delta": 5.0,
+        "alt_outcome": "Молчание сохранило бы старую правоту, но оставило бы вас в тягостном одиночестве.",
+    },
+    "eld_sell_dacha": {
+        "important": True,
+        "alt_outcome": "Продажа дачи принесла бы спокойные деньги и сняла бы непосильную работу с больной спины.",
+    },
+    "eld_keep_dacha": {
+        "important": True,
+        "alt_outcome": "Поездки на старый участок давали бы живой воздух и память о прежних летних днях.",
+    },
+    "eld_sanatorium": {
+        "important": True,
+        "alt_outcome": "Санаторий заметно поправил бы силы и сон, отложив усталость и походы по врачам.",
+    },
+    "eld_phone_scam_hit": {
+        "important": True,
+        "alt_outcome": "Доверие телефонным мошенникам могло разом лишить накоплений, отложенных на спокойную жизнь.",
+    },
+    "eld_teach_skill": {
+        "important": True,
+        "shadow_delta": -4.0,
+        "alt_outcome": "Переданное ремесло продолжило бы твоё дело в руках молодого и принесло бы глубокое уважение.",
+    },
+    "eld_help_grandkid": {
+        "important": True,
+        "shadow_delta": -3.0,
+        "alt_outcome": "Помощь молодым уменьшила бы запас, но стала бы настоящей поддержкой на старте их жизни.",
+    },
+    "eld_repair_watch": {
+        "important": True,
+        "grant_relic": "scratched_watch",
+        "alt_outcome": "Починенные старые часы сохранили бы память о прожитых годах и точный ритм дня.",
+    },
+    "eld_skip_meds_save": {
+        "important": True,
+        "alt_outcome": "Экономия на таблетках сберегла бы часть пенсии, но создала бы опасный риск криза.",
+    },
+    "eld_photo_albums": {"grant_relic": "old_photo"},
+    "eld_tea_neighbor": {"grant_relic": "wool_scarf"},
+    "eld_retire_calm": {"grant_relic": "wool_scarf"},
+    "eld_letter_past": {"shadow_delta": -3.0, "grant_relic": "unaddressed_letter"},
+    "eld_donate_books": {"shadow_delta": -2.0},
+    "eld_help_neighbor_eld": {"shadow_delta": -2.0},
+    "eld_feed_yard_cat": {"shadow_delta": -2.0},
+}
+
+VALID_RELIC_IDS: set[str] = {
+    "old_photo",
+    "scratched_watch",
+    "worn_diary",
+    "gold_ring",
+    "broken_charm",
+    "copper_key",
+    "unaddressed_letter",
+    "glass_marble",
+    "silver_spoon",
+    "pocket_compass",
+    "old_ticket",
+    "wool_scarf",
+}
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     builders = [
@@ -542,26 +959,68 @@ def main() -> None:
         ("stage_5_elder.json", build_elder, 50),
     ]
     seen_ids: set[str] = set()
+    applied_enrichments: set[str] = set()
+    relics_seen: set[str] = set()
     total = 0
     total_food = 0
     total_echoes = 0
+    total_important = 0
+    total_shadow = 0
+    total_relics = 0
     for fname, fn, min_count in builders:
         items = fn()
         assert len(items) >= min_count, f"{fname}: got {len(items)} < {min_count}"
         food_cnt = sum(1 for x in items if x["category"] == "food")
         assert 8 <= food_cnt <= 14, f"{fname}: food_cnt={food_cnt}"
         echo_cnt = sum(1 for x in items if x["echo"] is not None)
+        imp_cnt = 0
+        sh_cnt = 0
+        rel_cnt = 0
         for x in items:
-            assert x["id"] not in seen_ids, f"Duplicate ID: {x['id']}"
-            seen_ids.add(x["id"])
+            cid = x["id"]
+            assert cid not in seen_ids, f"Duplicate ID: {cid}"
+            seen_ids.add(cid)
+            if cid in V15_ENRICHMENTS:
+                patch = V15_ENRICHMENTS[cid]
+                for k, v in patch.items():
+                    assert k in ("important", "alt_outcome", "shadow_delta", "grant_relic"), k
+                    x[k] = v
+                applied_enrichments.add(cid)
+            if x["grant_relic"]:
+                assert x["grant_relic"] in VALID_RELIC_IDS, f"Invalid relic: {x['grant_relic']}"
+                relics_seen.add(x["grant_relic"])
+                rel_cnt += 1
+            if x["important"]:
+                assert x["alt_outcome"].strip(), f"{cid}: important choice missing alt_outcome"
+                imp_cnt += 1
+            if x["shadow_delta"] != 0.0:
+                sh_cnt += 1
+        assert imp_cnt >= 8, f"{fname}: imp_cnt={imp_cnt} < 8"
         out_path = os.path.join(OUT_DIR, fname)
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(items, f, ensure_ascii=False, indent=2)
-        print(f"Wrote {fname}: {len(items)} choices ({food_cnt} food, {echo_cnt} echoes)")
+        print(
+            f"Wrote {fname}: {len(items)} choices ({food_cnt} food, {echo_cnt} echoes, "
+            f"{imp_cnt} important, {sh_cnt} shadow, {rel_cnt} relics)"
+        )
         total += len(items)
         total_food += food_cnt
         total_echoes += echo_cnt
-    print(f"TOTAL: {total} unique choices, {total_food} food, {total_echoes} delayed echoes")
+        total_important += imp_cnt
+        total_shadow += sh_cnt
+        total_relics += rel_cnt
+
+    unused = set(V15_ENRICHMENTS.keys()) - applied_enrichments
+    assert not unused, f"Unused V15_ENRICHMENTS keys: {sorted(unused)}"
+    missing_relics = VALID_RELIC_IDS - relics_seen
+    assert not missing_relics, f"Missing relics in stage pools: {sorted(missing_relics)}"
+    assert total_important >= 48, f"total_important={total_important} < 48"
+    assert total_shadow >= 40, f"total_shadow={total_shadow} < 40"
+    print(
+        f"TOTAL: {total} unique choices, {total_food} food, {total_echoes} delayed echoes, "
+        f"{total_important} important/alt_outcome, {total_shadow} shadow_delta, {total_relics} relic grants "
+        f"({len(relics_seen)}/12 unique relics)"
+    )
 
 
 if __name__ == "__main__":

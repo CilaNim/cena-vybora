@@ -28,7 +28,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Домашний суп и котлета",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_cottage_cheese",
@@ -58,7 +62,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Творог с ягодами на завтрак",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_soda_chips",
@@ -107,7 +115,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_fish_day",
@@ -137,7 +149,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Рыбная запеканка в саду",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_candy_stash",
@@ -181,7 +197,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_milk_porridge",
@@ -211,7 +231,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Овсянка на молоке с маслом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_skip_breakfast",
@@ -241,7 +265,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Убежать в сад без завтрака",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_boiled_egg_veg",
@@ -271,7 +299,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Яйцо, огурец и тёплый хлеб",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_instant_noodles",
@@ -301,7 +333,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Лапша быстрого приготовления",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_apple_nuts",
@@ -331,7 +367,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Яблоко и горсть орехов",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_kindergarten_friend",
@@ -356,7 +396,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Познакомиться в песочнице",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Дружба в песочнице дала бы лёгкую адаптацию к саду и тёплое воспоминание о дворе.",
+    "shadow_delta": 0.0,
+    "grant_relic": "glass_marble"
   },
   {
     "id": "chd_fight_shovel",
@@ -382,7 +426,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подраться из-за лопатки",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Драка защитила бы игрушку на минуту, но приучила бы решать споры кулаками.",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_return_toy",
@@ -408,7 +456,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вернуть чужую машинку",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Возврат чужой вещи укрепил бы доверие взрослых и спокойную совесть.",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_hide_toy",
@@ -447,7 +499,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Спрятанный мяч остался бы у тебя ненадолго, но страх разоблачения тяготил бы каждую встречу.",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_fear_dark",
@@ -473,7 +529,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Попросить включить ночник",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_brave_dark",
@@ -499,7 +559,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уснуть без света самому",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_help_dishes",
@@ -525,7 +589,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь маме вытереть стол",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_tantrum_store",
@@ -551,7 +619,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Устроить истерику у кассы",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 2.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_draw_wall",
@@ -577,7 +649,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Разрисовать обои фломастером",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_coloring_book",
@@ -607,7 +683,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Аккуратно раскрасить альбом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_learn_letters",
@@ -637,7 +717,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Учить буквы по карточкам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_yard_run",
@@ -668,7 +752,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Бегать с мячом во дворе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_tablet_evening",
@@ -694,7 +782,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сидеть в планшете до ночи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_pool_section",
@@ -725,7 +817,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пойти в детский бассейн",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Занятия в бассейне укрепили бы осанку и дали бы хороший запас здоровья к школе.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_skip_tooth_brush",
@@ -763,7 +859,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Пропущенная чистка сберегла бы пять минут сна, но приблизила бы ночную зубную боль.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_lie_broken_vase",
@@ -790,7 +890,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Свалить вазу на кота",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Ложь избавила бы от наказания на вечер, но научила бы прятаться от правды.",
+    "shadow_delta": 6.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_confess_vase",
@@ -816,7 +920,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Признаться за разбитую вазу",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Честное признание стоило бы пары обидных запретов, но оставило бы уважение семьи.",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_climb_tree",
@@ -841,7 +949,11 @@
     "fatal_chance": 0.005,
     "fatal_reason": "Падение с дерева в детстве",
     "log_note": "Залезть высоко на ветку",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Высокая ветка подарила бы чувство смелости, но грозила бы серьёзным падением.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_feed_birds",
@@ -867,7 +979,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Покормить голубей хлебом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_dance_circle",
@@ -893,7 +1009,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Ходить на детские танцы",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_cold_puddles",
@@ -918,7 +1038,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прыгать по лужам без сапог",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_grandpa_chess",
@@ -948,7 +1072,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Расставлять шашки с дедом",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Вечера за шашками с дедом научили бы думать на шаг вперёд и ценить тихие разговоры.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_pick_up_coins",
@@ -973,7 +1101,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Найти монетку и отдать маме",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_keep_coins",
@@ -999,7 +1131,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Купить наклейки на находку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_scared_dog",
@@ -1024,7 +1160,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Побежать от дворовой собаки",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_tidy_room",
@@ -1049,7 +1189,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Убрать все кубики в коробку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_doctor_shot",
@@ -1074,7 +1218,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Потерпеть укол без слёз",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_visit_zoo",
@@ -1100,7 +1248,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Поездка в зоопарк",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_sleep_early_chd",
@@ -1130,7 +1282,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спать днём по расписанию",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_cry_mom_work",
@@ -1155,7 +1311,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тяжело прощаться в саду",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_new_bike",
@@ -1181,7 +1341,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Учиться держать руль на велике",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_share_cookie",
@@ -1206,7 +1370,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отломить печенье соседу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_hide_report",
@@ -1231,7 +1399,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Бросить занятие по чтению",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_flu_home",
@@ -1256,7 +1428,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отлежаться дома с простудой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "chd_sand_castle",
@@ -1281,6 +1457,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Построить замок с ребятами",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   }
 ]

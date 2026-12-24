@@ -28,7 +28,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Грудное молоко по режиму",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Регулярное грудное кормление заметно укрепило бы иммунитет и спокойный сон в первый год.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_quality_formula",
@@ -59,7 +63,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Качественная молочная смесь",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Качественная смесь дала бы ровный набор веса и избавила бы от лишних походов к педиатру.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_cheap_formula",
@@ -102,7 +110,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Экономия на смеси сохранила бы немного денег, но обернулась бы коликами и расходами на врача.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_home_puree",
@@ -132,7 +144,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Домашнее овощное пюре",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_buckwheat_porridge",
@@ -162,7 +178,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёплая гречневая каша",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_meat_broth",
@@ -192,7 +212,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Суп на курином бульоне",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_sweet_cookie",
@@ -235,7 +259,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_refuse_food",
@@ -265,7 +293,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Плеваться и отказаться от еды",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_sweet_juice",
@@ -295,7 +327,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сок из пакета вместо воды",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_fruit_mash",
@@ -325,7 +361,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёртое яблоко и банан",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_calm_cry",
@@ -350,7 +390,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тихо дождаться маму на руках",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_night_scream",
@@ -376,7 +420,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Проплакать полную ночь",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_first_steps",
@@ -402,7 +450,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пробовать ходить вдоль дивана",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_vaccine_plan",
@@ -429,7 +481,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сделать плановую прививку",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Защита организма сформировалась бы заранее, и сезонные инфекции не застали бы семью врасплох.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_skip_vaccine",
@@ -469,7 +525,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Отказ от прививки избавил бы от пары тревожных вечеров, но оставил бы тяжёлый риск осложнений.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_wooden_blocks",
@@ -499,7 +559,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Собирать пирамидку из кубиков",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_phone_cartoon",
@@ -525,7 +589,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Смотреть мультики с телефона",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_park_walk",
@@ -551,7 +619,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Долгая прогулка в коляске",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_cold_floor",
@@ -576,7 +648,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Ползать по холодному полу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_grandma_visit",
@@ -602,7 +678,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Побыть выходные у бабушки",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -1.0,
+    "grant_relic": "silver_spoon"
   },
   {
     "id": "inf_pull_cat_tail",
@@ -628,7 +708,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Схватить кота за хвост",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_share_rattle",
@@ -654,7 +738,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отдать погремушку другому",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Первая уступка помогла бы быстрее освоить доверие и спокойный контакт с другими детьми.",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_bite_sibling",
@@ -680,7 +768,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Укусить из-за игрушки",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Силой удалось бы удержать игрушку, но привычка брать своё обидой закрепилась бы с пелёнок.",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_touch_socket",
@@ -705,7 +797,11 @@
     "fatal_chance": 0.008,
     "fatal_reason": "Несчастный случай дома в младенчестве",
     "log_note": "Полезть пальцем к розетке",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Любопытство у розетки могло закончиться сильным испугом и опасной травмой в раннем доме.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_sleep_regime",
@@ -735,7 +831,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уснул строго в девять вечера",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_loud_tv",
@@ -760,7 +860,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спать под громкий телевизор",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_picture_book",
@@ -785,7 +889,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Слушать короткую сказку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_swallow_button",
@@ -810,7 +918,11 @@
     "fatal_chance": 0.01,
     "fatal_reason": "Проглоченный мелкий предмет",
     "log_note": "Затянуть в рот пуговицу",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Мелкая деталь в руках привела бы к скорой помощи и долгой тревоге родителей.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_warm_bath",
@@ -835,7 +947,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёплая ванна с ромашкой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_doctor_checkup",
@@ -860,7 +976,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Плановый осмотр педиатра",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_parents_argue",
@@ -885,7 +1005,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Слышать ссору на кухне",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Громкие ссоры на кухне рано научили бы прятаться от напряжения и чужого тона.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_first_word",
@@ -910,7 +1034,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Повторить новое слово",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_break_mug",
@@ -936,7 +1064,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Стянуть кружку со стола",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_fresh_air_nap",
@@ -966,7 +1098,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Дневной сон на балконе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_climb_stairs",
@@ -991,7 +1127,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Лезть по ступенькам одному",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "inf_music_box",
@@ -1016,6 +1156,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Слушать тихую колыбельную",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   }
 ]

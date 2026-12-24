@@ -95,7 +95,24 @@ jobs:
           export/android/java_sdk_path = "${JAVA_HOME}"
           export/android/android_sdk_path = "${ANDROID_HOME}"
           EOF
-          printf '\nkeystore/release="%s"\nkeystore/release_user="thecost"\nkeystore/release_password="thecost123"\n' "$KEYSTORE" >> export_presets.cfg
+          python3 - "$KEYSTORE" <<'PY'
+          import sys
+          keystore = sys.argv[1]
+          path = "export_presets.cfg"
+          with open(path, "r", encoding="utf-8") as fh:
+              text = fh.read()
+          marker = "[preset.0.options]\n"
+          assert marker in text, "Missing [preset.0.options] section in export_presets.cfg"
+          inject = (
+              f'{marker}\n'
+              f'keystore/release="{keystore}"\n'
+              'keystore/release_user="thecost"\n'
+              'keystore/release_password="thecost123"\n'
+          )
+          text = text.replace(marker, inject, 1)
+          with open(path, "w", encoding="utf-8") as fh:
+              fh.write(text)
+          PY
           godot --headless --editor --quit || true
           godot --headless --import --quit
           godot --headless --quit
@@ -123,11 +140,12 @@ jobs:
             Android release of **The Cost v${{ steps.meta.outputs.version }}** (Godot 4.3, GDScript 2.0).
             Platform: **Android** (Android-only artifacts).
 
-            ### Highlights (v1.4.0)
+            ### Highlights (v1.5.0)
             - **10 в памяти → 2 на экране** (`WeekGenerator`): буфер из `10` уникальных подходящих событий (`2–3` о еде), показ ровно `2` контрастных карточек, анти-дубль на `20` последних выборов.
-            - **Быстрый режим (По годам)** (`is_fast_mode`): `+1 год` (`+52 нед.`) за одно решение, масштабированные дельты статов, `apply_year()`, созревание всех «Эхо», метка **`Ветвь на год`**.
-            - **Перемотка до события (Skip / Auto-Play)**: автопропуск спокойных недель до «Эхо», выбора питания, важного события, смены этапа или критического стата `< 20`.
-            - **Визуальное старение пиксель-аватара** (`AvatarDisplay`): `15` палитровых `64×64` портретов (`5` этапов возраста × `3` типа телосложения по ИМТ).
-            - **Семейная линия / New Game+**: запуск за своего ребёнка (`Поколение N+1`) с наследованием денег (`20–40%`), части морали, генетического потенциала роста и `1–2` семейных «Эхо».
-            - **Галерея `16/16` концовок + `14` достижений** (`MetaProgress`, `user://meta_save.cfg`) и **График жизни** (`LifeGraph`: режимы `Статы` / `Тело`) в финале.
+            - **Быстрый режим (По годам)** (`is_fast_mode`), **питание**, **Перемотка (Skip / Auto-Play)**, **старение аватара** (`15` портретов), **NG+** поколения, **галерея `16/16` концовок + `14` достижений** и **график жизни**.
+            - **След упущенного выбора** (`MissedBranchTracker`): анимация отвергнутой карточки с «А что, если бы?..» и блок **«УПУЩЕННЫЙ ПОВОРОТ»** в финале.
+            - **Скрытая Тень и 14 снов** (`ShadowDreamSystem`): монохромные B&W карточки без цифр и стат-иконок, курсивный лог `[Сон]`.
+            - **12 реликвий** (`RelicInventory`): 4 слота на сцене с пассивными бонусами, окно замены «Оставить 4 вещи» и наследование до `2` вещей в следующее поколение.
+            - **Динамический шейдер и звук** (`AtmosphereController`, `AudioServer`): теплота/насыщенность/сепия/виньетка/зернистость, LPF и Reverb на шине музыки, пауза с переключателем зернистости.
+            - **10 кризисов (1% в год)** (`CrisisEventSystem`): встряска экрана, `sfx_crisis_hit`, багровые карточки `[Кризис]`.
           files: android/build/release/TheCost-Android-v${{ steps.meta.outputs.version }}.*

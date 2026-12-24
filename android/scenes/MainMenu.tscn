@@ -62,7 +62,7 @@ alignment = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.894118, 0.909804, 0.941176, 1)
 theme_override_font_sizes/font_size = 16
-text = "v1.4.0"
+text = "v1.5.0"
 
 [node name="MenuPanel" type="ColorRect" parent="."]
 layout_mode = 1
@@ -109,7 +109,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.545098, 0.607843, 0.705882, 1)
 theme_override_font_sizes/font_size = 16
-text = "10 в памяти → 2 на экране · питание, эхо и поколения."
+text = "10 в памяти → 2 на экране · сны, реликвии, кризисы и поколения."
 horizontal_alignment = 1
 
 [node name="ProgressLabel" type="Label" parent="MenuPanel/MenuSafeArea/CenterBox/Card/VBox"]

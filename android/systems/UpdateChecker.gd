@@ -20,7 +20,7 @@ func _ready() -> void:
 	_http.request_completed.connect(_on_request_completed)
 
 
-func check_for_updates(current_version: String = "1.4.0") -> void:
+func check_for_updates(current_version: String = "1.5.0") -> void:
 	if _is_checking or _http == null:
 		return
 	_is_checking = true
@@ -59,22 +59,41 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 		changelog = "Доступна новая версия игры."
 
 	var download_url: String = ""
+	var fallback_zip_url: String = ""
+	var is_windows: bool = OS.get_name() == "Windows"
 	var assets: Variant = data.get("assets", [])
 	if assets is Array:
 		for asset in assets:
 			if asset is Dictionary:
 				var aname: String = str(asset.get("name", "")).to_lower()
-				if aname.ends_with(".apk"):
-					download_url = str(asset.get("browser_download_url", ""))
+				var url: String = str(asset.get("browser_download_url", ""))
+				if is_windows:
+					if aname.ends_with(".exe"):
+						download_url = url
+						break
+					elif aname.ends_with(".zip") and fallback_zip_url.is_empty():
+						fallback_zip_url = url
+				elif aname.ends_with(".apk"):
+					download_url = url
 					break
 
-	# Support releases linking an APK hosted in apk-releases branch when assets list is empty.
+	if download_url.is_empty() and not fallback_zip_url.is_empty():
+		download_url = fallback_zip_url
+
+	# Support releases linking an artifact directly inside the release notes when assets list is empty.
 	if download_url.is_empty():
-		var regex := RegEx.new()
-		if regex.compile("https://[^\\s\\)\\]\"']+\\.apk") == OK:
-			var m: RegExMatch = regex.search(changelog)
-			if m != null:
-				download_url = m.get_string()
+		var patterns: Array[String] = (
+			["https://[^\\s\\)\\]\"']+\\.exe", "https://[^\\s\\)\\]\"']+\\.zip"]
+			if is_windows
+			else ["https://[^\\s\\)\\]\"']+\\.apk"]
+		)
+		for pat in patterns:
+			var regex := RegEx.new()
+			if regex.compile(pat) == OK:
+				var m: RegExMatch = regex.search(changelog)
+				if m != null:
+					download_url = m.get_string()
+					break
 
 	if download_url.is_empty():
 		download_url = str(data.get("html_url", "https://github.com/CilaNim/cena-vybora/releases/latest"))

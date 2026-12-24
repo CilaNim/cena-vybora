@@ -27,7 +27,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёплая каша и отвар шиповника",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_fish_broth",
@@ -58,7 +62,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Лёгкий рыбный суп с зеленью",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_low_salt_veg",
@@ -88,7 +96,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тушёные овощи без лишней соли",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_sweet_tea_bun",
@@ -131,7 +143,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_skip_dinner",
@@ -161,7 +177,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сэкономить и пропустить ужин",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_salted_pickles",
@@ -204,7 +224,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_kefir_apple",
@@ -234,7 +258,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Кефир и печёное яблоко вечером",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_tea_honey_nuts",
@@ -265,7 +293,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёплый чай, ложка мёда и орехи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_cottage_elder",
@@ -295,7 +327,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Творог с зеленью на завтрак",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_fried_fatty",
@@ -325,7 +361,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Жирная жареная картошка на ночь",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_morning_walk",
@@ -355,7 +395,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прогулка в парке полчаса",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_take_meds",
@@ -380,7 +424,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пить таблетки строго по графику",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_skip_meds_save",
@@ -418,7 +466,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Экономия на таблетках сберегла бы часть пенсии, но создала бы опасный риск криза.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_cardio_visit",
@@ -443,7 +495,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Плановый визит к кардиологу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_light_stretch",
@@ -468,7 +524,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Разминка суставов утром",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_sanatorium",
@@ -494,7 +554,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Поездка в тихий санаторий",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Санаторий заметно поправил бы силы и сон, отложив усталость и походы по врачам.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_slip_ice",
@@ -519,7 +583,11 @@
     "fatal_chance": 0.02,
     "fatal_reason": "Тяжёлая травма после падения в гололёд",
     "log_note": "Выйти в гололёд за покупками сам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_warm_bath_eld",
@@ -544,7 +612,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тёплая вода и отдых для спины",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_eye_glasses",
@@ -570,7 +642,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подобрать свежие очки для чтения",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_hearing_aid",
@@ -596,7 +672,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Проверить слух и не стесняться",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_garden_work",
@@ -622,7 +702,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Небольшой труд в саду/на балконе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_sleep_nap",
@@ -647,7 +731,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тихий дневной сон час",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_dental_care_eld",
@@ -677,7 +765,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Починить протез у стоматолога",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_refuse_hospital",
@@ -702,7 +794,11 @@
     "fatal_chance": 0.04,
     "fatal_reason": "Нелеченое обострение болезни в старости",
     "log_note": "Отказаться ложиться на осмотр",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_chess_park",
@@ -727,7 +823,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сыграть партию в парке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_crossword",
@@ -751,7 +851,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Кроссворд и дневник утром",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_grandkids_day",
@@ -779,7 +883,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Посидеть с внуками в выходной",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_call_adult_kid",
@@ -806,7 +914,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Позвонить детям без упрёков",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_write_will",
@@ -837,7 +949,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Честно оформить завещание",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Оформленное завещание уберегло бы родных от ссор и оставило бы порядок после тебя.",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_leave_to_dispute",
@@ -863,7 +979,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить бумаги на наследство",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отложенные бумаги избавили бы от тяжёлого разговора, но оставили бы детям повод для распри.",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_write_memoir",
@@ -888,7 +1008,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Записать честные истории жизни",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_photo_albums",
@@ -913,7 +1037,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Разобрать старые фотоальбомы",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "old_photo"
   },
   {
     "id": "eld_forgive_enemy",
@@ -941,7 +1069,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отпустить старую обиду",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Прощение старой обиды освободило бы сердце и вернуло бы спокойный сон в старости.",
+    "shadow_delta": -6.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_hold_grudge",
@@ -969,7 +1101,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Не отвечать старому знакомому",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Молчание сохранило бы старую правоту, но оставило бы вас в тягостном одиночестве.",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_pension_budget",
@@ -994,7 +1130,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Расписать пенсию на месяц",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_help_grandkid",
@@ -1020,7 +1160,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подарить часть накоплений молодым",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Помощь молодым уменьшила бы запас, но стала бы настоящей поддержкой на старте их жизни.",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_phone_scam_no",
@@ -1045,7 +1189,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Положить трубку мошенникам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_phone_scam_hit",
@@ -1083,7 +1231,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Доверие телефонным мошенникам могло разом лишить накоплений, отложенных на спокойную жизнь.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_tea_neighbor",
@@ -1109,7 +1261,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Попить чай с соседом по двору",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "wool_scarf"
   },
   {
     "id": "eld_loneliness_home",
@@ -1135,7 +1291,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Просидеть неделю в четырёх стенах",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_library_club",
@@ -1160,7 +1320,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Зайти в городской клуб чтения",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_repair_watch",
@@ -1185,7 +1349,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отремонтировать старые часы",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Починенные старые часы сохранили бы память о прожитых годах и точный ритм дня.",
+    "shadow_delta": 0.0,
+    "grant_relic": "scratched_watch"
   },
   {
     "id": "eld_feed_yard_cat",
@@ -1211,7 +1379,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подкормить дворового кота",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_sell_dacha",
@@ -1237,7 +1409,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Продать тяжелую в уходе дачу",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Продажа дачи принесла бы спокойные деньги и сняла бы непосильную работу с больной спины.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_keep_dacha",
@@ -1263,7 +1439,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Съездить на старый участок",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Поездки на старый участок давали бы живой воздух и память о прежних летних днях.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_small_job",
@@ -1289,7 +1469,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Взять подработку консультантом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_retire_calm",
@@ -1315,7 +1499,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Позволить себе никуда не спешить",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "wool_scarf"
   },
   {
     "id": "eld_donate_books",
@@ -1340,7 +1528,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Передать книги в библиотеку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_teach_skill",
@@ -1366,7 +1558,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Передать ремесло молодому",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Переданное ремесло продолжило бы твоё дело в руках молодого и принесло бы глубокое уважение.",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_letter_past",
@@ -1392,7 +1588,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отправить письмо старому другу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": "unaddressed_letter"
   },
   {
     "id": "eld_tv_all_day",
@@ -1417,7 +1617,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Смотреть новости весь день",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_park_bench_sun",
@@ -1442,7 +1646,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Посидеть час на солнце в парке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_fix_family_photo",
@@ -1468,7 +1676,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Распечатать рамку для семьи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "eld_help_neighbor_eld",
@@ -1493,6 +1705,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Посидеть у телефона за соседа",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   }
 ]

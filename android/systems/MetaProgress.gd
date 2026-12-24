@@ -29,6 +29,10 @@ var unlocked_achievements: Dictionary = {} # id -> {"date": String, "generation"
 var max_generation: int = 1
 var total_runs: int = 0
 var is_fast_mode: bool = false
+var lineage_relics: Array[Dictionary] = []
+var lineage_parent_generation: int = 1
+var lineage_parent_death_age: int = 0
+var enable_film_grain: bool = true
 var _cfg_path: String = META_CFG_PATH
 
 
@@ -44,6 +48,10 @@ func load_meta() -> void:
 	max_generation = 1
 	total_runs = 0
 	is_fast_mode = false
+	lineage_relics.clear()
+	lineage_parent_generation = 1
+	lineage_parent_death_age = 0
+	enable_film_grain = true
 
 	var cfg := ConfigFile.new()
 	var err: Error = cfg.load(_cfg_path)
@@ -51,6 +59,32 @@ func load_meta() -> void:
 		max_generation = maxi(1, int(cfg.get_value("meta", "max_generation", 1)))
 		total_runs = maxi(0, int(cfg.get_value("meta", "total_runs", 0)))
 		is_fast_mode = bool(cfg.get_value("meta", "is_fast_mode", false))
+		enable_film_grain = bool(cfg.get_value("meta", "enable_film_grain", true))
+
+		if cfg.has_section("lineage"):
+			lineage_parent_generation = maxi(1, int(cfg.get_value("lineage", "parent_generation", 1)))
+			lineage_parent_death_age = maxi(0, int(cfg.get_value("lineage", "parent_death_age", 0)))
+			var raw_relics: Variant = cfg.get_value("lineage", "relics", [])
+			if raw_relics is Array:
+				for entry in raw_relics:
+					if lineage_relics.size() >= 2:
+						break
+					if entry is Dictionary:
+						var rid: String = str((entry as Dictionary).get("id", ""))
+						if not rid.is_empty():
+							lineage_relics.append({
+								"id": rid,
+								"inherited": true,
+								"parent_generation": maxi(1, int((entry as Dictionary).get("parent_generation", lineage_parent_generation))),
+								"parent_death_age": maxi(0, int((entry as Dictionary).get("parent_death_age", lineage_parent_death_age))),
+							})
+					elif entry is String and not str(entry).is_empty():
+						lineage_relics.append({
+							"id": str(entry),
+							"inherited": true,
+							"parent_generation": lineage_parent_generation,
+							"parent_death_age": lineage_parent_death_age,
+						})
 
 		if cfg.has_section("endings"):
 			for eid in cfg.get_section_keys("endings"):
@@ -87,6 +121,11 @@ func save_meta() -> bool:
 	cfg.set_value("meta", "max_generation", max_generation)
 	cfg.set_value("meta", "total_runs", total_runs)
 	cfg.set_value("meta", "is_fast_mode", is_fast_mode)
+	cfg.set_value("meta", "enable_film_grain", enable_film_grain)
+
+	cfg.set_value("lineage", "relics", lineage_relics.duplicate(true))
+	cfg.set_value("lineage", "parent_generation", lineage_parent_generation)
+	cfg.set_value("lineage", "parent_death_age", lineage_parent_death_age)
 
 	for eid in unlocked_endings.keys():
 		cfg.set_value("endings", str(eid), unlocked_endings[eid])
@@ -173,6 +212,33 @@ func increment_runs() -> void:
 
 func set_fast_mode(fast: bool) -> void:
 	is_fast_mode = fast
+	save_meta()
+
+
+func save_lineage_relics(relics: Array[Dictionary], parent_gen: int, parent_death_age: int) -> void:
+	lineage_relics.clear()
+	lineage_parent_generation = maxi(1, parent_gen)
+	lineage_parent_death_age = maxi(0, parent_death_age)
+	for entry in relics:
+		if lineage_relics.size() >= 2:
+			break
+		var rid: String = str(entry.get("id", ""))
+		if not rid.is_empty():
+			lineage_relics.append({
+				"id": rid,
+				"inherited": true,
+				"parent_generation": maxi(1, int(entry.get("parent_generation", lineage_parent_generation))),
+				"parent_death_age": maxi(0, int(entry.get("parent_death_age", lineage_parent_death_age))),
+			})
+	save_meta()
+
+
+func get_lineage_relics() -> Array[Dictionary]:
+	return lineage_relics.duplicate(true)
+
+
+func set_film_grain(enabled: bool) -> void:
+	enable_film_grain = enabled
 	save_meta()
 
 

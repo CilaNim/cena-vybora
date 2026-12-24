@@ -106,8 +106,8 @@ func generate_week(
 	nutrition_quality: float,
 	is_fast_mode: bool = false
 ) -> Array[WeekChoiceData]:
-	current_week_pool = _build_week_pool(db, stage, age, stats, flags, nutrition_quality)
-	visible_pair = _pick_visible_pair(current_week_pool, stats, nutrition_quality, is_fast_mode)
+	current_week_pool = build_week_pool_10(db, stage, age, stats, flags, nutrition_quality)
+	visible_pair = pick_random_pair_2(current_week_pool, stats, nutrition_quality, is_fast_mode)
 
 	var saw_food: bool = false
 	var ids_this_turn: Array[String] = []
@@ -126,6 +126,17 @@ func generate_week(
 
 
 func _build_week_pool(
+	db: EventDatabase,
+	stage: String,
+	age: int,
+	stats: Dictionary,
+	flags: Dictionary,
+	nutrition_quality: float
+) -> Array[WeekChoiceData]:
+	return build_week_pool_10(db, stage, age, stats, flags, nutrition_quality)
+
+
+func build_week_pool_10(
 	db: EventDatabase,
 	stage: String,
 	age: int,
@@ -191,6 +202,15 @@ func _pick_visible_pair(
 	stats: Dictionary,
 	nutrition_quality: float,
 	is_fast_mode: bool
+) -> Array[WeekChoiceData]:
+	return pick_random_pair_2(pool, stats, nutrition_quality, is_fast_mode)
+
+
+func pick_random_pair_2(
+	pool: Array[WeekChoiceData],
+	stats: Dictionary,
+	nutrition_quality: float,
+	is_fast_mode: bool = false
 ) -> Array[WeekChoiceData]:
 	var pair: Array[WeekChoiceData] = []
 	if pool.is_empty():

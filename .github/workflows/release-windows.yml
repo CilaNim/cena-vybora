@@ -1,0 +1,70 @@
+name: Release Windows (The Cost)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build & Publish Windows Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version from tag
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Invalid release tag: $TAG (expected vX.Y.Z)"
+            exit 1
+          fi
+          VERSION="${BASH_REMATCH[1]}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check forbidden legacy strings and verify project
+        run: |
+          if grep -rnE 'Симулятор жизни|LifeSim|LifeSimApp' android/; then
+            echo "Forbidden legacy name found in android/"
+            exit 1
+          fi
+          python3 -m pip install pillow
+          python3 android/tools/verify_project.py
+
+      - name: Set up Godot 4.3 for Windows export
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Verify and Export Godot Windows Desktop
+        working-directory: android
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          godot --headless --import --quit
+          godot --headless --quit
+          godot --headless --script res://tests/verify_game.gd
+          mkdir -p Builds/Windows
+          godot --headless --export-release "Windows Desktop" "Builds/Windows/TheCost_v${VERSION}.exe"
+          test -f "Builds/Windows/TheCost_v${VERSION}.exe"
+          test -f "Builds/Windows/TheCost_v${VERSION}.pck"
+          (cd Builds/Windows && zip -r "TheCost_v${VERSION}_Windows.zip" "TheCost_v${VERSION}.exe" "TheCost_v${VERSION}.pck")
+          ls -la Builds/Windows
+
+      - name: Publish GitHub Release (Windows)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "v${{ steps.meta.outputs.version }}"
+          body: "v1.5.0: 10 в памяти -> 2 на экране, Быстрый режим, питание, Skip, старение аватара, NG+, галерея 16/16, график жизни, след упущенного выбора, скрытая Тень и 14 снов, 12 реликвий (4 слота, наследование до 2), динамический шейдер и AudioServer-фильтры, 10 кризисов (1% в год)."
+          files: |
+            android/Builds/Windows/TheCost_v${{ steps.meta.outputs.version }}.exe
+            android/Builds/Windows/TheCost_v${{ steps.meta.outputs.version }}.pck
+            android/Builds/Windows/TheCost_v${{ steps.meta.outputs.version }}_Windows.zip

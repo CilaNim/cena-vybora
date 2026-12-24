@@ -1,6 +1,6 @@
 extends Control
 
-## Ending screen v1.4.0: LifeGraph (stats/body), generation badge, NG+ child run, GalleryScreen link, and key log.
+## Ending screen v1.5.0: LifeGraph (stats/body), missed turn summary, generation badge, NG+ child run, GalleryScreen link, and key log.
 
 @onready var parallax_stage: ParallaxStage = $ParallaxStage
 @onready var card: PanelContainer = $SafeArea/Card
@@ -11,6 +11,8 @@ extends Control
 @onready var body_label: Label = $SafeArea/Card/VBox/BodyLabel
 @onready var nutrition_summary_label: Label = $SafeArea/Card/VBox/NutritionSummaryLabel
 @onready var stats_row: HBoxContainer = $SafeArea/Card/VBox/StatsRow
+@onready var missed_turn_block: PanelContainer = $SafeArea/Card/VBox/MissedTurnBlock
+@onready var missed_turn_label: Label = $SafeArea/Card/VBox/MissedTurnBlock/VBox/MissedTurnLabel
 @onready var graph_stats_btn: Button = $SafeArea/Card/VBox/MiddleRow/GraphColumn/GraphHeader/GraphStatsButton
 @onready var graph_body_btn: Button = $SafeArea/Card/VBox/MiddleRow/GraphColumn/GraphHeader/GraphBodyButton
 @onready var life_graph: LifeGraph = $SafeArea/Card/VBox/MiddleRow/GraphColumn/LifeGraph
@@ -76,8 +78,8 @@ func _populate(ending: Dictionary) -> void:
 	st.border_color = Color("#63c74d") if is_good else Color("#e43b44")
 	st.content_margin_left = 10
 	st.content_margin_right = 10
-	st.content_margin_top = 6
-	st.content_margin_bottom = 6
+	st.content_margin_top = 5
+	st.content_margin_bottom = 5
 	card.add_theme_stylebox_override("panel", st)
 
 	title_label.text = str(ending.get("title", "Финал"))
@@ -118,6 +120,13 @@ func _populate(ending: Dictionary) -> void:
 		lbl.text = "%s: %d" % [str(GameState.STAT_LABELS[sk]), int(GameState.stats.get(sk, 0))]
 		lbl.add_theme_color_override("font_color", Color("#8b9bb4"))
 		stats_row.add_child(lbl)
+
+	var top_missed: Dictionary = MissedBranchTracker.pick_top_missed_turn(GameState.missed_turns)
+	if top_missed.is_empty():
+		missed_turn_block.visible = false
+	else:
+		missed_turn_block.visible = true
+		missed_turn_label.text = MissedBranchTracker.format_ending_text(top_missed)
 
 	var history_points: Array[Dictionary] = GameState.yearly_history
 	life_graph.set_data(history_points)

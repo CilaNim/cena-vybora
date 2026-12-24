@@ -1,5 +1,6 @@
 .godot/
 build/
+Builds/
 *.keystore
 *.jks
 __pycache__/
