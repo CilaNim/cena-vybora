@@ -1256,3 +1256,110 @@ struct LifeGraphView: View {
         }
     }
 }
+
+// MARK: - v1.5.0 Pixel-Art Relic Icons (12 Heirlooms)
+
+struct RelicIconView: View {
+    let relicID: String
+    var size: CGFloat = 24
+
+    var body: some View {
+        let symbol: (String, Color) = {
+            switch relicID {
+            case "old_photo": return ("photo.fill", AppPalette.skinLight)
+            case "scratched_watch": return ("clock.fill", AppPalette.amber)
+            case "worn_diary": return ("book.closed.fill", AppPalette.ochre)
+            case "gold_ring": return ("circle.circle.fill", AppPalette.softYellow)
+            case "broken_charm": return ("shield.slash.fill", AppPalette.steelLight)
+            case "copper_key": return ("key.fill", AppPalette.skinLight)
+            case "unaddressed_letter": return ("envelope.fill", AppPalette.softWhite)
+            case "glass_marble": return ("drop.circle.fill", AppPalette.cyan)
+            case "silver_spoon": return ("fork.knife", AppPalette.softWhite)
+            case "pocket_compass": return ("safari.fill", AppPalette.amber)
+            case "old_ticket": return ("ticket.fill", AppPalette.green)
+            case "wool_scarf": return ("wind", AppPalette.red)
+            default: return ("sparkles", AppPalette.amber)
+            }
+        }()
+
+        ZStack {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(AppPalette.night)
+            Image(systemName: symbol.0)
+                .font(.system(size: size * 0.56, weight: .bold))
+                .foregroundColor(symbol.1)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+// MARK: - v1.5.0 Dynamic Atmosphere Overlay (Warmth / Vignette / Sepia / Grain / Dream)
+
+struct AtmosphereOverlayView: View {
+    let age: Int
+    let mind: Int
+    let enableFilmGrain: Bool
+    let dreamMix: Double
+
+    private var warmth: Double {
+        if dreamMix > 0.5 { return 0.0 }
+        if mind < 35 { return -0.08 }
+        return age <= 11 ? 0.14 : 0.0
+    }
+
+    private var sepia: Double {
+        dreamMix > 0.5 ? 0.0 : (age >= 60 ? 0.26 : 0.0)
+    }
+
+    private var vignetteStrength: Double {
+        if dreamMix > 0.5 { return 0.50 }
+        if mind < 35 { return 0.42 }
+        return age <= 11 ? 0.10 : 0.15
+    }
+
+    var body: some View {
+        ZStack {
+            if warmth > 0.01 {
+                AppPalette.amber.opacity(warmth * 0.35)
+            } else if warmth < -0.01 {
+                AppPalette.steelDark.opacity(abs(warmth) * 1.4)
+            }
+            if sepia > 0.01 {
+                Color(hex: 0x704214).opacity(sepia * 0.48)
+            }
+            if enableFilmGrain && age >= 60 && dreamMix < 0.5 {
+                Canvas { context, size in
+                    var seed: UInt64 = 1234567
+                    let step: CGFloat = 6
+                    var y: CGFloat = 0
+                    while y < size.height {
+                        var x: CGFloat = 0
+                        while x < size.width {
+                            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                            if (seed >> 60) == 0 {
+                                context.fill(
+                                    Path(CGRect(x: x, y: y, width: 2, height: 2)),
+                                    with: .color(Color.white.opacity(0.06))
+                                )
+                            }
+                            x += step
+                        }
+                        y += step
+                    }
+                }
+            }
+            RadialGradient(
+                gradient: Gradient(colors: [
+                    Color.clear,
+                    AppPalette.night.opacity(vignetteStrength),
+                ]),
+                center: .center,
+                startRadius: 140,
+                endRadius: 520
+            )
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+}
+

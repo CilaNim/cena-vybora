@@ -1,13 +1,16 @@
-// The Cost — Game Engine, Event DB, Two-Stage Generator, Nutrition System, MetaProgress & Persistence (v1.4.0)
+// The Cost — Game Engine, Event DB, Two-Stage Generator, Nutrition, Dreams, Relics, Crises & Persistence (v1.5.0)
 
+import AudioToolbox
 import Foundation
 import SwiftUI
 import UIKit
 
 @MainActor
 final class GameEngine: ObservableObject {
-    private static let saveKey = "the_cost_ios_state_v1_4_0"
-    private static let metaKey = "the_cost_ios_meta_v1_4_0"
+    private static let saveKey = "the_cost_ios_state_v1_5_0"
+    private static let legacySaveKey14 = "the_cost_ios_state_v1_4_0"
+    private static let metaKey = "the_cost_ios_meta_v1_5_0"
+    private static let legacyMetaKey14 = "the_cost_ios_meta_v1_4_0"
     private static let legacyMetaKey = "the_cost_ios_meta_v1_3_0"
 
     @Published var state: GameState = GameState()
@@ -19,10 +22,15 @@ final class GameEngine: ObservableObject {
     @Published var showHistory: Bool = false
     @Published var showGallery: Bool = false
     @Published var showEnding: Bool = false
+    @Published var showPause: Bool = false
     @Published var stageBannerText: String? = nil
     @Published var lastDeltaText: String? = nil
     @Published var statusToastText: String? = nil
     @Published var selectedChoiceID: String? = nil
+    @Published var rejectedChoiceID: String? = nil
+    @Published var showGhostLabel: Bool = false
+    @Published var crisisShakeOffset: CGSize = .zero
+    @Published var dreamMix: Double = 0.0
     @Published var isTransitioning: Bool = false
     @Published var availableUpdate: UpdateInfo? = nil
 
@@ -31,9 +39,13 @@ final class GameEngine: ObservableObject {
     private(set) var allChoices: [WeekChoice] = []
     private(set) var endingsOrdered: [EndingItem] = []
     private(set) var endingsByID: [String: EndingItem] = [:]
+    private(set) var dreams: [DreamEvent] = []
+    private(set) var relicsCatalog: [String: RelicDef] = [:]
+    private(set) var crises: [CrisisEvent] = []
 
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
     private let impactMedium = UIImpactFeedbackGenerator(style: .medium)
+    private let impactHeavy = UIImpactFeedbackGenerator(style: .heavy)
     private var deltaTask: Task<Void, Never>? = nil
     private var stageTask: Task<Void, Never>? = nil
     private var statusTask: Task<Void, Never>? = nil
@@ -44,21 +56,26 @@ final class GameEngine: ObservableObject {
         let ended: Bool
         let stageChanged: Bool
         let firedEcho: ScheduledEcho?
+        let firedCrisis: Bool
+        let firedDream: Bool
     }
 
     init() {
         impactLight.prepare()
         impactMedium.prepare()
+        impactHeavy.prepare()
         loadDatabases()
         loadMeta()
         if var saved = loadSavedState() {
             saved.stage = LifeStage.forAge(saved.age)
-            recomputeNutritionMetrics(&saved.nutrition)
-            if saved.yearlyHistory.isEmpty {
-                saved.yearlyHistory.append(makeYearlyPoint(for: saved))
-            }
             state = saved
+            syncRelicBonusToNutrition()
+            recomputeNutritionMetrics(&state.nutrition)
+            if state.yearlyHistory.isEmpty {
+                state.yearlyHistory.append(makeYearlyPoint(for: state))
+            }
             restoreOrGenerateChoices()
+            dreamMix = state.activeDream != nil ? 1.0 : 0.0
             if state.isGameOver && !state.currentEndingID.isEmpty {
                 showEnding = true
             }
@@ -90,9 +107,57 @@ final class GameEngine: ObservableObject {
         endingsByID[state.currentEndingID] ?? endingsByID["ordinary_life"]
     }
 
+    var topMissedTurn: MissedTurnRecord? {
+        guard !state.missedTurns.isEmpty else { return nil }
+        var best = state.missedTurns[0]
+        for entry in state.missedTurns.dropFirst() {
+            if entry.priority > best.priority {
+                best = entry
+            } else if entry.priority == best.priority {
+                if entry.effectSum >= best.effectSum {
+                    best = entry
+                }
+            }
+        }
+        return best
+    }
+
+    var pendingRelicDef: RelicDef? {
+        guard !state.pendingRelicID.isEmpty else { return nil }
+        return relicsCatalog[state.pendingRelicID]
+    }
+
+    var totalRelicSuccessBonus: Double {
+        let sum = state.equippedRelics.reduce(0.0) { acc, slot in
+            acc + (relicsCatalog[slot.id]?.modifiers.successBonus ?? 0.0)
+        }
+        return min(max(sum, -0.25), 0.35)
+    }
+
+    var relicMindLossMult: Double {
+        let prod = state.equippedRelics.reduce(1.0) { acc, slot in
+            acc * (relicsCatalog[slot.id]?.modifiers.mindLossMult ?? 1.0)
+        }
+        return min(max(prod, 0.45), 1.5)
+    }
+
+    var relicShadowGainMult: Double {
+        let prod = state.equippedRelics.reduce(1.0) { acc, slot in
+            acc * (relicsCatalog[slot.id]?.modifiers.shadowGainMult ?? 1.0)
+        }
+        return min(max(prod, 0.35), 1.5)
+    }
+
+    var relicGoodEchoChanceBonus: Double {
+        let sum = state.equippedRelics.reduce(0.0) { acc, slot in
+            acc + (relicsCatalog[slot.id]?.modifiers.goodEchoChanceBonus ?? 0.0)
+        }
+        return min(max(sum, 0.0), 0.45)
+    }
+
     var keyHistoryEntries: [DecisionLogEntry] {
-        let important = state.history.filter { $0.isEcho || $0.isHeavy || !$0.setFlags.isEmpty }
-        let others = state.history.filter { !$0.isEcho && !$0.isHeavy && $0.setFlags.isEmpty }
+        let important = state.history.filter { $0.isEcho || $0.isHeavy || $0.isDream || !$0.setFlags.isEmpty }
+        let others = state.history.filter { !$0.isEcho && !$0.isHeavy && !$0.isDream && $0.setFlags.isEmpty }
         var picked = Array(important.suffix(8))
         let rem = 8 - picked.count
         if rem > 0 {
@@ -115,6 +180,15 @@ final class GameEngine: ObservableObject {
 
     func achievementUnlockMeta(_ id: String) -> AchievementUnlockMeta? {
         meta.unlockedAchievements[id]
+    }
+
+    func relicDef(for id: String) -> RelicDef? {
+        relicsCatalog[id]
+    }
+
+    func setFilmGrain(_ enabled: Bool) {
+        meta.enableFilmGrain = enabled
+        saveMeta()
     }
 
     // MARK: - Bundle Loading
@@ -158,6 +232,26 @@ final class GameEngine: ObservableObject {
             for item in endingsOrdered {
                 endingsByID[item.id] = item
             }
+        }
+
+        dreams = []
+        if let data = loadJSONData(named: "dreams"),
+           let decoded = try? decoder.decode([DreamEvent].self, from: data) {
+            dreams = decoded
+        }
+
+        relicsCatalog = [:]
+        if let data = loadJSONData(named: "relics"),
+           let decoded = try? decoder.decode([RelicDef].self, from: data) {
+            for r in decoded {
+                relicsCatalog[r.id] = r
+            }
+        }
+
+        crises = []
+        if let data = loadJSONData(named: "crises"),
+           let decoded = try? decoder.decode([CrisisEvent].self, from: data) {
+            crises = decoded
         }
     }
 
@@ -211,6 +305,13 @@ final class GameEngine: ObservableObject {
 
         resetTransientUIState()
         state = next
+
+        // Inherit up to 2 heirloom relics from parent's lineage.
+        if !meta.lineageRelics.isEmpty {
+            state.equippedRelics = Array(meta.lineageRelics.prefix(AppConstants.maxInheritedRelics))
+            syncRelicBonusToNutrition()
+            recomputeNutritionMetrics(&state.nutrition)
+        }
 
         meta.totalRuns += 1
         recordGeneration(state.generation)
@@ -327,25 +428,209 @@ final class GameEngine: ObservableObject {
     }
 
     func selectChoice(_ choice: WeekChoice) {
-        guard !isTransitioning && !state.isGameOver && activeEcho == nil else { return }
+        guard !isTransitioning && !state.isGameOver && activeEcho == nil && state.activeDream == nil && state.activeCrisis == nil && state.pendingRelicID.isEmpty else { return }
+        let rejected = currentChoices.first { $0.id != choice.id }
         isTransitioning = true
         selectedChoiceID = choice.id
+        rejectedChoiceID = rejected?.id
+        withAnimation(.easeOut(duration: 0.20)) {
+            showGhostLabel = rejected != nil
+        }
         impactLight.impactOccurred()
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 190_000_000)
+            try? await Task.sleep(nanoseconds: 750_000_000)
             guard let self = self else { return }
-            self.applyChoice(choice)
+            self.showGhostLabel = false
+            self.applyChoice(choice, rejected: rejected)
             self.selectedChoiceID = nil
+            self.rejectedChoiceID = nil
             self.isTransitioning = false
         }
     }
 
-    func applyChoice(_ choice: WeekChoice) {
+    func applyChoice(_ choice: WeekChoice, rejected: WeekChoice? = nil) {
+        let inferredRejected = rejected ?? currentChoices.first { $0.id != choice.id }
+        if let rej = inferredRejected {
+            recordMissedTurn(chosenTitle: choice.title, rejected: rej)
+        }
         _ = resolveStep(choice: choice, yearlyStep: state.isFastMode, silent: false)
     }
 
+    func selectDreamBranch(isLeft: Bool) {
+        guard !isTransitioning && !state.isGameOver, let dream = state.activeDream else { return }
+        isTransitioning = true
+        impactLight.impactOccurred()
+        withAnimation(.easeInOut(duration: 0.35)) {
+            dreamMix = 0.0
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard let self = self else { return }
+            self.applyDreamBranch(dream: dream, isLeft: isLeft)
+            self.isTransitioning = false
+        }
+    }
+
+    private func applyDreamBranch(dream: DreamEvent, isLeft: Bool) {
+        let branch = isLeft ? dream.left : dream.right
+        var appliedDelta: [String: Int] = [:]
+        for (rawKey, rawVal) in branch.effects where rawVal != 0 {
+            let normKey = normalizeStatKey(rawKey)
+            let finalDv = applyRelicModifiersToDelta(key: normKey, delta: rawVal)
+            if finalDv != 0 {
+                appliedDelta[normKey] = (appliedDelta[normKey] ?? 0) + finalDv
+                state.stats[normKey] = min(max((state.stats[normKey] ?? 0) + finalDv, 0), 100)
+            }
+        }
+        applyShadowDelta(branch.shadowDelta)
+        var addedFlags: [String] = []
+        if !branch.addFlag.isEmpty {
+            if !state.flags.contains(branch.addFlag) { addedFlags.append(branch.addFlag) }
+            state.flags.insert(branch.addFlag)
+        }
+        if !branch.grantRelic.isEmpty {
+            grantRelic(branch.grantRelic)
+        }
+        state.history.append(
+            DecisionLogEntry(
+                age: state.age,
+                week: state.week,
+                stage: state.stage,
+                title: branch.logText,
+                category: "dream",
+                isHeavy: false,
+                isEcho: false,
+                isDream: true,
+                delta: appliedDelta,
+                qualityDelta: 0,
+                weightDeltaKg: 0,
+                setFlags: addedFlags,
+                consequenceNote: branch.logText
+            )
+        )
+        state.activeDream = nil
+        dreamMix = 0.0
+        if state.statValue(.health) <= 0 {
+            finishLife(causeCode: "health_zero", causeText: "Истощение после тяжёлых снов")
+            return
+        }
+        generateAndStoreWeekChoices()
+        saveState()
+    }
+
+    func selectCrisisBranch(isLeft: Bool) {
+        guard !isTransitioning && !state.isGameOver, let crisis = state.activeCrisis else { return }
+        let chosen = isLeft ? crisis.left : crisis.right
+        let rejected = isLeft ? crisis.right : crisis.left
+        isTransitioning = true
+        selectedChoiceID = chosen.id
+        rejectedChoiceID = rejected.id
+        withAnimation(.easeOut(duration: 0.20)) {
+            showGhostLabel = true
+        }
+        impactHeavy.impactOccurred()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 750_000_000)
+            guard let self = self else { return }
+            self.showGhostLabel = false
+            self.applyCrisisBranch(crisis: crisis, isLeft: isLeft)
+            self.selectedChoiceID = nil
+            self.rejectedChoiceID = nil
+            self.isTransitioning = false
+        }
+    }
+
+    private func applyCrisisBranch(crisis: CrisisEvent, isLeft: Bool) {
+        let chosen = isLeft ? crisis.left : crisis.right
+        let rejected = isLeft ? crisis.right : crisis.left
+        let effSum = rejected.effects.values.reduce(0) { $0 + abs($1) }
+        state.missedTurns.append(
+            MissedTurnRecord(
+                age: state.age,
+                chosenTitle: chosen.title,
+                missedID: rejected.id,
+                missedTitle: rejected.title,
+                altOutcome: rejected.altOutcome,
+                priority: 3,
+                effectSum: effSum
+            )
+        )
+
+        var appliedDelta: [String: Int] = [:]
+        for (rawKey, rawVal) in chosen.effects where rawVal != 0 {
+            let normKey = normalizeStatKey(rawKey)
+            let finalDv = applyRelicModifiersToDelta(key: normKey, delta: rawVal)
+            if finalDv != 0 {
+                appliedDelta[normKey] = (appliedDelta[normKey] ?? 0) + finalDv
+                state.stats[normKey] = min(max((state.stats[normKey] ?? 0) + finalDv, 0), 100)
+            }
+        }
+        applyShadowDelta(chosen.shadowDelta)
+        var addedFlags: [String] = []
+        for fl in chosen.addFlags where !fl.isEmpty {
+            if !state.flags.contains(fl) { addedFlags.append(fl) }
+            state.flags.insert(fl)
+        }
+        if !chosen.grantRelic.isEmpty {
+            grantRelic(chosen.grantRelic)
+        }
+        state.history.append(
+            DecisionLogEntry(
+                age: state.age,
+                week: state.week,
+                stage: state.stage,
+                title: "Кризис: \(chosen.title)",
+                category: "crisis",
+                isHeavy: true,
+                isEcho: false,
+                delta: appliedDelta,
+                qualityDelta: 0,
+                weightDeltaKg: 0,
+                setFlags: addedFlags,
+                consequenceNote: chosen.logNote
+            )
+        )
+        showDeltaToast(delta: appliedDelta, weightDeltaKg: 0, qualityDelta: 0)
+        state.activeCrisis = nil
+        if state.statValue(.health) <= 0 {
+            finishLife(causeCode: "health_zero", causeText: "Последствия кризиса: \(crisis.title)")
+            return
+        }
+        if let pending = state.pendingDream {
+            state.activeDream = pending
+            state.pendingDream = nil
+            withAnimation(.easeInOut(duration: 0.35)) {
+                dreamMix = 1.0
+            }
+        } else {
+            generateAndStoreWeekChoices()
+        }
+        saveState()
+    }
+
+    func resolveRelicOverflow(slotIndex: Int) {
+        guard !state.pendingRelicID.isEmpty else { return }
+        if slotIndex >= 0 && slotIndex < state.equippedRelics.count {
+            let newID = state.pendingRelicID
+            state.equippedRelics[slotIndex] = EquippedRelic(
+                id: newID,
+                inherited: false,
+                parentGeneration: state.generation,
+                parentDeathAge: 0
+            )
+            syncRelicBonusToNutrition()
+            recomputeNutritionMetrics(&state.nutrition)
+            if let def = relicsCatalog[newID] {
+                showStatusToast("Реликвия: \(def.name)")
+            }
+        }
+        state.pendingRelicID = ""
+        saveState()
+        impactLight.impactOccurred()
+    }
+
     func skipUntilEvent(maxWeeks: Int = 52) {
-        guard !isTransitioning && !state.isGameOver && activeEcho == nil else { return }
+        guard !isTransitioning && !state.isGameOver && activeEcho == nil && state.activeDream == nil && state.activeCrisis == nil && state.pendingRelicID.isEmpty else { return }
         if state.isFastMode {
             showStatusToast("Перемотка доступна только в обычном режиме")
             return
@@ -371,6 +656,20 @@ final class GameEngine: ObservableObject {
                 reason = "финал жизни"
                 showStatusToast("Пропущено \(skipped) нед. · Стоп: \(reason)")
                 return
+            }
+            if stepRes.firedCrisis {
+                reason = "кризис"
+                triggerCrisisFeedback()
+                break
+            }
+            if stepRes.firedDream {
+                reason = "сон"
+                withAnimation(.easeInOut(duration: 0.35)) { dreamMix = 1.0 }
+                break
+            }
+            if !state.pendingRelicID.isEmpty {
+                reason = "переполнение реликвий"
+                break
             }
             if stepRes.firedEcho != nil {
                 reason = "сработало Эхо"
@@ -442,7 +741,7 @@ final class GameEngine: ObservableObject {
 
     private func resolveStep(choice: WeekChoice, yearlyStep: Bool, silent: Bool) -> StepResult {
         guard !state.isGameOver else {
-            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil, firedCrisis: false, firedDream: false)
         }
 
         var appliedDelta: [String: Int] = [:]
@@ -453,14 +752,20 @@ final class GameEngine: ObservableObject {
                 let scaled = Int((Double(rawDelta) * mult).rounded())
                 rawDelta = min(max(scaled, min(-28, rawDelta)), max(28, rawDelta))
             }
-            let finalDelta = rawDelta > 0
+            var finalDelta = rawDelta > 0
                 ? scalePositiveEffect(rawDelta, category: choice.category, modifier: state.nutrition.successModifier)
                 : rawDelta
+            finalDelta = applyRelicModifiersToDelta(key: key.rawValue, delta: finalDelta)
             if finalDelta != 0 {
                 appliedDelta[key.rawValue] = finalDelta
                 let clamped = min(max((state.stats[key.rawValue] ?? 0) + finalDelta, 0), 100)
                 state.stats[key.rawValue] = clamped
             }
+        }
+
+        applyShadowDelta(choice.shadowDelta)
+        if !choice.grantRelic.isEmpty && !silent {
+            grantRelic(choice.grantRelic)
         }
 
         var newlyAddedFlags: [String] = []
@@ -533,7 +838,7 @@ final class GameEngine: ObservableObject {
         // 1. Instant death when health <= 0
         if state.statValue(.health) <= 0 {
             finishLife(causeCode: "health_zero", causeText: "Истощение здоровья и накопленная нагрузка")
-            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil, firedCrisis: false, firedDream: false)
         }
 
         // 2. Fatal risk roll
@@ -541,7 +846,7 @@ final class GameEngine: ObservableObject {
         if choice.fatalChance > 0.0 && Double.random(in: 0.0..<1.0) < fatalP {
             let reason = choice.fatalReason.isEmpty ? "Роковой исход опасного решения" : choice.fatalReason
             finishLife(causeCode: "fatal", causeText: reason)
-            return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+            return StepResult(ended: true, stageChanged: false, firedEcho: nil, firedCrisis: false, firedDream: false)
         }
 
         // 3. Advance clock (Normal: +1 week / 52 per year; Fast: +1 year / +52 weeks)
@@ -561,6 +866,8 @@ final class GameEngine: ObservableObject {
         }
         state.stage = LifeStage.forAge(state.age)
 
+        var firedCrisis = false
+        var firedDream = false
         let yearRolled = state.age != prevAge
         if yearRolled {
             if state.nutrition.nutritionQuality > 80.0 {
@@ -569,6 +876,25 @@ final class GameEngine: ObservableObject {
                 state.highNutritionYearsStreak = 0
             }
             recordYearlyPoint()
+
+            if let crisis = checkYearlyCrisis(age: state.age) {
+                state.activeCrisis = crisis
+                firedCrisis = true
+                if !silent {
+                    triggerCrisisFeedback()
+                }
+            }
+            if let dream = checkDreamTrigger(prevAge: prevAge, newAge: state.age) {
+                if firedCrisis {
+                    state.pendingDream = dream
+                } else {
+                    state.activeDream = dream
+                    firedDream = true
+                    if !silent {
+                        withAnimation(.easeInOut(duration: 0.35)) { dreamMix = 1.0 }
+                    }
+                }
+            }
         }
 
         checkLiveAchievements()
@@ -577,7 +903,7 @@ final class GameEngine: ObservableObject {
         if state.age >= 65 {
             if state.age >= AppConstants.hardCapAge {
                 finishLife(causeCode: "old_age", causeText: "Предел возраста (\(state.age) лет)")
-                return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+                return StepResult(ended: true, stageChanged: false, firedEcho: nil, firedCrisis: false, firedDream: false)
             }
             let healthFactor = min(max((100.0 - Double(state.statValue(.health))) / 100.0, 0.15), 1.0)
             let baseAnnual = 0.015 + max(0.0, Double(state.age - 65)) * 0.0085
@@ -586,7 +912,7 @@ final class GameEngine: ObservableObject {
                 : ((baseAnnual * healthFactor) / Double(AppConstants.normalWeeksPerYear))
             if Double.random(in: 0.0..<1.0) < prob {
                 finishLife(causeCode: "old_age", causeText: "Естественная старость (\(state.age) лет)")
-                return StepResult(ended: true, stageChanged: false, firedEcho: nil)
+                return StepResult(ended: true, stageChanged: false, firedEcho: nil, firedCrisis: false, firedDream: false)
             }
         }
 
@@ -603,7 +929,7 @@ final class GameEngine: ObservableObject {
             let endedFromEcho = applyEcho(fe)
             lastFiredEcho = fe
             if endedFromEcho {
-                return StepResult(ended: true, stageChanged: false, firedEcho: lastFiredEcho)
+                return StepResult(ended: true, stageChanged: false, firedEcho: lastFiredEcho, firedCrisis: false, firedDream: false)
             }
         }
 
@@ -617,7 +943,7 @@ final class GameEngine: ObservableObject {
         if !silent {
             saveState()
         }
-        return StepResult(ended: false, stageChanged: didStageChange, firedEcho: lastFiredEcho)
+        return StepResult(ended: false, stageChanged: didStageChange, firedEcho: lastFiredEcho, firedCrisis: firedCrisis, firedDream: firedDream)
     }
 
     private func findCriticalStat() -> StatKey? {
@@ -633,6 +959,7 @@ final class GameEngine: ObservableObject {
         showEnding = false
         showHistory = false
         showGallery = false
+        showPause = false
         activeTooltip = nil
         activeEcho = nil
         pendingEchoAlerts.removeAll()
@@ -640,11 +967,146 @@ final class GameEngine: ObservableObject {
         statusToastText = nil
         stageBannerText = nil
         selectedChoiceID = nil
+        rejectedChoiceID = nil
+        showGhostLabel = false
+        crisisShakeOffset = .zero
+        dreamMix = 0.0
         isTransitioning = false
         lastUnlockedAchievementTitle = nil
         deltaTask?.cancel()
         stageTask?.cancel()
         statusTask?.cancel()
+    }
+
+    // MARK: - v1.5.0 Helpers (Missed Turns, Shadow/Dreams, Relics, Crises)
+
+    private func normalizeStatKey(_ raw: String) -> String {
+        switch raw {
+        case "reputation", "integrity": return StatKey.morality.rawValue
+        case "wealth": return StatKey.money.rawValue
+        default: return raw
+        }
+    }
+
+    private func applyShadowDelta(_ delta: Double) {
+        let adjusted = delta > 0 ? delta * relicShadowGainMult : delta
+        state.shadowScore = min(max(state.shadowScore + adjusted, 0.0), 100.0)
+    }
+
+    private func applyRelicModifiersToDelta(key: String, delta: Int) -> Int {
+        if key == StatKey.mind.rawValue && delta < 0 {
+            let scaled = Int((Double(delta) * relicMindLossMult).rounded())
+            return min(-1, scaled)
+        }
+        return delta
+    }
+
+    private func syncRelicBonusToNutrition() {
+        state.nutrition.relicSuccessBonus = totalRelicSuccessBonus
+    }
+
+    private func grantRelic(_ relicID: String) {
+        guard relicsCatalog[relicID] != nil else { return }
+        if state.equippedRelics.contains(where: { $0.id == relicID }) || state.pendingRelicID == relicID {
+            return
+        }
+        if state.equippedRelics.count < AppConstants.maxRelicSlots {
+            state.equippedRelics.append(
+                EquippedRelic(id: relicID, inherited: false, parentGeneration: state.generation, parentDeathAge: 0)
+            )
+            syncRelicBonusToNutrition()
+            recomputeNutritionMetrics(&state.nutrition)
+            if let def = relicsCatalog[relicID] {
+                showStatusToast("Реликвия: \(def.name)")
+            }
+        } else {
+            state.pendingRelicID = relicID
+        }
+    }
+
+    private func recordMissedTurn(chosenTitle: String, rejected: WeekChoice) {
+        let effectSum = rejected.effects.values.reduce(0) { $0 + abs($1) }
+        let priority: Int
+        if rejected.category == "crisis" {
+            priority = 3
+        } else if rejected.important || rejected.weight >= 1.5 {
+            priority = 2
+        } else if effectSum >= AppConstants.heavyStatsThreshold {
+            priority = 1
+        } else {
+            return
+        }
+        state.missedTurns.append(
+            MissedTurnRecord(
+                age: state.age,
+                chosenTitle: chosenTitle,
+                missedID: rejected.id,
+                missedTitle: rejected.title,
+                altOutcome: rejected.altOutcome,
+                priority: priority,
+                effectSum: effectSum
+            )
+        )
+    }
+
+    private func checkDreamTrigger(prevAge: Int, newAge: Int) -> DreamEvent? {
+        guard newAge > prevAge, newAge - state.lastDreamAge >= AppConstants.dreamCooldownYears else { return nil }
+        var shouldTrigger = false
+        for m in AppConstants.dreamMilestoneAges where prevAge < m && newAge >= m && !state.triggeredDreamMilestones.contains(m) {
+            state.triggeredDreamMilestones.append(m)
+            shouldTrigger = true
+            break
+        }
+        if !shouldTrigger && state.shadowScore >= AppConstants.shadowTriggerMin && newAge >= 5 && newAge % 5 == 0 {
+            shouldTrigger = Double.random(in: 0.0..<1.0) < AppConstants.shadowTriggerChance
+        }
+        guard shouldTrigger else { return nil }
+
+        let seen = Set(state.seenDreamIDs)
+        let eligible = dreams.filter {
+            !seen.contains($0.id) && newAge >= $0.minAge && newAge <= $0.maxAge && state.shadowScore >= $0.minShadow
+        }
+        guard !eligible.isEmpty else { return nil }
+        let shadowPreferred = eligible.filter { $0.minShadow > 0.0 }
+        let pool = (state.shadowScore >= AppConstants.shadowTriggerMin && !shadowPreferred.isEmpty) ? shadowPreferred : eligible
+        guard let picked = pool.randomElement() else { return nil }
+        state.seenDreamIDs.append(picked.id)
+        state.lastDreamAge = newAge
+        return picked
+    }
+
+    private func checkYearlyCrisis(age: Int) -> CrisisEvent? {
+        guard age - state.lastCrisisAge >= AppConstants.crisisCooldownYears else { return nil }
+        guard Double.random(in: 0.0..<1.0) < AppConstants.crisisAnnualChance else { return nil }
+        let seen = Set(state.seenCrisisIDs)
+        let eligible = crises.filter { !seen.contains($0.id) && age >= $0.minAge && age <= $0.maxAge }
+        let pool: [CrisisEvent]
+        if age <= 6 {
+            pool = eligible.filter { $0.scope == "family" }
+        } else {
+            let personal = eligible.filter { $0.scope == "personal" }
+            pool = personal.isEmpty ? eligible : personal
+        }
+        guard let picked = pool.randomElement() else { return nil }
+        state.seenCrisisIDs.append(picked.id)
+        state.lastCrisisAge = age
+        return picked
+    }
+
+    private func triggerCrisisFeedback() {
+        impactHeavy.impactOccurred()
+        AudioServicesPlaySystemSound(1520)
+        Task { @MainActor [weak self] in
+            for _ in 0..<6 {
+                guard let self = self else { return }
+                self.crisisShakeOffset = CGSize(
+                    width: CGFloat.random(in: -5.0...5.0),
+                    height: CGFloat.random(in: -5.0...5.0)
+                )
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+            self?.crisisShakeOffset = .zero
+        }
     }
 
     // MARK: - Two-Stage Week Generator (10 in Memory -> 2 Contrasting on Screen)
@@ -964,14 +1426,21 @@ final class GameEngine: ObservableObject {
     }
 
     private func applyEcho(_ echo: ScheduledEcho) -> Bool {
+        let hasNegative = echo.effects.values.contains { $0 < 0 }
+        let softened = hasNegative && relicGoodEchoChanceBonus > 0.0 && Double.random(in: 0.0..<1.0) < relicGoodEchoChanceBonus
         var applied: [String: Int] = [:]
         for key in StatKey.allCases {
-            let dv = echo.effects[key.rawValue] ?? 0
+            var dv = echo.effects[key.rawValue] ?? 0
+            if dv < 0 && softened {
+                dv = min(-1, Int((Double(dv) * 0.70).rounded()))
+            }
+            dv = applyRelicModifiersToDelta(key: key.rawValue, delta: dv)
             if dv != 0 {
                 applied[key.rawValue] = dv
                 state.stats[key.rawValue] = min(max((state.stats[key.rawValue] ?? 0) + dv, 0), 100)
             }
         }
+        let noteText = softened ? "\(echo.logNote) (смягчено реликвией)" : echo.logNote
         if let nutDelta = echo.nutrition {
             _ = applyNutritionWeek(
                 age: state.age,
@@ -1000,13 +1469,13 @@ final class GameEngine: ObservableObject {
                 qualityDelta: 0,
                 weightDeltaKg: 0,
                 setFlags: addedFlags,
-                consequenceNote: echo.logNote
+                consequenceNote: noteText
             )
         )
 
         impactMedium.impactOccurred()
         let deltaStr = formatDeltaLine(delta: applied, weightDeltaKg: 0, qualityDelta: 0, heightDeltaCm: 0)
-        let alert = EchoAlert(title: echo.title, body: echo.logNote, deltasLine: deltaStr)
+        let alert = EchoAlert(title: echo.title, body: noteText, deltasLine: deltaStr)
         if activeEcho == nil {
             activeEcho = alert
         } else {
@@ -1225,7 +1694,7 @@ final class GameEngine: ObservableObject {
     private func recomputeNutritionMetrics(_ nut: inout NutritionState) {
         let hM = max(0.5, nut.heightCm / 100.0)
         nut.bmi = nut.weightKg / (hM * hM)
-        var mod = 1.0 + nut.successBonusAccum
+        var mod = 1.0 + nut.successBonusAccum + nut.relicSuccessBonus
         if nut.nutritionQuality > 70.0 {
             mod += 0.15
         } else if nut.nutritionQuality < 35.0 {
@@ -1238,7 +1707,7 @@ final class GameEngine: ObservableObject {
         } else {
             mod -= 0.03
         }
-        nut.successModifier = min(max(mod, 0.70), 1.45)
+        nut.successModifier = min(max(mod, 0.70), 1.60)
     }
 
     private func buildMalnutritionEcho(age: Int) -> EchoTemplate {
@@ -1428,10 +1897,28 @@ final class GameEngine: ObservableObject {
         state.deathCauseText = causeText
         recordYearlyPoint()
         checkFinaleAchievements()
+        // Save up to 2 heirloom relics for the next generation (NG+).
+        let inherited = state.equippedRelics.prefix(AppConstants.maxInheritedRelics).map { slot in
+            EquippedRelic(
+                id: slot.id,
+                inherited: true,
+                parentGeneration: state.generation,
+                parentDeathAge: state.age
+            )
+        }
+        meta.lineageRelics = Array(inherited)
+        meta.lineageParentGeneration = state.generation
+        meta.lineageParentDeathAge = state.age
+        saveMeta()
+
         let endingID = resolveEndingID(causeCode: causeCode)
         state.currentEndingID = endingID
         state.isGameOver = true
         activeEcho = nil
+        state.activeDream = nil
+        state.pendingDream = nil
+        state.activeCrisis = nil
+        dreamMix = 0.0
         pendingEchoAlerts.removeAll()
         unlockEnding(endingID)
         saveState()
@@ -1528,6 +2015,23 @@ final class GameEngine: ObservableObject {
         )
     }
 
+    func openRelicTooltip(_ slot: EquippedRelic) {
+        impactLight.impactOccurred()
+        guard let def = relicsCatalog[slot.id] else { return }
+        let lineage = slot.lineageLine ?? ""
+        activeTooltip = TooltipContext(
+            id: "relic_\(slot.id)",
+            iconSystemName: "sparkles",
+            title: def.name,
+            valueText: slot.inherited ? "Наследие" : "Реликвия",
+            valueColorHex: slot.inherited ? 0xFEAE34 : 0x63C74D,
+            subtitle: def.passiveText,
+            descriptionText: def.description,
+            effectText: lineage,
+            relicID: def.id
+        )
+    }
+
     private func formatDeltaLine(
         delta: [String: Int],
         weightDeltaKg: Double,
@@ -1605,8 +2109,15 @@ final class GameEngine: ObservableObject {
     }
 
     private func loadSavedState() -> GameState? {
-        guard let data = UserDefaults.standard.data(forKey: Self.saveKey) else { return nil }
-        return try? JSONDecoder().decode(GameState.self, from: data)
+        if let data = UserDefaults.standard.data(forKey: Self.saveKey),
+           let decoded = try? JSONDecoder().decode(GameState.self, from: data) {
+            return decoded
+        }
+        if let legacy = UserDefaults.standard.data(forKey: Self.legacySaveKey14),
+           let decoded = try? JSONDecoder().decode(GameState.self, from: legacy) {
+            return decoded
+        }
+        return nil
     }
 
     private func saveMeta() {
@@ -1619,6 +2130,12 @@ final class GameEngine: ObservableObject {
         if let data = UserDefaults.standard.data(forKey: Self.metaKey),
            let decoded = try? JSONDecoder().decode(MetaProgressData.self, from: data) {
             meta = decoded
+            return
+        }
+        if let legacy14 = UserDefaults.standard.data(forKey: Self.legacyMetaKey14),
+           let decoded = try? JSONDecoder().decode(MetaProgressData.self, from: legacy14) {
+            meta = decoded
+            saveMeta()
             return
         }
 

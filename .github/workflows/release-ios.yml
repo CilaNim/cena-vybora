@@ -33,7 +33,7 @@ jobs:
           for f in TheCostApp.swift Models.swift GameEngine.swift SceneRenderer.swift ContentView.swift; do
             test -f "ios/$f"
           done
-          for j in endings stage_0_infant stage_1_child stage_2_teen stage_3_young stage_4_adult stage_5_elder; do
+          for j in endings dreams relics crises stage_0_infant stage_1_child stage_2_teen stage_3_young stage_4_adult stage_5_elder; do
             test -f "ios/Resources/$j.json"
           done
           if grep -rnE 'Симулятор жизни|LifeSim|LifeSimApp|WKWebView' ios/; then
@@ -101,6 +101,9 @@ jobs:
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/TheCost.app"
           test -f "$APP_PATH/Resources/endings.json" || test -f "$APP_PATH/endings.json"
           test -f "$APP_PATH/Resources/stage_0_infant.json" || test -f "$APP_PATH/stage_0_infant.json"
+          test -f "$APP_PATH/Resources/dreams.json" || test -f "$APP_PATH/dreams.json"
+          test -f "$APP_PATH/Resources/relics.json" || test -f "$APP_PATH/relics.json"
+          test -f "$APP_PATH/Resources/crises.json" || test -f "$APP_PATH/crises.json"
           OUT_DIR="build/release"
           rm -rf "$OUT_DIR" && mkdir -p "$OUT_DIR/Payload"
           cp -R "$APP_PATH" "$OUT_DIR/Payload/TheCost.app"
@@ -116,14 +119,13 @@ jobs:
             Native iOS 17+ (SwiftUI + Canvas) release of **The Cost v${{ steps.meta.outputs.version }}**.
             Platform: **iOS 17+** (iOS-only unsigned `.ipa` + `.zip` artifacts for sideloading via AltStore / Sideloadly / Xcode).
 
-            ### Highlights (v1.4.0)
-            - **10 в памяти → 2 на экране**: пул из `10` подходящих событий (`2–3` о еде), показ ровно `2` контрастных карточек через **`ИЛИ`** и анти-дубль на `20` последних выборов (`10` прошлых недель).
-            - **Быстрый режим (По годам)**: `+1 год` (`+52 нед.`) за одно решение, масштабированные дельты статов, годовой расчёт питания, созревание всех «Эхо» и метка **`Ветвь на год`**.
-            - **Перемотка до события (Skip / Auto-Play)**: автопропуск спокойных недель до «Эхо», выбора питания, важного события, смены этапа или критического стата `< 20`.
-            - **Визуальное старение портрета по возрасту и ИМТ** (`AvatarPortraitView`): нативный SwiftUI `Canvas`-портрет меняется по этапам возраста, телосложению и самочувствию.
-            - **Семейная линия / New Game+**: запуск за своего ребёнка (`Поколение N+1`) с наследованием части капитала, морали, генетики роста и семейных «Эхо».
-            - **Галерея `16/16` концовок + `14` достижений** с датой и поколением открытия, а также **График жизни** (`LifeGraphView`: режимы `Статы` / `Тело`) в финале.
-            - **Нативная сцена SwiftUI `Canvas`**, система питания (`NutritionSystem`) и автопроверка обновлений `ios-v*`.
+            ### Highlights (v1.5.0)
+            - **След упущенного выбора**: карточка отказа тускнеет с подписью **`«А что, если бы?..»`**, а в финале показывается главный **`УПУЩЕННЫЙ ПОВОРОТ`**.
+            - **Скрытая «Тень» и 14 снов**: рубежи 3/7/18/26/60 лет + редкие сны при высокой Тени, строгие чёрно-белые карточки без цифр и курсив в логе.
+            - **12 реликвий (4 слота, NG+ до 2)**: панель реликвий, окно **`Оставить 4 вещи`**, наследование между поколениями с пометкой о родителе.
+            - **Динамическая атмосфера**: теплота детства, обесцвечивание при низком Рассудке, сепия и зернистость в старости (переключатель в паузе), чёрно-белый режим снов.
+            - **10 кризисных развилок (1% в год)**: семейные (0–6) и личные (7+), тряска экрана, хаптик, рамка `#8B2635` и бейдж **`КРИЗИС`**.
+            - Все системы v1.4.0 сохранены: **10 → 2**, **Быстрый режим (год)**, **Skip**, старение аватара, **NG+**, **галерея 16/16 + 14 достижений**, **График жизни**.
           files: |
             ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.ipa
             ios/build/release/TheCost-iOS-v${{ steps.meta.outputs.version }}.zip

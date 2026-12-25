@@ -28,7 +28,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Домашний обед с мясом и овощами",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_school_canteen",
@@ -59,7 +63,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Горячее в школьной столовой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_protein_dinner",
@@ -89,7 +97,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Белковый ужин после секции",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_fastfood_combo",
@@ -134,7 +146,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_energy_drink",
@@ -178,7 +194,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_skip_breakfast",
@@ -208,7 +228,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пойти на уроки без завтрака",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_cheap_noodles",
@@ -238,7 +262,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Лапша быстрого приготовления",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_cereal_fruit",
@@ -268,7 +296,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Каша, яйцо и яблоко утром",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_sweet_bakery",
@@ -299,7 +331,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сладкие булки вместо обеда",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_water_salad",
@@ -329,7 +365,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Салат, курица и чистая вода",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_homework_focus",
@@ -359,7 +399,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сделать уроки без телефона",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_copy_homework",
@@ -385,7 +429,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Списать домашку на перемене",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 2.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_math_olympiad",
@@ -415,7 +463,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пойти на городскую олимпиаду",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_english_course",
@@ -445,7 +497,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Учить английский по вечерам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_read_book",
@@ -470,7 +526,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прочитать книгу перед сном",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "worn_diary"
   },
   {
     "id": "teen_skip_class",
@@ -496,7 +556,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прогулять урок с компанией",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_tutor_prep",
@@ -526,7 +590,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Готовиться к экзаменам с репетитором",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_sport_section",
@@ -557,7 +625,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Тренировка в спортсекции",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_morning_run",
@@ -587,7 +659,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Утренняя пробежка в парке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_pullup_bar",
@@ -617,7 +693,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Турник и отжимания во дворе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_school_race",
@@ -643,7 +723,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Выступить на школьных стартах",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_night_gaming",
@@ -669,7 +753,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Играть в игры до трёх ночи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_ignore_tooth",
@@ -709,7 +797,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_dental_visit",
@@ -734,7 +826,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вылечить зуб вовремя",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_check_posture",
@@ -763,7 +859,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Следить за осанкой за партой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_sleep_10pm",
@@ -793,7 +893,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Лечь спать до десяти вечера",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_extra_coding",
@@ -823,7 +927,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Собрать первый сайт дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_music_hobby",
@@ -848,7 +956,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Репетировать на гитаре",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_fail_exam_cheat",
@@ -887,7 +999,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Шпаргалка дала бы шанс проскочить без подготовки, но грозила бы позором и пересдачей.",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_honest_exam",
@@ -912,7 +1028,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сдавать экзамен честно",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Честная сдача оставила бы чистую голову и привычку опираться на собственные силы.",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_library_day",
@@ -937,7 +1057,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подготовить доклад в библиотеке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_fix_grades",
@@ -962,7 +1086,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Исправить двойку за четверть",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_defend_classmate",
@@ -988,7 +1116,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Заступиться за слабого в классе",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Защита слабого стоила бы синяка, но навсегда закрепила бы чувство собственного достоинства.",
+    "shadow_delta": -5.0,
+    "grant_relic": "broken_charm"
   },
   {
     "id": "teen_ignore_bully",
@@ -1014,7 +1146,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пройти мимо травли в коридоре",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Молчание в коридоре уберегло бы от драки, но оставило бы долгий стыд за равнодушие.",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_join_bully",
@@ -1055,7 +1191,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Насмешки над слабым дали бы место в громкой компании, но оставили бы тяжёлый след в прошлом.",
+    "shadow_delta": 8.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_tell_teacher",
@@ -1081,7 +1221,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Рассказать о травле учителю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_first_crush",
@@ -1106,7 +1250,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пригласить симпатию погулять",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_hide_feelings",
@@ -1131,7 +1279,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Промолчать о первой влюблённости",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_first_parttime",
@@ -1157,7 +1309,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Подработать курьером после уроков",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_wash_cars",
@@ -1182,7 +1338,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помыть машины на выходных",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_save_allowance",
@@ -1207,7 +1367,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить карманные деньги",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_spend_skins",
@@ -1232,7 +1396,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спустить все деньги на скины",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_help_parents",
@@ -1274,7 +1442,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Помощь родителям с ремонтом превратилась бы в крепкую опору в будущие трудные годы.",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_argue_parents",
@@ -1300,7 +1472,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Хлопнуть дверью после спора",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_try_smoke",
@@ -1341,7 +1517,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Первая сигарета сблизила бы с компанией за гаражами, но запустила бы дорогую и вредную привычку.",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_refuse_smoke",
@@ -1367,7 +1547,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказаться курить за школой",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Твёрдый отказ сохранил бы дыхание и уверенность в том, что тебя не купить насмешками.",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_shady_resell",
@@ -1406,7 +1590,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Серая перепродажа принесла бы быстрые деньги, но притянула бы конфликты и риск закона.",
+    "shadow_delta": 7.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_street_fight",
@@ -1432,7 +1620,11 @@
     "fatal_chance": 0.008,
     "fatal_reason": "Тяжёлая травма в уличной драке",
     "log_note": "Прийти на разборку за школой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_calm_conflict",
@@ -1458,7 +1650,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Разнять спор словами",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_new_hobby",
@@ -1483,7 +1679,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Записаться в школьный клуб",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_keep_secret",
@@ -1508,7 +1708,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сохранить чужой секрет",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": "worn_diary"
   },
   {
     "id": "teen_gossip_spread",
@@ -1533,7 +1737,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пересказать чужую тайну",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_choose_uni_early",
@@ -1565,7 +1773,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Определиться со специальностью",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Ранний выбор профессии дал бы ясный маршрут и сэкономил бы годы метаний.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_wander_no_plan",
@@ -1590,7 +1802,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить выбор вуза на потом",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отложенный выбор подарил бы спокойный месяц, но усилил бы панику перед экзаменами.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_repair_bike",
@@ -1615,7 +1831,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сам починить цепь на велосипеде",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_volunteer_clean",
@@ -1641,7 +1861,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь на субботнике во дворе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_night_roof",
@@ -1667,7 +1891,11 @@
     "fatal_chance": 0.012,
     "fatal_reason": "Падение с высоты в подростковом возрасте",
     "log_note": "Вылезти на крышу ради фото",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_pet_walk",
@@ -1693,7 +1921,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Выгулять соседскую собаку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_school_theater",
@@ -1718,7 +1950,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сыграть роль на школьной сцене",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_movie_night",
@@ -1744,7 +1980,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вечер кино с друзьями",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_lend_pocket",
@@ -1770,7 +2010,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Одолжить другу на проезд",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_steal_snack",
@@ -1809,7 +2053,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Мелкая кража принесла бы копеечную выгоду, но сломала бы доверие дома и в школе.",
+    "shadow_delta": 6.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_summer_camp",
@@ -1836,7 +2084,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Поехать в летний лагерь",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "old_ticket"
   },
   {
     "id": "teen_grandma_care",
@@ -1861,7 +2113,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сходить за лекарствами бабушке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_skip_pe",
@@ -1886,7 +2142,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Просидеть физру на скамейке",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "teen_first_code_gig",
@@ -1911,6 +2171,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь знакомому настроить ПК",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   }
 ]

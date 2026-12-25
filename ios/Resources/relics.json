@@ -1,0 +1,158 @@
+[
+  {
+    "id": "old_photo",
+    "name": "Старая фотография",
+    "icon": "res://assets/pixel_art/relics/old_photo.png",
+    "description": "Выцветший снимок у окна напоминает, ради кого стоит держаться в тёмные недели.",
+    "passive_text": "−15% к потере рассудка",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.85,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "scratched_watch",
+    "name": "Поцарапанные часы",
+    "icon": "res://assets/pixel_art/relics/scratched_watch.png",
+    "description": "Механический ход тише прежнего, но стрелки всё ещё учат не опаздывать к главному.",
+    "passive_text": "+5% к шансу успеха",
+    "modifiers": {
+      "success_bonus": 0.05,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "worn_diary",
+    "name": "Потрёпанный дневник",
+    "icon": "res://assets/pixel_art/relics/worn_diary.png",
+    "description": "Старые записи не дают забыть, как легко оправдать неверный шаг.",
+    "passive_text": "−20% к росту тени, −8% к потере рассудка",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.92,
+      "shadow_gain_mult": 0.8,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "gold_ring",
+    "name": "Золотое кольцо",
+    "icon": "res://assets/pixel_art/relics/gold_ring.png",
+    "description": "Потёртый ободок хранит обещание не отворачиваться, когда приходит расплата.",
+    "passive_text": "+12% к мягкому эху, +3% к успеху",
+    "modifiers": {
+      "success_bonus": 0.03,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.12
+    }
+  },
+  {
+    "id": "broken_charm",
+    "name": "Сломанный талисман",
+    "icon": "res://assets/pixel_art/relics/broken_charm.png",
+    "description": "Треснувшая подвеска не спасёт от беды, но сдерживает привычку винить всех вокруг.",
+    "passive_text": "−25% к росту тени, +6% к мягкому эху",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 0.75,
+      "good_echo_chance_bonus": 0.06
+    }
+  },
+  {
+    "id": "copper_key",
+    "name": "Медный ключ",
+    "icon": "res://assets/pixel_art/relics/copper_key.png",
+    "description": "Замка давно нет, а ощущение, что выход всегда найдётся, осталось в ладони.",
+    "passive_text": "+6% к шансу успеха",
+    "modifiers": {
+      "success_bonus": 0.06,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "unaddressed_letter",
+    "name": "Письмо без адреса",
+    "icon": "res://assets/pixel_art/relics/unaddressed_letter.png",
+    "description": "Неотправленный конверт учит прощать недосказанное и беречь тишину внутри.",
+    "passive_text": "−18% к потере рассудка, −12% к росту тени",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.82,
+      "shadow_gain_mult": 0.88,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "glass_marble",
+    "name": "Стеклянный шарик",
+    "icon": "res://assets/pixel_art/relics/glass_marble.png",
+    "description": "Мутная спираль внутри напоминает двор, где всё казалось поправимым.",
+    "passive_text": "−12% к потере рассудка, +8% к мягкому эху",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.88,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.08
+    }
+  },
+  {
+    "id": "silver_spoon",
+    "name": "Серебряная ложка",
+    "icon": "res://assets/pixel_art/relics/silver_spoon.png",
+    "description": "Старая семейная мелочь: с ней проще удержать порядок и переждать тяжесть последствий.",
+    "passive_text": "+4% к шансу успеха, +8% к мягкому эху",
+    "modifiers": {
+      "success_bonus": 0.04,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.08
+    }
+  },
+  {
+    "id": "pocket_compass",
+    "name": "Карманный компас",
+    "icon": "res://assets/pixel_art/relics/pocket_compass.png",
+    "description": "Стрелка дрожит, но возвращает к простому вопросу: туда ли ты идёшь.",
+    "passive_text": "+5% к шансу успеха, −15% к росту тени",
+    "modifiers": {
+      "success_bonus": 0.05,
+      "mind_loss_mult": 1.0,
+      "shadow_gain_mult": 0.85,
+      "good_echo_chance_bonus": 0.0
+    }
+  },
+  {
+    "id": "old_ticket",
+    "name": "Старый билет",
+    "icon": "res://assets/pixel_art/relics/old_ticket.png",
+    "description": "Потёртый корешок от ночного поезда напоминает, что прошлые решения ещё могут повернуться к добру.",
+    "passive_text": "+10% к мягкому эху, −10% к потере рассудка",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.9,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.1
+    }
+  },
+  {
+    "id": "wool_scarf",
+    "name": "Шерстяной шарф",
+    "icon": "res://assets/pixel_art/relics/wool_scarf.png",
+    "description": "Колючая домашняя вязка греет, когда усталость и годы давят сильнее всего.",
+    "passive_text": "−16% к потере рассудка, +5% к мягкому эху",
+    "modifiers": {
+      "success_bonus": 0.0,
+      "mind_loss_mult": 0.84,
+      "shadow_gain_mult": 1.0,
+      "good_echo_chance_bonus": 0.05
+    }
+  }
+]

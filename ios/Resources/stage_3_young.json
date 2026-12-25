@@ -28,7 +28,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Готовить курицу и гречку дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_sport_ration",
@@ -59,7 +63,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спортивный рацион и вода",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_dorm_noodles",
@@ -102,7 +110,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_night_shawarma",
@@ -133,7 +145,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Ночная шаурма и газировка",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_energy_cram",
@@ -177,7 +193,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_skip_meals",
@@ -207,7 +227,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пропустить обед из-за пары/смены",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_meal_prep",
@@ -238,7 +262,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Контейнеры с едой на неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_beer_snacks",
@@ -269,7 +297,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пиво и солёные снеки вечером",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_eggs_oats",
@@ -300,7 +332,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Яичница, овсянка и овощи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_cafe_salad",
@@ -331,7 +367,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Рыба с рисом и салатом в кафе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_uni_session",
@@ -362,7 +402,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Закрыть сессию без хвостов",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_buy_coursework",
@@ -402,7 +446,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_first_intern",
@@ -435,7 +483,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пойти на стажировку за гроши",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Скромная стажировка быстро дала бы опыт и открыла бы дорогу к устойчивой профессии.",
+    "shadow_delta": 0.0,
+    "grant_relic": "scratched_watch"
   },
   {
     "id": "yng_night_shift",
@@ -461,7 +513,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Ночная смена на складе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_freelance_order",
@@ -492,7 +548,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Взять подработку на выходных",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_move_city",
@@ -525,7 +585,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Переехать в большой город",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Переезд в большой город открыл бы больше шансов для работы и самостоятельной жизни.",
+    "shadow_delta": 0.0,
+    "grant_relic": "pocket_compass"
   },
   {
     "id": "yng_rent_room",
@@ -551,7 +615,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Снять комнату с соседями",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_credit_phone",
@@ -591,7 +659,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Статусный телефон в кредит радовал бы пару недель, а затем давил бы ежемесячным долгом.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_emergency_fund",
@@ -616,7 +688,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить часть дохода в запас",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_crypto_gamble",
@@ -654,7 +730,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_skill_bootcamp",
@@ -685,7 +765,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пройти практический интенсив",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_army_discipline",
@@ -711,7 +795,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Поддержать строгий режим дня",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_quit_bad_job",
@@ -737,7 +825,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уволиться с токсичной смены",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "broken_charm"
   },
   {
     "id": "yng_betray_friend_job",
@@ -780,7 +872,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Чужая идея дала бы скорое повышение, но навсегда разрушила бы дружбу и спокойную совесть.",
+    "shadow_delta": 10.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_back_friend",
@@ -808,7 +904,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прикрыть друга перед начальником",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Поддержка друга стоила бы выговора, но подарила бы человека, на которого можно положиться.",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_learn_driving",
@@ -838,7 +938,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отучиться и сдать на права",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_buy_old_car",
@@ -876,7 +980,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_ask_raise",
@@ -901,7 +1009,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Попросить прибавку к зарплате",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_overtime_week",
@@ -927,7 +1039,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Работать шесть дней подряд",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_mentor_talk",
@@ -957,7 +1073,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спросить совета у опытного профи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_open_micro_biz",
@@ -988,7 +1108,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Запустить маленький онлайн-проект",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Ранний онлайн-проект закалил бы характер и мог бы вырасти в независимый доход.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_grey_cash",
@@ -1029,7 +1153,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Серая подработка быстро закрыла бы расходы, но оставила бы опасный хвост на годы.",
+    "shadow_delta": 8.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_honest_refusal",
@@ -1055,7 +1183,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказаться от серого заработка",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отказ от сомнительных денег уберёг бы от проверок и сохранил бы чистое имя.",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_dental_young",
@@ -1080,7 +1212,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сделать осмотр и чистку зубов",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_gym_month",
@@ -1111,7 +1247,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Зал три раза в неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_fix_sleep",
@@ -1137,7 +1277,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Выровнять сон до полуночи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_first_serious",
@@ -1165,7 +1309,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Начать серьёзные отношения",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Серьёзные отношения принесли бы тепло и опору на пороге взрослой жизни.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_toxic_stay",
@@ -1193,7 +1341,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Терпеть тяжёлые отношения",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_breakup_honest",
@@ -1223,7 +1375,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Честно разойтись без скандала",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_call_parents",
@@ -1249,7 +1405,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Позвонить родителям и помочь",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_skip_family",
@@ -1274,7 +1434,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить поездку домой на полгода",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_club_night",
@@ -1301,7 +1465,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Гулять в клубе до рассвета",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_sober_party",
@@ -1327,7 +1495,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пойти на встречу без алкоголя",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_drunk_drive",
@@ -1353,7 +1525,11 @@
     "fatal_chance": 0.04,
     "fatal_reason": "Авария на дороге из-за нетрезвого водителя",
     "log_note": "Сесть в машину к пьяному",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отказ ждать такси сэкономил бы пару минут ценой смертельного риска на ночной дороге.",
+    "shadow_delta": 6.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_call_taxi",
@@ -1379,7 +1555,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уехать домой на такси трезво",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_therapy_session",
@@ -1404,7 +1584,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Поговорить с психологом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_bottle_stress",
@@ -1446,7 +1630,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Алкоголь притупил бы тревогу вечером, но постепенно стал бы главной проблемой здоровья.",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_trip_budget",
@@ -1472,7 +1660,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Бюджетная поездка на выходные",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_help_neighbor",
@@ -1498,7 +1690,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь соседу занести вещи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_ignore_debt_friend",
@@ -1524,7 +1720,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Затянуть возврат долга другу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 5.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_repay_debt",
@@ -1550,7 +1750,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вернуть долг раньше срока",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_volunteer_yng",
@@ -1576,7 +1780,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Раздать продукты нуждающимся",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_buy_books",
@@ -1606,7 +1814,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Купить учебники по профессии",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_street_scam",
@@ -1632,7 +1844,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Рискнуть в уличном споре на деньги",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_checkup_blood",
@@ -1657,7 +1873,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сдать базовые анализы крови",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_smoke_quit",
@@ -1687,7 +1907,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Бросить курить на первой неделе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_make_resume",
@@ -1717,7 +1941,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Обновить резюме и портфолио",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_scroll_news",
@@ -1742,7 +1970,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Листать ленту новостей полночи",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_board_games",
@@ -1768,7 +2000,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вечер настолок с приятелями",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_clean_apartment",
@@ -1793,7 +2029,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Генеральная уборка комнаты",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_help_junior",
@@ -1818,7 +2058,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Бесплатно помочь младшему курсу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_solo_hobby",
@@ -1843,7 +2087,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вечер рисования или музыки",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_fast_loan",
@@ -1884,7 +2132,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Микрозайм заткнул бы дыру на неделю, но раскрутил бы тяжёлый ком процентов.",
+    "shadow_delta": 4.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_budget_sheet",
@@ -1909,7 +2161,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Записать все траты в таблицу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_rain_walk",
@@ -1934,7 +2190,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Погулять час после дождя",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "yng_cold_shower",
@@ -1959,6 +2219,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Контрастный душ по утрам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   }
 ]

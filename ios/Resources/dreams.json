@@ -1,0 +1,408 @@
+[
+  {
+    "id": "dream_warm_curtain",
+    "min_age": 0,
+    "max_age": 12,
+    "min_shadow": 0.0,
+    "prompt": "Светлая занавеска дышит над кроватью, а за ней тихо поёт двор.",
+    "left": {
+      "text": "Потянуть край ткани на себя",
+      "log_text": "Сон: вы впустили утренний свет и проснулись без страха.",
+      "shadow_delta": -2.0,
+      "effects": {
+        "mind": 4,
+        "health": 2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Спрятать голову под одеяло",
+      "log_text": "Сон: вы переждали шум в темноте под одеялом.",
+      "shadow_delta": 1.0,
+      "effects": {
+        "mind": -2,
+        "bonds": 2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_paper_boats",
+    "min_age": 0,
+    "max_age": 12,
+    "min_shadow": 0.0,
+    "prompt": "По коридору плывёт бумажный кораблик с вашим голосом внутри.",
+    "left": {
+      "text": "Подтолкнуть его к окну",
+      "log_text": "Сон: вы отпустили кораблик и почувствовали лёгкость.",
+      "shadow_delta": -2.0,
+      "effects": {
+        "mind": 3,
+        "morality": 2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Поймать и смять в ладони",
+      "log_text": "Сон: мокрая бумага рассыпалась прямо в руках.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -2,
+        "morality": -1
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_lost_marble",
+    "min_age": 5,
+    "max_age": 17,
+    "min_shadow": 0.0,
+    "prompt": "На школьной лестнице катится прозрачный шарик и останавливается у ваших ботинок.",
+    "left": {
+      "text": "Поднять и оставить в кармане",
+      "log_text": "Сон: холодное стекло осталось в ладони даже после пробуждения.",
+      "shadow_delta": -1.0,
+      "effects": {
+        "mind": 3,
+        "bonds": 1
+      },
+      "add_flag": "",
+      "grant_relic": "glass_marble"
+    },
+    "right": {
+      "text": "Отдать первому встречному ребёнку",
+      "log_text": "Сон: вы передали находку и сразу забыли, зачем спешили.",
+      "shadow_delta": -3.0,
+      "effects": {
+        "morality": 3,
+        "bonds": 2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_empty_swing",
+    "min_age": 6,
+    "max_age": 20,
+    "min_shadow": 0.0,
+    "prompt": "Пустые качели раскачиваются во дворе, хотя ветра совсем нет.",
+    "left": {
+      "text": "Остановить цепь ладонью",
+      "log_text": "Сон: скрип затих, и во дворе стало спокойно.",
+      "shadow_delta": -2.0,
+      "effects": {
+        "mind": 4
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Отойти к подъезду не глядя",
+      "log_text": "Сон: скрип качелей преследовал до самого утра.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -3,
+        "bonds": -1
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_door_name",
+    "min_age": 12,
+    "max_age": 99,
+    "min_shadow": 15.0,
+    "prompt": "За дверью зовут вашим детским именем.",
+    "left": {
+      "text": "Открыть дверь",
+      "log_text": "Сон: вы открыли дверь в темноту.",
+      "shadow_delta": -4.0,
+      "effects": {
+        "mind": 4,
+        "morality": 2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Сделать вид, что вас нет дома",
+      "log_text": "Сон: вы предпочли не оборачиваться.",
+      "shadow_delta": 5.0,
+      "effects": {
+        "mind": -3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_empty_bus",
+    "min_age": 12,
+    "max_age": 30,
+    "min_shadow": 0.0,
+    "prompt": "Ночной автобус тормозит у дома, но водитель смотрит только в зеркало.",
+    "left": {
+      "text": "Зайти и сесть у окна",
+      "log_text": "Сон: вы проехали мимо всех старых дворов без тревоги.",
+      "shadow_delta": -2.0,
+      "effects": {
+        "mind": 4,
+        "health": 1
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Остаться на остановке под дождём",
+      "log_text": "Сон: фары ушли за поворот, оставив пустой асфальт.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -2,
+        "bonds": -1
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_chalk_exam",
+    "min_age": 13,
+    "max_age": 26,
+    "min_shadow": 0.0,
+    "prompt": "На чистой доске написан ваш давний секрет, а мел крошится в пальцах.",
+    "left": {
+      "text": "Стереть только первую строку",
+      "log_text": "Сон: вы убрали лишнее, но смысл остался виден всем.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -2,
+        "morality": -2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Отложить мел и встать прямо",
+      "log_text": "Сон: страх перед чужими взглядами рассеялся.",
+      "shadow_delta": -3.0,
+      "effects": {
+        "mind": 3,
+        "morality": 3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_old_kitchen",
+    "min_age": 18,
+    "max_age": 59,
+    "min_shadow": 0.0,
+    "prompt": "На столе родительской кухни лежит конверт без марки и без имени получателя.",
+    "left": {
+      "text": "Забрать письмо со стола",
+      "log_text": "Сон: бумага пахла дождём и старой квартирой.",
+      "shadow_delta": -3.0,
+      "effects": {
+        "mind": 4,
+        "bonds": 2
+      },
+      "add_flag": "",
+      "grant_relic": "unaddressed_letter"
+    },
+    "right": {
+      "text": "Оставить конверт у лампы",
+      "log_text": "Сон: вы выключили свет на кухне и закрыли дверь.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -2,
+        "bonds": -2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_stair_echo",
+    "min_age": 20,
+    "max_age": 65,
+    "min_shadow": 20.0,
+    "prompt": "С нижнего пролёта поднимаются шаги, и в них слышен ваш прежний смех.",
+    "left": {
+      "text": "Поднять с пола треснувший оберег",
+      "log_text": "Сон: вы сохранили сломанную вещь и сдержали злость.",
+      "shadow_delta": -5.0,
+      "effects": {
+        "mind": 3,
+        "morality": 3
+      },
+      "add_flag": "",
+      "grant_relic": "broken_charm"
+    },
+    "right": {
+      "text": "Защёлкнуть замок на оба оборота",
+      "log_text": "Сон: шаги остановились у порога и долго молчали.",
+      "shadow_delta": 4.0,
+      "effects": {
+        "mind": -4,
+        "bonds": -2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_wet_ledger",
+    "min_age": 24,
+    "max_age": 65,
+    "min_shadow": 30.0,
+    "prompt": "Перед вами промокшая тетрадь долгов, и чернила медленно плывут по листам.",
+    "left": {
+      "text": "Переписать всё честно заново",
+      "log_text": "Сон: вы свели старые долги и проснулись с чистой головой.",
+      "shadow_delta": -6.0,
+      "effects": {
+        "morality": 5,
+        "mind": 3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Захлопнуть тетрадь пока не поздно",
+      "log_text": "Сон: страницы слиплись, но тревога стала тяжелее.",
+      "shadow_delta": 5.0,
+      "effects": {
+        "morality": -4,
+        "mind": -4
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_mirror_silence",
+    "min_age": 26,
+    "max_age": 75,
+    "min_shadow": 40.0,
+    "prompt": "Отражение в тусклом зеркале молчит дольше вас и просит одного слова.",
+    "left": {
+      "text": "Признать свою вину вслух",
+      "log_text": "Сон: зеркало просветлело, и тяжесть в груди отступила.",
+      "shadow_delta": -8.0,
+      "effects": {
+        "morality": 6,
+        "mind": 5
+      },
+      "add_flag": "fixed_old_wrong",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Накрыть стекло тёмной простынёй",
+      "log_text": "Сон: вы спрятали взгляд и до утра слушали собственный пульс.",
+      "shadow_delta": 6.0,
+      "effects": {
+        "mind": -6,
+        "morality": -4
+      },
+      "add_flag": "refused_to_apologize",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_snow_station",
+    "min_age": 60,
+    "max_age": 99,
+    "min_shadow": 0.0,
+    "prompt": "Пустой перрон под тихим снегом, и где то рядом горит окно буфета.",
+    "left": {
+      "text": "Подойти к тёплому свету",
+      "log_text": "Сон: вы погрели ладони у стекла и вспомнили близких.",
+      "shadow_delta": -3.0,
+      "effects": {
+        "mind": 5,
+        "bonds": 3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Сесть на холодную скамью в конце пути",
+      "log_text": "Сон: снег засыпал следы, но стало удивительно тихо.",
+      "shadow_delta": 2.0,
+      "effects": {
+        "mind": -2,
+        "health": -2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_unlocked_gate",
+    "min_age": 60,
+    "max_age": 99,
+    "min_shadow": 20.0,
+    "prompt": "Калитка старого сада приоткрыта, а за ней слышны голоса из молодости.",
+    "left": {
+      "text": "Позвать тех, кого давно потеряли",
+      "log_text": "Сон: вы простились с обидами и вышли на рассвете.",
+      "shadow_delta": -5.0,
+      "effects": {
+        "mind": 4,
+        "bonds": 4,
+        "morality": 3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Запереть калитку и уйти вдоль забора",
+      "log_text": "Сон: голоса стихли за спиной, оставив пустой сад.",
+      "shadow_delta": 4.0,
+      "effects": {
+        "mind": -4,
+        "bonds": -3
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  },
+  {
+    "id": "dream_nameless_crowd",
+    "min_age": 60,
+    "max_age": 99,
+    "min_shadow": 35.0,
+    "prompt": "Вокруг стоят люди без лиц и протягивают к вам забытые обещания.",
+    "left": {
+      "text": "Ответить каждому спокойно и честно",
+      "log_text": "Сон: толпа расступилась, и дышать стало легче.",
+      "shadow_delta": -7.0,
+      "effects": {
+        "morality": 5,
+        "mind": 5
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    },
+    "right": {
+      "text": "Протолкнуть себя к выходу молча",
+      "log_text": "Сон: вы вырвались из круга, но не смогли уснуть обратно.",
+      "shadow_delta": 6.0,
+      "effects": {
+        "mind": -5,
+        "morality": -3,
+        "health": -2
+      },
+      "add_flag": "",
+      "grant_relic": ""
+    }
+  }
+]

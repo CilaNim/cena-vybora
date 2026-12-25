@@ -28,7 +28,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сбалансированный ужин дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_fish_greens",
@@ -59,7 +63,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Рыба, крупа и много зелени",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_work_canteen",
@@ -90,7 +98,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Обычный горячий обед в столовой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_coffee_pastry",
@@ -121,7 +133,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Кофе и слойки вместо обеда",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_night_fridge",
@@ -164,7 +180,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_fastfood_rush",
@@ -207,7 +227,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_strict_crash_diet",
@@ -237,7 +261,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Жёсткая голодная диета на неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_beer_weekend",
@@ -268,7 +296,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Выпить пива с жареной закуской",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_soup_salads",
@@ -299,7 +331,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Овощной суп и отварное мясо",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_family_dinner",
@@ -330,7 +366,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Собрать всех за домашним ужином",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_skip_water",
@@ -360,7 +400,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Весь день на одном крепком кофе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_berry_nuts",
@@ -390,7 +434,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Кефир, орехи и яблоко на перекус",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_take_project",
@@ -421,7 +469,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Взять крупный рабочий проект",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_delegate_task",
@@ -447,7 +499,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Передать рутину коллеге",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_hide_report_err",
@@ -488,7 +544,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 6.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_admit_mistake",
@@ -514,7 +574,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Признать рабочую ошибку сразу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -4.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_change_career",
@@ -545,7 +609,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сменить профессию ради смысла",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Смена профессии просадила бы доход на год, но вернула бы смысл и вкус к работе.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_pay_mortgage",
@@ -572,7 +640,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Внести досрочный платёж по жилью",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_take_mortgage",
@@ -602,7 +674,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Оформить ипотеку на квартиру",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Своя квартира дала бы прочный угол семье, даже с тяжёлыми платежами на годы вперёд.",
+    "shadow_delta": 0.0,
+    "grant_relic": "copper_key"
   },
   {
     "id": "adt_start_business",
@@ -637,7 +713,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Открыть небольшое своё дело",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Собственное дело дало бы шанс выйти на независимость ценой нервов и большого риска.",
+    "shadow_delta": 0.0,
+    "grant_relic": "copper_key"
   },
   {
     "id": "adt_honest_close_biz",
@@ -669,7 +749,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Честно закрыть убыточное дело",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Честное закрытие убытков обошлось бы дорого, но позволило бы спать без страха перед судом.",
+    "shadow_delta": -5.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_shady_tender",
@@ -711,7 +795,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Откат принёс бы быстрый капитал, но подвесил бы над семьёй угрозу уголовной проверки.",
+    "shadow_delta": 10.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_refuse_bribe",
@@ -737,7 +825,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказаться от взятки на сделке",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отказ от взятки стоил бы выгодного контракта, но уберёг бы от грязи и шантажа.",
+    "shadow_delta": -5.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_invest_index",
@@ -762,7 +854,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отложить часть дохода в накопления",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_burnout_push",
@@ -804,7 +900,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Работа без отпуска принесла бы премию, но оставила бы сердце и нервы на пределе.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_take_vacation",
@@ -833,7 +933,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уехать в настоящий отпуск на неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_learn_new_tool",
@@ -863,7 +967,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Освоить новый рабочий инструмент",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_salary_cut_survive",
@@ -888,7 +996,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Урезать траты в трудный сезон",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_lend_big_rel",
@@ -927,7 +1039,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_refuse_lend",
@@ -953,7 +1069,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказать в крупном займе",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_tax_evasion",
@@ -992,7 +1112,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Уход от налогов увеличил бы прибыль сейчас, но грозил бы жёсткими штрафами и арестами.",
+    "shadow_delta": 8.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_honest_taxes",
@@ -1018,7 +1142,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Оплатить налоги и счета вовремя",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_side_consulting",
@@ -1044,7 +1172,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Взять консультацию вечером",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_sell_junk",
@@ -1069,7 +1201,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Продать ненужную технику дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_mentor_young",
@@ -1095,7 +1231,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Взять стажёра под крыло",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_conflict_boss",
@@ -1121,7 +1261,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Прямо возразить начальству",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_quiet_obey",
@@ -1149,7 +1293,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Промолчать на нечестное задание",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_repair_home",
@@ -1175,7 +1323,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Починить сантехнику и проводку",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_marry",
@@ -1205,7 +1357,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Оформить брак с близким человеком",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Брак стал бы опорой и домом на десятилетия, разделив и расходы, и радости.",
+    "shadow_delta": 0.0,
+    "grant_relic": "gold_ring"
   },
   {
     "id": "adt_have_child",
@@ -1238,7 +1394,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Завести ребёнка в семье",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Рождение ребёнка перевернуло бы весь порядок дней и дало бы живой смысл всем усилиям.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_second_child",
@@ -1271,7 +1431,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Решиться на второго ребёнка",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Второй ребёнок усложнил бы бюджет, но сделал бы дом по-настоящему большим.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_kid_school_help",
@@ -1299,7 +1463,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сделать уроки и поговорить с ребёнком",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_kid_sport",
@@ -1327,7 +1495,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Оплатить ребёнку секцию и форму",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_date_night",
@@ -1355,7 +1527,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Провести вечер вдвоём без дел",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_cold_marriage",
@@ -1383,7 +1559,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уйти в работу вместо разговора дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_divorce_step",
@@ -1415,7 +1595,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Честно подать на развод",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Честный развод принёс бы тяжёлый раздел и боль, но открыл бы дорогу к спокойной жизни.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_help_aging_mom",
@@ -1443,7 +1627,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отвезти родителей к врачу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_miss_parents_bday",
@@ -1469,7 +1657,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пропустить день рождения родителей",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_fix_old_wrong",
@@ -1499,7 +1691,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Извиниться за давнюю подлость",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Старое извинение сняло бы многолетний груз и могло бы вернуть потерянного друга.",
+    "shadow_delta": -6.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_refuse_apology",
@@ -1528,7 +1724,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Сделать вид, что прошлого не было",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Упрямое молчание сберегло бы гордость, но окончательно отдалило бы людей из прошлого.",
+    "shadow_delta": 7.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_old_friends_meet",
@@ -1554,7 +1754,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Собраться со старыми друзьями",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_ghost_friend",
@@ -1579,7 +1783,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Не ответить на звонок старого друга",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_save_stranger",
@@ -1607,7 +1815,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь незнакомцу в беде",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -5.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_buy_gift_family",
@@ -1633,7 +1845,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Порадовать близких подарком",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_volunteer_adt",
@@ -1659,7 +1875,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Помочь приюту на выходных",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": "unaddressed_letter"
   },
   {
     "id": "adt_neighbor_dispute",
@@ -1684,7 +1904,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спокойно договориться с соседом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_stay_for_relatives",
@@ -1712,7 +1936,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказаться от переезда ради семьи",
-    "echo": null
+    "echo": null,
+    "important": true,
+    "alt_outcome": "Отказ от переезда замедлил бы карьеру, зато позволил бы быть рядом в нужные годы.",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_reconcile_sibling",
@@ -1738,7 +1966,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Первым позвонить после долгой ссоры",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_host_holidays",
@@ -1764,7 +1996,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Накрыть стол для всей родни",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": "old_photo"
   },
   {
     "id": "adt_solo_weekend",
@@ -1790,7 +2026,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Провести выходной в полной тишине",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_full_checkup",
@@ -1816,7 +2056,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Пройти полное медобследование",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_ignore_chest_pain",
@@ -1855,7 +2099,11 @@
       "add_flags": [],
       "fatal_chance": 0.0,
       "fatal_reason": ""
-    }
+    },
+    "important": true,
+    "alt_outcome": "Проигнорированная боль в груди сберегла бы день на работе, но могла обернуться инфарктом.",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_cardio_week",
@@ -1885,7 +2133,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Быстрая ходьба каждый вечер",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_bad_back",
@@ -1911,7 +2163,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Заняться спиной и массажем",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_sleep_debt",
@@ -1937,7 +2193,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Спать по 5 часов всю неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_quit_alcohol",
@@ -1970,7 +2230,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Отказаться от алкоголя полностью",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": -2.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_drink_heavy",
@@ -1998,7 +2262,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Снять стресс крепким алкоголем",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 6.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_speeding_highway",
@@ -2024,7 +2292,11 @@
     "fatal_chance": 0.022,
     "fatal_reason": "Дорожная авария из-за превышения скорости",
     "log_note": "Гнать по трассе быстрее потока",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 3.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_drive_calm",
@@ -2050,7 +2322,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Ехать спокойно по правилам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_dentist_adult",
@@ -2075,7 +2351,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Вылечить зубы и дёсны",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_midlife_crisis_buy",
@@ -2100,7 +2380,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Купить дорогую игрушку от тоски",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_midlife_talk",
@@ -2126,7 +2410,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Разобрать жизнь с психологом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_walk_forest",
@@ -2152,7 +2440,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уехать на день в лес/на природу",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_smoke_adult",
@@ -2179,7 +2471,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Курить пачку в день от нервов",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 2.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_stop_smoke_adult",
@@ -2209,7 +2505,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Окончательно бросить сигареты",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_swim_pool",
@@ -2240,7 +2540,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Плавать в бассейне раз в неделю",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_home_gym",
@@ -2270,7 +2574,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Зарядка и гантели дома",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_blood_pressure",
@@ -2295,7 +2603,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Измерить давление и пить курс",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_read_nonfiction",
@@ -2325,7 +2637,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Почитать книгу по финансам",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_hobby_workshop",
@@ -2350,7 +2666,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Починить или смастерить вещь",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_dog_adopt",
@@ -2381,7 +2701,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Завести собаку из приюта",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_pet_walk_adt",
@@ -2413,7 +2737,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Долгая прогулка с собакой",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_bad_news_scroll",
@@ -2438,7 +2766,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Читать тревожные новости весь вечер",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_digital_detox",
@@ -2464,7 +2796,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Выключить телефон на весь день",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_save_pension",
@@ -2491,7 +2827,11 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Перевести вклад на пенсию",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   },
   {
     "id": "adt_clinic_flu",
@@ -2516,6 +2856,10 @@
     "fatal_chance": 0.0,
     "fatal_reason": "",
     "log_note": "Уйти на больничный с гриппом",
-    "echo": null
+    "echo": null,
+    "important": false,
+    "alt_outcome": "",
+    "shadow_delta": 0.0,
+    "grant_relic": ""
   }
 ]

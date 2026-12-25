@@ -1,11 +1,11 @@
-// The Cost — Data Models, Palettes, Metadata & State Schema (v1.4.0)
+// The Cost — Data Models, Palettes, Metadata & State Schema (v1.5.0)
 
 import Foundation
 import SwiftUI
 
 enum AppConstants {
     static let appName = "The Cost"
-    static let version = "1.4.0"
+    static let version = "1.5.0"
     static let repoLatestReleaseURL = "https://api.github.com/repos/CilaNim/cena-vybora/releases"
     static let bufferPoolSize = 10
     static let choicesPerWeek = 2
@@ -19,6 +19,15 @@ enum AppConstants {
     static let defaultGeneticCm = 176.0
     static let maxMalnutritionPenaltyCm = 12.0
     static let maxElderShrinkCm = 3.0
+    static let heavyStatsThreshold = 18
+    static let maxRelicSlots = 4
+    static let maxInheritedRelics = 2
+    static let dreamMilestoneAges: [Int] = [3, 7, 18, 26, 60]
+    static let shadowTriggerMin = 20.0
+    static let shadowTriggerChance = 0.35
+    static let dreamCooldownYears = 4
+    static let crisisAnnualChance = 0.01
+    static let crisisCooldownYears = 5
 }
 
 extension Color {
@@ -48,6 +57,10 @@ enum AppPalette {
     static let red = Color(hex: 0xE43B44)
     static let cyan = Color(hex: 0x2CE8F5)
     static let foodTint = Color(hex: 0x243331)
+    static let crimson = Color(hex: 0x8B2635)
+    static let crisisBg = Color(hex: 0x24151C)
+    static let dreamBg = Color(hex: 0x16161A)
+    static let dreamBorder = Color(hex: 0xEAEAEA)
 }
 
 enum LifeStage: String, Codable, CaseIterable, Identifiable {
@@ -331,6 +344,10 @@ struct MetaProgressData: Codable, Equatable {
     var maxGeneration: Int = 1
     var totalRuns: Int = 0
     var isFastMode: Bool = false
+    var enableFilmGrain: Bool = true
+    var lineageRelics: [EquippedRelic] = []
+    var lineageParentGeneration: Int = 1
+    var lineageParentDeathAge: Int = 0
 
     enum CodingKeys: String, CodingKey {
         case unlockedEndings
@@ -338,6 +355,10 @@ struct MetaProgressData: Codable, Equatable {
         case maxGeneration
         case totalRuns
         case isFastMode
+        case enableFilmGrain
+        case lineageRelics
+        case lineageParentGeneration
+        case lineageParentDeathAge
     }
 
     init(
@@ -345,13 +366,21 @@ struct MetaProgressData: Codable, Equatable {
         unlockedAchievements: [String: AchievementUnlockMeta] = [:],
         maxGeneration: Int = 1,
         totalRuns: Int = 0,
-        isFastMode: Bool = false
+        isFastMode: Bool = false,
+        enableFilmGrain: Bool = true,
+        lineageRelics: [EquippedRelic] = [],
+        lineageParentGeneration: Int = 1,
+        lineageParentDeathAge: Int = 0
     ) {
         self.unlockedEndings = unlockedEndings
         self.unlockedAchievements = unlockedAchievements
         self.maxGeneration = maxGeneration
         self.totalRuns = totalRuns
         self.isFastMode = isFastMode
+        self.enableFilmGrain = enableFilmGrain
+        self.lineageRelics = lineageRelics
+        self.lineageParentGeneration = lineageParentGeneration
+        self.lineageParentDeathAge = lineageParentDeathAge
     }
 
     init(from decoder: Decoder) throws {
@@ -361,6 +390,10 @@ struct MetaProgressData: Codable, Equatable {
         maxGeneration = max(1, try c.decodeIfPresent(Int.self, forKey: .maxGeneration) ?? 1)
         totalRuns = max(0, try c.decodeIfPresent(Int.self, forKey: .totalRuns) ?? 0)
         isFastMode = try c.decodeIfPresent(Bool.self, forKey: .isFastMode) ?? false
+        enableFilmGrain = try c.decodeIfPresent(Bool.self, forKey: .enableFilmGrain) ?? true
+        lineageRelics = try c.decodeIfPresent([EquippedRelic].self, forKey: .lineageRelics) ?? []
+        lineageParentGeneration = max(1, try c.decodeIfPresent(Int.self, forKey: .lineageParentGeneration) ?? 1)
+        lineageParentDeathAge = max(0, try c.decodeIfPresent(Int.self, forKey: .lineageParentDeathAge) ?? 0)
     }
 }
 
@@ -479,6 +512,9 @@ struct WeekChoice: Codable, Identifiable, Equatable {
     let fatalReason: String
     let logNote: String
     let echo: EchoTemplate?
+    let altOutcome: String
+    let shadowDelta: Double
+    let grantRelic: String
 
     enum CodingKeys: String, CodingKey {
         case id, stage, category
@@ -497,6 +533,9 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         case fatalReason = "fatal_reason"
         case logNote = "log_note"
         case echo
+        case altOutcome = "alt_outcome"
+        case shadowDelta = "shadow_delta"
+        case grantRelic = "grant_relic"
     }
 
     init(from decoder: Decoder) throws {
@@ -522,11 +561,14 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         fatalReason = try c.decodeIfPresent(String.self, forKey: .fatalReason) ?? ""
         logNote = try c.decodeIfPresent(String.self, forKey: .logNote) ?? title
         echo = try c.decodeIfPresent(EchoTemplate.self, forKey: .echo)
+        altOutcome = try c.decodeIfPresent(String.self, forKey: .altOutcome) ?? ""
+        shadowDelta = try c.decodeIfPresent(Double.self, forKey: .shadowDelta) ?? 0.0
+        grantRelic = try c.decodeIfPresent(String.self, forKey: .grantRelic) ?? ""
     }
 
     var isFood: Bool { category == "food" }
     var hasEcho: Bool { echo != nil }
-    var isHeavy: Bool { hasEcho || fatalChance > 0.0 || category == "risk" || !addFlags.isEmpty }
+    var isHeavy: Bool { hasEcho || fatalChance > 0.0 || category == "risk" || category == "crisis" || !addFlags.isEmpty }
     var isImportant: Bool { important || isHeavy }
 
     var categoryLabel: String {
@@ -542,6 +584,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         case "morality": return "Мораль"
         case "mind": return "Рассудок"
         case "risk": return "Риск"
+        case "crisis": return "Кризис"
         default: return "Быт"
         }
     }
@@ -556,7 +599,7 @@ struct WeekChoice: Codable, Identifiable, Equatable {
         case "money": return "dollarsign.circle.fill"
         case "morality": return "scale.3d"
         case "mind": return "brain.head.profile"
-        case "risk": return "exclamationmark.triangle.fill"
+        case "risk", "crisis": return "exclamationmark.triangle.fill"
         default: return "clock.fill"
         }
     }
@@ -611,11 +654,40 @@ struct NutritionState: Codable, Equatable {
     var nutritionHeightBonusCm: Double = 0.0
     var elderShrinkCm: Double = 0.0
     var successBonusAccum: Double = 0.0
+    var relicSuccessBonus: Double = 0.0
     var nutritionHistory: [Double] = [65.0, 65.0, 65.0, 65.0]
     var nutritionQuality: Double = 65.0
     var successModifier: Double = 1.0
     var lowNutritionStreak: Int = 0
     var lastEchoWeek: Int = -100
+
+    enum CodingKeys: String, CodingKey {
+        case heightCm, weightKg, bmi, geneticPotentialCm, growthEndAge
+        case malnutritionPenaltyCm, nutritionHeightBonusCm, elderShrinkCm
+        case successBonusAccum, relicSuccessBonus, nutritionHistory
+        case nutritionQuality, successModifier, lowNutritionStreak, lastEchoWeek
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        heightCm = try c.decodeIfPresent(Double.self, forKey: .heightCm) ?? AppConstants.startHeightCm
+        weightKg = try c.decodeIfPresent(Double.self, forKey: .weightKg) ?? AppConstants.startWeightKg
+        bmi = try c.decodeIfPresent(Double.self, forKey: .bmi) ?? 13.6
+        geneticPotentialCm = try c.decodeIfPresent(Double.self, forKey: .geneticPotentialCm) ?? AppConstants.defaultGeneticCm
+        growthEndAge = try c.decodeIfPresent(Int.self, forKey: .growthEndAge) ?? 20
+        malnutritionPenaltyCm = try c.decodeIfPresent(Double.self, forKey: .malnutritionPenaltyCm) ?? 0.0
+        nutritionHeightBonusCm = try c.decodeIfPresent(Double.self, forKey: .nutritionHeightBonusCm) ?? 0.0
+        elderShrinkCm = try c.decodeIfPresent(Double.self, forKey: .elderShrinkCm) ?? 0.0
+        successBonusAccum = try c.decodeIfPresent(Double.self, forKey: .successBonusAccum) ?? 0.0
+        relicSuccessBonus = try c.decodeIfPresent(Double.self, forKey: .relicSuccessBonus) ?? 0.0
+        nutritionHistory = try c.decodeIfPresent([Double].self, forKey: .nutritionHistory) ?? [65.0, 65.0, 65.0, 65.0]
+        nutritionQuality = try c.decodeIfPresent(Double.self, forKey: .nutritionQuality) ?? 65.0
+        successModifier = try c.decodeIfPresent(Double.self, forKey: .successModifier) ?? 1.0
+        lowNutritionStreak = try c.decodeIfPresent(Int.self, forKey: .lowNutritionStreak) ?? 0
+        lastEchoWeek = try c.decodeIfPresent(Int.self, forKey: .lastEchoWeek) ?? -100
+    }
 
     func bmiLabel(age: Int) -> String {
         if age < 14 { return "Рост по возрасту" }
@@ -679,11 +751,17 @@ struct DecisionLogEntry: Codable, Identifiable, Equatable {
     let category: String
     let isHeavy: Bool
     let isEcho: Bool
+    let isDream: Bool
     let delta: [String: Int]
     let qualityDelta: Double
     let weightDeltaKg: Double
     let setFlags: [String]
     let consequenceNote: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, age, week, stage, title, category, isHeavy, isEcho, isDream
+        case delta, qualityDelta, weightDeltaKg, setFlags, consequenceNote
+    }
 
     init(
         id: UUID = UUID(),
@@ -694,6 +772,7 @@ struct DecisionLogEntry: Codable, Identifiable, Equatable {
         category: String,
         isHeavy: Bool,
         isEcho: Bool,
+        isDream: Bool = false,
         delta: [String: Int],
         qualityDelta: Double,
         weightDeltaKg: Double,
@@ -708,11 +787,205 @@ struct DecisionLogEntry: Codable, Identifiable, Equatable {
         self.category = category
         self.isHeavy = isHeavy
         self.isEcho = isEcho
+        self.isDream = isDream
         self.delta = delta
         self.qualityDelta = qualityDelta
         self.weightDeltaKg = weightDeltaKg
         self.setFlags = setFlags
         self.consequenceNote = consequenceNote
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        age = try c.decodeIfPresent(Int.self, forKey: .age) ?? 0
+        week = try c.decodeIfPresent(Int.self, forKey: .week) ?? 1
+        stage = try c.decodeIfPresent(LifeStage.self, forKey: .stage) ?? .infant
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? "daily"
+        isHeavy = try c.decodeIfPresent(Bool.self, forKey: .isHeavy) ?? false
+        isEcho = try c.decodeIfPresent(Bool.self, forKey: .isEcho) ?? false
+        isDream = try c.decodeIfPresent(Bool.self, forKey: .isDream) ?? false
+        delta = try c.decodeIfPresent([String: Int].self, forKey: .delta) ?? [:]
+        qualityDelta = try c.decodeIfPresent(Double.self, forKey: .qualityDelta) ?? 0.0
+        weightDeltaKg = try c.decodeIfPresent(Double.self, forKey: .weightDeltaKg) ?? 0.0
+        setFlags = try c.decodeIfPresent([String].self, forKey: .setFlags) ?? []
+        consequenceNote = try c.decodeIfPresent(String.self, forKey: .consequenceNote) ?? ""
+    }
+}
+
+// MARK: - v1.5.0 Models (Missed Branches, Shadow Dreams, Relics, Crises)
+
+struct MissedTurnRecord: Codable, Equatable, Identifiable {
+    var id: String { "\(age)_\(missedID)" }
+    let age: Int
+    let chosenTitle: String
+    let missedID: String
+    let missedTitle: String
+    let altOutcome: String
+    let priority: Int
+    let effectSum: Int
+
+    var endingText: String {
+        let base = "В \(age) лет вы выбрали «\(chosenTitle)», отказавшись от «\(missedTitle)»."
+        let tail = altOutcome.trimmingCharacters(in: .whitespacesAndNewlines)
+        return tail.isEmpty ? base : "\(base) \(tail)"
+    }
+}
+
+struct DreamBranch: Codable, Equatable {
+    let text: String
+    let logText: String
+    let shadowDelta: Double
+    let effects: [String: Int]
+    let addFlag: String
+    let grantRelic: String
+
+    enum CodingKeys: String, CodingKey {
+        case text
+        case logText = "log_text"
+        case shadowDelta = "shadow_delta"
+        case effects
+        case addFlag = "add_flag"
+        case grantRelic = "grant_relic"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        text = try c.decode(String.self, forKey: .text)
+        logText = try c.decodeIfPresent(String.self, forKey: .logText) ?? "Сон: \(text)"
+        shadowDelta = try c.decodeIfPresent(Double.self, forKey: .shadowDelta) ?? 0.0
+        effects = try c.decodeIfPresent([String: Int].self, forKey: .effects) ?? [:]
+        addFlag = try c.decodeIfPresent(String.self, forKey: .addFlag) ?? ""
+        grantRelic = try c.decodeIfPresent(String.self, forKey: .grantRelic) ?? ""
+    }
+}
+
+struct DreamEvent: Codable, Equatable, Identifiable {
+    let id: String
+    let minAge: Int
+    let maxAge: Int
+    let minShadow: Double
+    let prompt: String
+    let left: DreamBranch
+    let right: DreamBranch
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case minAge = "min_age"
+        case maxAge = "max_age"
+        case minShadow = "min_shadow"
+        case prompt, left, right
+    }
+}
+
+struct RelicModifiers: Codable, Equatable {
+    let successBonus: Double
+    let mindLossMult: Double
+    let shadowGainMult: Double
+    let goodEchoChanceBonus: Double
+
+    enum CodingKeys: String, CodingKey {
+        case successBonus = "success_bonus"
+        case mindLossMult = "mind_loss_mult"
+        case shadowGainMult = "shadow_gain_mult"
+        case goodEchoChanceBonus = "good_echo_chance_bonus"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        successBonus = try c.decodeIfPresent(Double.self, forKey: .successBonus) ?? 0.0
+        mindLossMult = try c.decodeIfPresent(Double.self, forKey: .mindLossMult) ?? 1.0
+        shadowGainMult = try c.decodeIfPresent(Double.self, forKey: .shadowGainMult) ?? 1.0
+        goodEchoChanceBonus = try c.decodeIfPresent(Double.self, forKey: .goodEchoChanceBonus) ?? 0.0
+    }
+}
+
+struct RelicDef: Codable, Equatable, Identifiable {
+    let id: String
+    let name: String
+    let icon: String
+    let description: String
+    let passiveText: String
+    let modifiers: RelicModifiers
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, icon, description
+        case passiveText = "passive_text"
+        case modifiers
+    }
+}
+
+struct EquippedRelic: Codable, Equatable, Identifiable {
+    let id: String
+    let inherited: Bool
+    let parentGeneration: Int
+    let parentDeathAge: Int
+
+    var lineageLine: String? {
+        guard inherited else { return nil }
+        return "Принадлежала родителю (Пок. \(parentGeneration)), умершему в \(parentDeathAge) лет."
+    }
+}
+
+struct CrisisBranch: Codable, Equatable, Identifiable {
+    let id: String
+    let title: String
+    let proText: String
+    let conText: String
+    let effects: [String: Int]
+    let shadowDelta: Double
+    let altOutcome: String
+    let logNote: String
+    let addFlags: [String]
+    let grantRelic: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, title
+        case proText = "pro_text"
+        case conText = "con_text"
+        case effects
+        case shadowDelta = "shadow_delta"
+        case altOutcome = "alt_outcome"
+        case logNote = "log_note"
+        case addFlags = "add_flags"
+        case grantRelic = "grant_relic"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        proText = try c.decodeIfPresent(String.self, forKey: .proText) ?? ""
+        conText = try c.decodeIfPresent(String.self, forKey: .conText) ?? ""
+        effects = try c.decodeIfPresent([String: Int].self, forKey: .effects) ?? [:]
+        shadowDelta = try c.decodeIfPresent(Double.self, forKey: .shadowDelta) ?? 0.0
+        altOutcome = try c.decodeIfPresent(String.self, forKey: .altOutcome) ?? ""
+        logNote = try c.decodeIfPresent(String.self, forKey: .logNote) ?? "Кризис: \(title)"
+        addFlags = try c.decodeIfPresent([String].self, forKey: .addFlags) ?? []
+        grantRelic = try c.decodeIfPresent(String.self, forKey: .grantRelic) ?? ""
+    }
+
+    var affectedStatKeys: [StatKey] {
+        StatKey.allCases.filter { (effects[$0.rawValue] ?? 0) != 0 }
+    }
+}
+
+struct CrisisEvent: Codable, Equatable, Identifiable {
+    let id: String
+    let scope: String
+    let minAge: Int
+    let maxAge: Int
+    let title: String
+    let prompt: String
+    let left: CrisisBranch
+    let right: CrisisBranch
+
+    enum CodingKeys: String, CodingKey {
+        case id, scope
+        case minAge = "min_age"
+        case maxAge = "max_age"
+        case title, prompt, left, right
     }
 }
 
@@ -744,31 +1017,29 @@ struct GameState: Codable, Equatable {
     var currentEndingID: String = ""
     var deathCause: String = ""
     var deathCauseText: String = ""
+    // v1.5.0 fields (shadowScore is strictly hidden from UI)
+    var missedTurns: [MissedTurnRecord] = []
+    var shadowScore: Double = 0.0
+    var seenDreamIDs: [String] = []
+    var lastDreamAge: Int = -10
+    var triggeredDreamMilestones: [Int] = []
+    var activeDream: DreamEvent? = nil
+    var pendingDream: DreamEvent? = nil
+    var equippedRelics: [EquippedRelic] = []
+    var pendingRelicID: String = ""
+    var lastCrisisAge: Int = -10
+    var seenCrisisIDs: [String] = []
+    var activeCrisis: CrisisEvent? = nil
 
     enum CodingKeys: String, CodingKey {
-        case age
-        case week
-        case totalWeeks
-        case generation
-        case isFastMode
-        case stage
-        case stats
-        case flags
-        case nutrition
-        case history
-        case yearlyHistory
-        case currentWeekPoolIDs
-        case currentChoiceIDs
-        case recentChoiceIDs
-        case lastWeekIDs
-        case weeksSinceFood
-        case delayedEchoes
-        case echoesSurvivedRun
-        case highNutritionYearsStreak
-        case isGameOver
-        case currentEndingID
-        case deathCause
-        case deathCauseText
+        case age, week, totalWeeks, generation, isFastMode, stage, stats, flags
+        case nutrition, history, yearlyHistory
+        case currentWeekPoolIDs, currentChoiceIDs, recentChoiceIDs, lastWeekIDs
+        case weeksSinceFood, delayedEchoes, echoesSurvivedRun, highNutritionYearsStreak
+        case isGameOver, currentEndingID, deathCause, deathCauseText
+        case missedTurns, shadowScore, seenDreamIDs, lastDreamAge, triggeredDreamMilestones
+        case activeDream, pendingDream, equippedRelics, pendingRelicID
+        case lastCrisisAge, seenCrisisIDs, activeCrisis
     }
 
     init() {}
@@ -807,6 +1078,18 @@ struct GameState: Codable, Equatable {
         currentEndingID = try c.decodeIfPresent(String.self, forKey: .currentEndingID) ?? ""
         deathCause = try c.decodeIfPresent(String.self, forKey: .deathCause) ?? ""
         deathCauseText = try c.decodeIfPresent(String.self, forKey: .deathCauseText) ?? ""
+        missedTurns = try c.decodeIfPresent([MissedTurnRecord].self, forKey: .missedTurns) ?? []
+        shadowScore = min(max(try c.decodeIfPresent(Double.self, forKey: .shadowScore) ?? 0.0, 0.0), 100.0)
+        seenDreamIDs = try c.decodeIfPresent([String].self, forKey: .seenDreamIDs) ?? []
+        lastDreamAge = try c.decodeIfPresent(Int.self, forKey: .lastDreamAge) ?? -10
+        triggeredDreamMilestones = try c.decodeIfPresent([Int].self, forKey: .triggeredDreamMilestones) ?? []
+        activeDream = try c.decodeIfPresent(DreamEvent.self, forKey: .activeDream)
+        pendingDream = try c.decodeIfPresent(DreamEvent.self, forKey: .pendingDream)
+        equippedRelics = try c.decodeIfPresent([EquippedRelic].self, forKey: .equippedRelics) ?? []
+        pendingRelicID = try c.decodeIfPresent(String.self, forKey: .pendingRelicID) ?? ""
+        lastCrisisAge = try c.decodeIfPresent(Int.self, forKey: .lastCrisisAge) ?? -10
+        seenCrisisIDs = try c.decodeIfPresent([String].self, forKey: .seenCrisisIDs) ?? []
+        activeCrisis = try c.decodeIfPresent(CrisisEvent.self, forKey: .activeCrisis)
     }
 
     func statValue(_ key: StatKey) -> Int {
@@ -830,6 +1113,7 @@ struct TooltipContext: Identifiable, Equatable {
     let subtitle: String
     let descriptionText: String
     let effectText: String
+    var relicID: String? = nil
 }
 
 struct UpdateInfo: Identifiable, Equatable {
